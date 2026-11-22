@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
 import { Dialog,Drawer } from "../src/components/overlay.js";
+import { Tabs } from "../src/components/tabs.js";
 import { ToastProvider, useToast } from "../src/components/toast.js";
 
 function Example() {
@@ -123,9 +124,11 @@ it("Dialog dirty 守卫点击继续编辑时保留非受控子输入内容", asy
     await user.type(input, "午睡正常");
     fireEvent.keyDown(input, { key: "Escape" });
     expect(screen.getByRole("alertdialog")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "继续编辑" }));
     await user.click(screen.getByRole("button", { name: "继续编辑" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect((screen.getByLabelText("草稿内容") as HTMLInputElement).value).toBe("午睡正常");
+    expect(document.activeElement).toBe(input);
     expect(onClose).not.toHaveBeenCalled();
     unmount();
   } finally {
@@ -134,6 +137,89 @@ it("Dialog dirty 守卫点击继续编辑时保留非受控子输入内容", asy
     if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
     else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   }
+});
+
+it("Dialog 未启用 dirty 时保持子节点直接挂载，不破坏 :has(> child) 布局选择器", () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  try {
+    const { container, unmount } = render(
+      <Dialog open title="发布编排" onClose={() => {}}>
+        <div className="nurture-pc">内容</div>
+      </Dialog>,
+    );
+    const dialog = container.querySelector("dialog");
+    expect(dialog?.querySelector(":scope > .nurture-pc")).not.toBeNull();
+    unmount();
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+});
+
+it("ToastProvider 满 3 条 busy 后新推入带动作的错误提示不会被驱逐，且动作按钮激活后恢复前焦", async () => {
+  const user = userEvent.setup();
+  const retry = vi.fn();
+  function Trigger() {
+    const toast = useToast();
+    return (
+      <>
+        <input aria-label="输入框" />
+        <button type="button" onClick={() => {
+          toast.notify("busy", "任务 1");
+          toast.notify("busy", "任务 2");
+          toast.notify("busy", "任务 3");
+          toast.notify("error", "保存失败", undefined, { action: { label: "重试保存", onClick: retry } });
+        }}>并发触发</button>
+      </>
+    );
+  }
+  render(<ToastProvider durationMs={60000}><Trigger /></ToastProvider>);
+  await user.click(screen.getByRole("button", { name: "并发触发" }));
+  expect(screen.queryByText("任务 1")).toBeNull();
+  expect(screen.getByText("保存失败")).toBeTruthy();
+  const input = screen.getByLabelText("输入框");
+  input.focus();
+  const actionBtn = screen.getByRole("button", { name: "重试保存" });
+  actionBtn.focus();
+  await user.keyboard("{Enter}");
+  expect(retry).toHaveBeenCalledOnce();
+  expect(document.activeElement).toBe(input);
+});
+
+it("Tabs 支持外部面板 aria-controls 关联及 disabled 时阻止方向键移动焦点", async () => {
+  const onChange = vi.fn();
+  render(
+    <>
+      <Tabs
+        label="复用方式"
+        idBase="reuse"
+        externalPanelId="reuse-panel"
+        activeKey="previous"
+        disabled
+        onChange={onChange}
+        items={[
+          { key: "previous", label: "沿用上周" },
+          { key: "apply", label: "应用安排" },
+        ]}
+      />
+      <div role="tabpanel" id="reuse-panel" aria-labelledby="reuse-tab-previous">面板</div>
+    </>,
+  );
+  const prevTab = screen.getByRole("tab", { name: "沿用上周" });
+  const applyTab = screen.getByRole("tab", { name: "应用安排" });
+  expect(prevTab.id).toBe("reuse-tab-previous");
+  expect(prevTab.getAttribute("aria-controls")).toBe("reuse-panel");
+  expect(prevTab.hasAttribute("disabled")).toBe(true);
+  expect(applyTab.hasAttribute("disabled")).toBe(true);
+  fireEvent.keyDown(prevTab.parentElement!, { key: "ArrowRight" });
+  expect(onChange).not.toHaveBeenCalled();
 });
 
 it("ToastProvider 支持动作按钮并限制最多同时显示 3 条提示", async () => {

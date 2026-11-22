@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 export interface TabItem {
   readonly key: string;
   readonly label: string;
   readonly count?: number;
   readonly content?: ReactNode;
+  readonly disabled?: boolean;
 }
 
 export function Tabs({
@@ -15,6 +16,9 @@ export function Tabs({
   activeKey,
   onChange,
   label,
+  idBase,
+  externalPanelId,
+  disabled = false,
 }: {
   readonly items: readonly TabItem[];
   readonly initialKey?: string;
@@ -22,15 +26,26 @@ export function Tabs({
   readonly activeKey?: string;
   readonly onChange?: (key: string) => void;
   readonly label?: string;
+  /** Optional stable ID prefix for tab (`${idBase}-tab-${key}`) and panel (`${idBase}-panel-${key}`) linkage. */
+  readonly idBase?: string;
+  /** ID of an externally rendered `role="tabpanel"` controlled by these tabs when `item.content` is omitted. */
+  readonly externalPanelId?: string;
+  /** Disables tab selection and arrow-key traversal (e.g. while an in-flight mutation is pending). */
+  readonly disabled?: boolean;
 }): React.ReactElement {
+  const reactId = useId();
+  const prefix = idBase ?? reactId;
   const [uncontrolled, setUncontrolled] = useState(initialKey ?? items[0]?.key ?? "");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const active = activeKey ?? uncontrolled;
   const current = items.find((t) => t.key === active) ?? items[0];
 
-  const select = (key: string): void => {
-    if (activeKey === undefined) setUncontrolled(key);
-    onChange?.(key);
+  const isDisabled = (item: TabItem): boolean => disabled || Boolean(item.disabled);
+
+  const select = (item: TabItem): void => {
+    if (isDisabled(item)) return;
+    if (activeKey === undefined) setUncontrolled(item.key);
+    onChange?.(item.key);
   };
 
   return (
@@ -39,45 +54,67 @@ export function Tabs({
         className="wb-segmented"
         role="tablist"
         aria-label={label}
+        aria-disabled={disabled || undefined}
         style={current?.content !== undefined ? { marginBottom: 24 } : undefined}
         onKeyDown={(event) => {
-          if (!items.length) return;
-          const idx = items.findIndex((t) => t.key === active);
-          let nextIdx: number | null = null;
-          if (event.key === "ArrowRight") nextIdx = (idx + 1) % items.length;
-          else if (event.key === "ArrowLeft") nextIdx = (idx - 1 + items.length) % items.length;
-          else if (event.key === "Home") nextIdx = 0;
-          else if (event.key === "End") nextIdx = items.length - 1;
-          if (nextIdx === null) return;
+          if (disabled || !items.length) return;
+          const enabledIndices = items.flatMap((item, i) => (isDisabled(item) ? [] : [i]));
+          if (!enabledIndices.length) return;
+          const activePos = enabledIndices.indexOf(items.findIndex((t) => t.key === active));
+          const currentPos = activePos === -1 ? 0 : activePos;
+          let nextPos: number | null = null;
+          if (event.key === "ArrowRight") nextPos = (currentPos + 1) % enabledIndices.length;
+          else if (event.key === "ArrowLeft") nextPos = (currentPos - 1 + enabledIndices.length) % enabledIndices.length;
+          else if (event.key === "Home") nextPos = 0;
+          else if (event.key === "End") nextPos = enabledIndices.length - 1;
+          if (nextPos === null) return;
           event.preventDefault();
+          const nextIdx = enabledIndices[nextPos];
+          if (nextIdx === undefined) return;
           const target = items[nextIdx];
           if (target) {
-            select(target.key);
+            select(target);
             tabRefs.current[nextIdx]?.focus();
           }
         }}
       >
-        {items.map((item, idx) => (
-          <button
-            key={item.key}
-            ref={(el) => {
-              tabRefs.current[idx] = el;
-            }}
-            type="button"
-            role="tab"
-            aria-selected={item.key === active}
-            tabIndex={item.key === active ? 0 : -1}
-            className={`wb-segmented__item${item.key === active ? " wb-segmented__item--active" : ""}`}
-            onClick={() => select(item.key)}
-          >
-            {item.label}
-            {typeof item.count === "number" && (
-              <span className="wb-segmented__count">{item.count}</span>
-            )}
-          </button>
-        ))}
+        {items.map((item, idx) => {
+          const itemDisabled = isDisabled(item);
+          const selected = item.key === active;
+          const controlsId = item.content !== undefined ? `${prefix}-panel-${item.key}` : externalPanelId;
+          return (
+            <button
+              key={item.key}
+              id={`${prefix}-tab-${item.key}`}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={controlsId}
+              disabled={itemDisabled}
+              tabIndex={selected && !itemDisabled ? 0 : -1}
+              className={`wb-segmented__item${selected ? " wb-segmented__item--active" : ""}`}
+              onClick={() => select(item)}
+            >
+              {item.label}
+              {typeof item.count === "number" && (
+                <span className="wb-segmented__count">{item.count}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      {current?.content !== undefined ? <div role="tabpanel">{current.content}</div> : null}
+      {current?.content !== undefined ? (
+        <div
+          role="tabpanel"
+          id={`${prefix}-panel-${current.key}`}
+          aria-labelledby={`${prefix}-tab-${current.key}`}
+        >
+          {current.content}
+        </div>
+      ) : null}
     </div>
   );
 }

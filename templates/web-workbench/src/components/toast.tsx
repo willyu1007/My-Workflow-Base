@@ -11,6 +11,7 @@
 
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { hasOpenFloat, subscribeOpenFloats } from "./floating-panel.js";
 import { IconAlert, IconCheck, IconClock, IconX } from "./icons.js";
 import { getTopOpenDialog, subscribeOpenDialogs } from "./overlay.js";
 
@@ -71,6 +72,8 @@ export function ToastProvider({ children, durationMs }: {
 }): React.ReactElement {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+  const [compactFloat, setCompactFloat] = useState(false);
+  const [overflowExpanded, setOverflowExpanded] = useState(false);
   const idRef = useRef(0);
 
   useLayoutEffect(() => {
@@ -80,14 +83,38 @@ export function ToastProvider({ children, durationMs }: {
     return subscribeOpenDialogs(update);
   }, []);
 
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
+    const check = () => {
+      const floatPresent = hasOpenFloat() || document.querySelector(".wb-float") !== null;
+      setCompactFloat(Boolean(mq?.matches) && floatPresent);
+    };
+    check();
+    const unsubFloat = subscribeOpenFloats(check);
+    mq?.addEventListener?.("change", check);
+    return () => {
+      unsubFloat();
+      mq?.removeEventListener?.("change", check);
+    };
+  }, []);
+
   const dismiss = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    setToasts((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      if (next.length <= 1) setOverflowExpanded(false);
+      return next;
+    });
   }, []);
 
   const push = useCallback(
     (tone: ToastTone, title: string, msg?: string, autoClose = true, action?: ToastAction): number => {
       const id = ++idRef.current;
       setDialog(currentToastDialog());
+      if (typeof window !== "undefined") {
+        const mq = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
+        setCompactFloat(Boolean(mq?.matches) && (hasOpenFloat() || document.querySelector(".wb-float") !== null));
+      }
       const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" || action ? 6000 : 3800)) : undefined;
       const entry: Toast = {
         id,
@@ -98,13 +125,13 @@ export function ToastProvider({ children, durationMs }: {
         ...(autoCloseMs !== undefined ? { autoCloseMs } : {}),
       };
       setToasts((prev) => {
-        const next = [...prev, entry];
-        if (next.length <= MAX_VISIBLE_TOASTS) return next;
-        // Evict oldest non-busy toast first so bursts never clip off the top of compact mobile viewports.
-        const evictIdx = next.findIndex((item) => item.tone !== "busy");
-        if (evictIdx !== -1) next.splice(evictIdx, 1);
-        else next.shift();
-        return next;
+        if (prev.length < MAX_VISIBLE_TOASTS) return [...prev, entry];
+        // Never evict the newly pushed entry: evict oldest non-busy prior toast, or oldest prior toast if all are busy.
+        const prior = [...prev];
+        const evictIdx = prior.findIndex((item) => item.tone !== "busy");
+        if (evictIdx !== -1) prior.splice(evictIdx, 1);
+        else prior.shift();
+        return [...prior, entry];
       });
       return id;
     },
@@ -138,8 +165,29 @@ export function ToastProvider({ children, durationMs }: {
     [push, dismiss],
   );
 
+  const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
+  const visibleToasts = collapsedBurst ? toasts.slice(-1) : toasts;
+  const hiddenCount = toasts.length - visibleToasts.length;
+
   const feedback = <div className="wb-toasts">
-    {toasts.map((t) => <ToastView key={t.id} toast={t} onClose={() => dismiss(t.id)} />)}
+    {hiddenCount > 0 ? (
+      <button
+        type="button"
+        className="wb-toasts__overflow"
+        onClick={() => setOverflowExpanded(true)}
+      >
+        {`另有 ${hiddenCount} 条较早提示 · 查看全部`}
+      </button>
+    ) : compactFloat && overflowExpanded && toasts.length > 1 ? (
+      <button
+        type="button"
+        className="wb-toasts__overflow"
+        onClick={() => setOverflowExpanded(false)}
+      >
+        仅显示最新提示
+      </button>
+    ) : null}
+    {visibleToasts.map((t) => <ToastView key={t.id} toast={t} onClose={() => dismiss(t.id)} />)}
   </div>;
   return <ToastContext.Provider value={{ notify, run, dismiss }}>
     {children}
@@ -147,9 +195,23 @@ export function ToastProvider({ children, durationMs }: {
   </ToastContext.Provider>;
 }
 
+function restoreViableFocus(previous: HTMLElement | null): void {
+  const activeDialog = currentToastDialog();
+  if (
+    previous?.isConnected &&
+    !previous.closest("[inert]") &&
+    (!activeDialog || activeDialog.contains(previous))
+  ) {
+    previous.focus();
+    return;
+  }
+  activeDialog?.focus();
+}
+
 function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose: () => void }) {
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const focusHandledRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -159,24 +221,31 @@ function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose
     return () => clearTimeout(timer);
   }, [toast.autoCloseMs, paused]);
   useLayoutEffect(() => {
-    const button = closeButton.current;
+    const container = containerRef.current;
     return () => {
-      // Removing focused feedback must hand focus back to the active modal.
-      if (!button || document.activeElement !== button) return;
-      const dialog = currentToastDialog();
-      const previous = previousFocus.current;
-      if (previous?.isConnected && (!dialog || dialog.contains(previous))) previous.focus();
-      if (document.activeElement === button) dialog?.focus();
+      if (focusHandledRef.current) return;
+      // Removing a toast whose close or action control holds focus must restore a viable prior control.
+      if (!container || !container.contains(document.activeElement)) return;
+      restoreViableFocus(previousFocus.current);
     };
   }, []);
   return (
     <div
+      ref={containerRef}
       className={`wb-toast wb-toast--${toast.tone}`}
       role={toast.tone === "error" ? "alert" : "status"}
       aria-live={toast.tone === "error" ? "assertive" : "polite"}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onFocusCapture={(event) => {
+        setPaused(true);
+        if (
+          event.relatedTarget instanceof HTMLElement &&
+          !containerRef.current?.contains(event.relatedTarget)
+        ) {
+          previousFocus.current = event.relatedTarget;
+        }
+      }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}
     >
       <span className="wb-toast__icon">
@@ -197,16 +266,26 @@ function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose
           type="button"
           className="wb-toast__action"
           onClick={() => {
+            const container = containerRef.current;
+            const prev = previousFocus.current;
             const fn = toast.action?.onClick;
-            onClose();
             fn?.();
+            // Respect focus deliberately set by the callback; only restore prior focus if still inside this toast or lost to body.
+            const active = document.activeElement;
+            const callbackMovedFocus =
+              active instanceof HTMLElement &&
+              active !== document.body &&
+              active !== document.documentElement &&
+              !container?.contains(active);
+            focusHandledRef.current = true;
+            if (!callbackMovedFocus) restoreViableFocus(prev);
+            onClose();
           }}
         >
           {toast.action.label}
         </button>
       )}
-      <button ref={closeButton} type="button" className="wb-iconbtn" onClick={onClose} aria-label="关闭"
-        onFocus={event => { if (event.relatedTarget instanceof HTMLElement) previousFocus.current = event.relatedTarget; }}>
+      <button type="button" className="wb-iconbtn" onClick={onClose} aria-label="关闭">
         <IconX size={15} />
       </button>
     </div>

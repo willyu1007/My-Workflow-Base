@@ -301,18 +301,47 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
 export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt">): React.ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
+  const continueBtn = useRef<HTMLButtonElement>(null);
+  const preGuardFocus = useRef<HTMLElement | null>(null);
+  const prevConfirming = useRef(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   useEffect(() => {
-    if (!open) setConfirmingDiscard(false);
+    if (!open) {
+      setConfirmingDiscard(false);
+      preGuardFocus.current = null;
+      prevConfirming.current = false;
+    }
   }, [open]);
 
+  useEffect(() => {
+    const wasConfirming = prevConfirming.current;
+    prevConfirming.current = confirmingDiscard;
+    if (!open) return;
+    if (confirmingDiscard && !wasConfirming) {
+      continueBtn.current?.focus();
+    } else if (!confirmingDiscard && wasConfirming) {
+      const target = preGuardFocus.current;
+      preGuardFocus.current = null;
+      const el = dialog.current;
+      if (target && target.isConnected && el?.contains(target)) {
+        target.focus();
+      } else if (el) {
+        getVisibleTabbables(el)[0]?.focus();
+      }
+    }
+  }, [open, confirmingDiscard]);
+
   const requestClose = (): void => {
-    if (dirty && !confirmingDiscard) {
+    if (confirmingDiscard) {
+      setConfirmingDiscard(false);
+      return;
+    }
+    if (dirty) {
+      preGuardFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setConfirmingDiscard(true);
       return;
     }
-    setConfirmingDiscard(false);
     onClose();
   };
 
@@ -331,6 +360,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: P
     };
   }, [open]);
   if (!open) return null;
+  const usesDirtyGuard = dirty !== undefined;
   return <dialog ref={dialog} className="wb-dialog" aria-label={title}
     onCancel={event => { event.preventDefault(); requestClose(); }}
     // Bubble phase, so an inner transient surface (an open Select) consumes Escape first.
@@ -343,12 +373,12 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: P
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
     <h2 className="wb-panel__title">{title}</h2>
-    <div hidden={confirmingDiscard}>{children}</div>
+    {usesDirtyGuard ? <div className="wb-dialog__body" hidden={confirmingDiscard}>{children}</div> : children}
     {confirmingDiscard ? (
       <div className="wb-dialog__dirty-guard" role="alertdialog" aria-label={dirtyPrompt?.title ?? "放弃未保存的修改"}>
         <p>{dirtyPrompt?.message ?? "当前还有未保存的内容，关闭后将不会保留。"}</p>
         <div className="wb-dialog__actions">
-          <button type="button" className="wb-action" onClick={() => setConfirmingDiscard(false)}>
+          <button ref={continueBtn} type="button" className="wb-action" onClick={() => setConfirmingDiscard(false)}>
             {dirtyPrompt?.cancelLabel ?? "继续编辑"}
           </button>
           <button

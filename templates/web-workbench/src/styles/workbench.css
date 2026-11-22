@@ -762,7 +762,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
   width: 26px; height: 26px; border-radius: 7px;
   background: var(--mt-navy); color: #fff;
   display: inline-flex; align-items: center; justify-content: center;
-  font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  font-family: var(--font-display); font-weight: 600; font-size: 13px;
   flex-shrink: 0;
 }
 .wb-scenario__mark--sm { width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
@@ -899,7 +899,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 }
 .wb-breadcrumb a { color: var(--fg-2); border-bottom: 0 !important; }
 .wb-breadcrumb a:hover { color: var(--mt-navy); }
-.wb-breadcrumb__sep { color: var(--mt-stone); }
+.wb-breadcrumb__sep { color: var(--fg-3); }
 
 /* ============================================================
    Stat strip
@@ -1072,7 +1072,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 /* Fixed right-side columns so counts and status badges line up down the list. */
 .wb-list__count { display: flex; justify-content: flex-end; min-width: 76px; }
 .wb-list__status { display: flex; justify-content: flex-end; min-width: 92px; }
-.wb-list__chev { color: var(--mt-stone); display: inline-flex; transition: color var(--t-fast) var(--ease-out); }
+.wb-list__chev { color: var(--fg-3); display: inline-flex; transition: color var(--t-fast) var(--ease-out); }
 .wb-list__row:hover .wb-list__chev { color: var(--mt-navy-500); }
 .wb-list__cta {
   display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
@@ -1493,6 +1493,21 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 }
 .wb-toast__action:hover { background: var(--mt-navy-100); border-color: var(--mt-navy-300); }
 .wb-toast__action:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-focus); }
+.wb-toasts__overflow {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--fg-2);
+  font: inherit;
+  font-size: var(--caption-size);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.wb-toasts__overflow:hover { background: var(--bg-sunken); color: var(--fg-1); }
+.wb-toasts__overflow:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-focus); }
 
 /* ============================================================
    Inline meter / bar (insights)

@@ -180,14 +180,18 @@ export function Select({
     }
   }
 
+  const listboxId = `${baseId}-listbox`;
+
   return (
     <div className="mt-selectbox" ref={rootRef}>
       <button
         ref={triggerRef}
         type="button"
+        role="combobox"
         className={`mt-select mt-select--trigger mt-select--${variant}`}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
         {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         {...(open ? { "aria-activedescendant": `${baseId}-opt-${activeIndex}` } : {})}
         disabled={disabled}
@@ -202,6 +206,7 @@ export function Select({
         host !== null &&
         createPortal(
           <ul
+            id={listboxId}
             className="mt-select__pop"
             role="listbox"
             ref={listRef}

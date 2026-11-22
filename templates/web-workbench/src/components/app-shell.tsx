@@ -135,8 +135,13 @@ export function AppShell({
     if (expandedFromServer) return;
     try {
       const stored = window.localStorage.getItem(EXPANDED_KEY);
-      if (stored === "1") setExpanded(true);
-      else if (stored === "0") setExpanded(false);
+      if (stored === "1" || stored === "0") {
+        setExpanded(stored === "1");
+        // Seed missing cookie once from legacy localStorage so subsequent page loads are SSR-stable.
+        if (typeof document !== "undefined") {
+          document.cookie = `${EXPANDED_KEY}=${stored}; path=/; max-age=31536000; samesite=lax`;
+        }
+      }
     } catch {
       /* storage unavailable */
     }

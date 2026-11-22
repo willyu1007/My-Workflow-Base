@@ -25,15 +25,19 @@ const OPTIONS = [
 const renderSelect = (onChange: (v: string) => void = () => {}) =>
   render(<Select value="a" options={OPTIONS} onChange={onChange} ariaLabel="选项" />);
 
-const trigger = () => screen.getByRole("button", { name: "选项" });
+const trigger = () => screen.getByRole("combobox", { name: "选项" });
 const openByClick = () => fireEvent.click(trigger());
 
 describe("keyboard", () => {
 
-  it("BA-36 Select 可以使用方向键和 Enter 选择值", () => {
+  it("BA-36 Select 可以使用方向键和 Enter 选择值并暴露 combobox 与 listbox 关联", () => {
     const onChange = vi.fn();
     renderSelect(onChange);
+    expect(trigger().textContent).toContain("第一项");
     openByClick();
+
+    const listbox = screen.getByRole("listbox", { name: "选项" });
+    expect(trigger().getAttribute("aria-controls")).toBe(listbox.id);
 
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });

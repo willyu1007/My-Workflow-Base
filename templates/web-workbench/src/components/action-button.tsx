@@ -12,6 +12,7 @@ import { Link } from "./nav.js";
 export function ActionButton({
   children,
   kind = "ghost",
+  type = "button",
   href,
   onClick,
   icon,
@@ -20,6 +21,7 @@ export function ActionButton({
 }: {
   readonly children: ReactNode;
   readonly kind?: "primary" | "ghost" | "danger";
+  readonly type?: "button" | "submit" | "reset";
   readonly href?: string;
   readonly onClick?: () => void;
   readonly icon?: ReactNode;
@@ -42,7 +44,7 @@ export function ActionButton({
   }
   return (
     <button
-      type="button"
+      type={type}
       className={className}
       onClick={onClick}
       aria-label={ariaLabel}

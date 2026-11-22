@@ -421,7 +421,7 @@
   width: 32px; height: 32px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--mt-navy); color: #fff;
-  font-weight: 700; font-size: 12px;
+  font-weight: 600; font-size: 12px;
   border: 2px solid #fff;
   box-shadow: var(--shadow-sm);
 }

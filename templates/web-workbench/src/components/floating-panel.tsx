@@ -36,6 +36,23 @@ type Point = { readonly x: number; readonly y: number };
 const EDGE = 8;
 const SHEET = "(max-width: 920px)";
 
+let openFloatCount = 0;
+const floatListeners = new Set<() => void>();
+function notifyFloatListeners(): void {
+  for (const fn of floatListeners) fn();
+}
+
+/** True when any Kit FloatingPanel is currently open. */
+export function hasOpenFloat(): boolean {
+  return openFloatCount > 0;
+}
+
+/** Subscribe to FloatingPanel open/close transitions (used by ToastProvider on compact mobile viewports). */
+export function subscribeOpenFloats(listener: () => void): () => void {
+  floatListeners.add(listener);
+  return () => { floatListeners.delete(listener); };
+}
+
 function clamp(point: Point, panel: HTMLElement): Point {
   const maxX = Math.max(EDGE, window.innerWidth - panel.offsetWidth - EDGE);
   const maxY = Math.max(EDGE, window.innerHeight - panel.offsetHeight - EDGE);
@@ -49,6 +66,16 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   const [position, setPosition] = useState<Point | null>(null);
   const [dragging, setDragging] = useState(false);
   const wasOpen = useRef(open);
+
+  useEffect(() => {
+    if (!open) return;
+    openFloatCount += 1;
+    notifyFloatListeners();
+    return () => {
+      openFloatCount = Math.max(0, openFloatCount - 1);
+      notifyFloatListeners();
+    };
+  }, [open]);
 
   useEffect(() => {
     const opened = open && !wasOpen.current, collapsed = !open && wasOpen.current;
