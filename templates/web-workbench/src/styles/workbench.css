@@ -1471,6 +1471,9 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
     flex-shrink: 0;
     line-height: 17px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
@@ -1484,11 +1487,11 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   }
   body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast {
-    max-height: max(52px, calc(26dvh - 44px));
+    max-height: max(51px, calc(26dvh - 44px));
   }
   body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body {
-    max-height: max(38px, calc(26dvh - 58px));
+    max-height: max(37px, calc(26dvh - 58px));
   }
   body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg {
@@ -1507,15 +1510,74 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   }
 }
 
+/* Very short narrow viewports (e.g. 390x320, 390x350): reclaim outer chrome so the stacked
+   disclosure + minimum complete-line card both fit inside 26dvh with 0px outer clipping (R11-2). */
+@media (max-width: 920px) and (max-height: 400px) {
+  body:has(.wb-float) .wb-toasts,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts {
+    left: 12px;
+    right: 12px;
+    bottom: calc(74dvh + 4px);
+    max-height: calc(26dvh - 8px);
+    gap: 3px;
+  }
+  body:has(.wb-float) .wb-toasts__overflow,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts__overflow {
+    padding: 1px 8px;
+    line-height: 15px;
+  }
+  body:has(.wb-float) .wb-toast,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast {
+    padding: 5px 10px;
+    max-height: max(47px, calc(26dvh - 10px));
+  }
+  body:has(.wb-float) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body {
+    max-height: max(35px, calc(26dvh - 22px));
+  }
+  body:has(.wb-float) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
+    line-height: 16px;
+  }
+  body:has(.wb-float) .wb-toast__msg,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
+    margin-top: 1px;
+    max-height: max(18px, calc(26dvh - 39px));
+    max-height: max(18px, round(down, calc(26dvh - 39px), 18px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast {
+    max-height: max(47px, calc(26dvh - 32px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body {
+    max-height: max(35px, calc(26dvh - 44px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg {
+    max-height: max(18px, calc(26dvh - 61px));
+    max-height: max(18px, round(down, calc(26dvh - 61px), 18px));
+  }
+}
+
 /* Short wide mobile viewports (e.g. 660x390, 660x461): place permanent disclosure side-by-side with
    the scrolling toast list so the newest card keeps the full outer height budget with 0px clipping
    and snaps cleanly to full 18px guidance lines (3 full lines = 54px at 660x390). */
 @media (max-width: 920px) and (max-height: 520px) and (min-width: 520px) {
   body:has(.wb-float) .wb-toasts,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts {
+    left: 16px;
+    right: 16px;
+    bottom: calc(74dvh + 8px);
+    max-height: calc(26dvh - 16px);
     flex-direction: row;
     align-items: flex-start;
     gap: 8px;
+  }
+  body:has(.wb-float) .wb-toasts__overflow,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts__overflow {
+    padding: 2px 10px;
+    line-height: 1.4;
   }
   body:has(.wb-float) .wb-toasts__list,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts__list {

@@ -166,7 +166,7 @@ export function ToastProvider({ children, durationMs }: {
   );
 
   const listRef = useRef<HTMLDivElement>(null);
-  const prevLatestIdRef = useRef<number | null>(null);
+  const maxSeenIdRef = useRef<number>(0);
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
   // In compact mobile float mode, expanded bursts render newest-first so the latest notification
   // and its action stay at scrollTop=0 while older notifications scroll beneath it.
@@ -176,7 +176,7 @@ export function ToastProvider({ children, durationMs }: {
       ? [...toasts].reverse()
       : toasts;
   const hiddenCount = toasts.length - visibleToasts.length;
-  const latestId = toasts.at(-1)?.id ?? null;
+  const latestId = toasts.at(-1)?.id ?? 0;
 
   const revealFocusedControl = useCallback(() => {
     const list = listRef.current;
@@ -206,16 +206,17 @@ export function ToastProvider({ children, durationMs }: {
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    const hadNewArrival = latestId !== null && latestId !== prevLatestIdRef.current;
-    prevLatestIdRef.current = latestId;
+    // Monotonically increasing toast IDs distinguish genuine insertions from expiries/removals (R11-1).
+    const hadInsertion = latestId > maxSeenIdRef.current;
+    if (latestId > maxSeenIdRef.current) maxSeenIdRef.current = latestId;
     if (!list) return;
     const active = document.activeElement;
     if (active instanceof HTMLElement && list.contains(active)) {
       revealFocusedControl();
-    } else if (hadNewArrival) {
-      // Clear any prior automatic reveal scroll when a new notification arrives with focus outside
-      // the list, so the newest error is always immediately visible without moving focus (R10-A).
-      list.scrollTop = 0;
+    } else if (hadInsertion) {
+      // Only reset scroll on genuine insertions: newest-first compact stacks live at top (0);
+      // oldest-first stacks live at bottom (scrollHeight) so new errors stay visible without moving focus.
+      list.scrollTop = compactFloat ? 0 : list.scrollHeight;
     }
   }, [toasts, latestId, overflowExpanded, compactFloat, revealFocusedControl]);
 
@@ -376,7 +377,7 @@ function ToastView({
         )}
       </span>
       <div className="wb-toast__body">
-        <div className="wb-toast__title">{toast.title}</div>
+        <div className="wb-toast__title" title={compact ? toast.title : undefined}>{toast.title}</div>
         {toast.msg && (
           <div
             className="wb-toast__msg"

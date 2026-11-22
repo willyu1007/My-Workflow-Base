@@ -370,6 +370,10 @@ it("ToastProvider 保持折叠披露按钮稳定不丢焦，并在推入新提�
     toggleBefore.focus();
     fireEvent.click(screen.getByRole("button", { name: "推入第四条" }));
     expect(list.scrollTop).toBe(0);
+    // Dismissing/expiring the newest toast MUST NOT reset scrollTop while reading an older card (R11-1).
+    list.scrollTop = 140;
+    fireEvent.click(screen.getByRole("button", { name: "移除最新" }));
+    expect(list.scrollTop).toBe(140);
     unmount();
   } finally {
     floatEl.remove();
