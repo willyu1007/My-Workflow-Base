@@ -339,8 +339,20 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
   );
 }
 
+/** True when any Kit modal surface (Dialog or modal Drawer) is currently open. */
+export function hasOpenModalLayer(): boolean {
+  if (openDialogStack.length > 0) return true;
+  if (typeof document === "undefined") return false;
+  return Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'));
+}
+
+export interface DialogProps extends Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt"> {
+  /** Supported surface layouts: `command` anchors top-of-viewport without chrome padding and visually hides the heading. */
+  readonly variant?: "default" | "command" | undefined;
+}
+
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
-export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt">): React.ReactElement | null {
+export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, variant = "default" }: DialogProps): React.ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
   const continueBtn = useRef<HTMLButtonElement>(null);
   const preGuardFocus = useRef<HTMLElement | null>(null);
@@ -402,7 +414,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: P
   }, [open]);
   if (!open) return null;
   const usesDirtyGuard = dirty !== undefined;
-  return <dialog ref={dialog} className="wb-dialog" aria-label={title}
+  return <dialog ref={dialog} className={variant === "command" ? "wb-dialog wb-dialog--command" : "wb-dialog"} aria-label={title}
     onCancel={event => { event.preventDefault(); requestClose(); }}
     // Bubble phase, so an inner transient surface (an open Select) consumes Escape first.
     onKeyDown={event => {

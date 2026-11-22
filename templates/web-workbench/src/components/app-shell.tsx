@@ -352,12 +352,14 @@ export function AppShell({
             {onSearch && (
               <button
                 type="button"
-                className="wb-iconbtn"
-                aria-label="搜索"
-                title="搜索"
+                className="wb-search-trigger"
+                aria-label="搜索或快捷跳转"
+                title="搜索或快捷跳转 (⌘K / Ctrl+K)"
                 onClick={onSearch}
               >
-                <IconSearch size={16} />
+                <IconSearch size={14} />
+                <span className="wb-search-trigger__label">搜索或跳转</span>
+                <kbd className="wb-search-trigger__kbd" aria-hidden="true">⌘K</kbd>
               </button>
             )}
             {topbarActions}

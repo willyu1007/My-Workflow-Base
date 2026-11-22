@@ -2,8 +2,9 @@ import { act, fireEvent,render,screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
-import { Dialog,Drawer } from "../src/components/overlay.js";
+import { Dialog,Drawer,hasOpenModalLayer } from "../src/components/overlay.js";
 import { FloatingPanel } from "../src/components/floating-panel.js";
+import { SegmentedControl } from "../src/components/segmented-control.js";
 import { Tabs } from "../src/components/tabs.js";
 import { ToastProvider, useToast } from "../src/components/toast.js";
 
@@ -488,4 +489,42 @@ it("FloatingPanel hideLauncher 隐藏右下角悬浮球，并在 Esc 关闭后�
   expect(screen.queryByRole("dialog", { name: "工作台助手" })).toBeNull();
   expect(container.querySelector(".wb-float-bubble")).toBeNull();
   expect(document.activeElement).toBe(trigger);
+});
+
+it("SegmentedControl 提供 radiogroup 语义与方向键 roving tabIndex，Dialog variant='command' 与 hasOpenModalLayer 正常生效", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  function RadioHarness() {
+    const [val, setVal] = useState<"a" | "b" | "c">("a");
+    return (
+      <SegmentedControl
+        label="当天安排"
+        value={val}
+        options={[{ value: "a", label: "上课" }, { value: "b", label: "休园" }, { value: "c", label: "补课" }]}
+        onChange={(next) => { setVal(next); onChange(next); }}
+      />
+    );
+  }
+  const { unmount } = render(<RadioHarness />);
+  const radioA = screen.getByRole("radio", { name: "上课" });
+  const radioB = screen.getByRole("radio", { name: "休园" });
+  expect(radioA.getAttribute("aria-checked")).toBe("true");
+  expect(radioA.tabIndex).toBe(0);
+  expect(radioB.tabIndex).toBe(-1);
+  radioA.focus();
+  await user.keyboard("{ArrowRight}");
+  expect(onChange).toHaveBeenCalledWith("b");
+  expect(document.activeElement).toBe(radioB);
+  expect(radioB.getAttribute("aria-checked")).toBe("true");
+  unmount();
+
+  expect(hasOpenModalLayer()).toBe(false);
+  const { unmount: unmountDrawer } = render(
+    <Drawer open title="文档编辑" onClose={() => {}}>
+      <p>编辑中</p>
+    </Drawer>,
+  );
+  expect(hasOpenModalLayer()).toBe(true);
+  unmountDrawer();
+  expect(hasOpenModalLayer()).toBe(false);
 });
