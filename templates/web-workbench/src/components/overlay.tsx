@@ -212,7 +212,7 @@ interface PanelProps {
   readonly title: string;
   readonly desc?: string | undefined;
   readonly children: ReactNode;
-  readonly footer?: ReactNode;
+  readonly footer?: ReactNode | ((controls: Readonly<{ requestClose: () => void }>) => ReactNode);
   readonly width?: "default" | "wide";
   readonly headingLayout?: "stacked" | "inline";
   readonly headerActions?: ReactNode;
@@ -234,7 +234,7 @@ function PanelInner({ title, desc, children, footer, onClose, headingLayout = "s
         </button>}
       </div>
       <div className="wb-panel__body wb-calm-scroll">{children}</div>
-      {footer && <div className="wb-panel__foot">{footer}</div>}
+      {footer && <div className="wb-panel__foot">{typeof footer === "function" ? footer({ requestClose: onClose }) : footer}</div>}
     </>
   );
 }

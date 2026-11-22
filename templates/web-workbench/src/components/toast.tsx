@@ -165,6 +165,7 @@ export function ToastProvider({ children, durationMs }: {
     [push, dismiss],
   );
 
+  const listRef = useRef<HTMLDivElement>(null);
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
   // In compact mobile float mode, expanded bursts render newest-first so the latest notification
   // and its action stay at scrollTop=0 while older notifications scroll beneath it.
@@ -175,7 +176,11 @@ export function ToastProvider({ children, durationMs }: {
       : toasts;
   const hiddenCount = toasts.length - visibleToasts.length;
 
-  const feedback = <div className="wb-toasts">
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [overflowExpanded, compactFloat]);
+
+  const feedback = <div ref={listRef} className="wb-toasts">
     {hiddenCount > 0 ? (
       <button
         type="button"

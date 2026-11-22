@@ -1448,14 +1448,14 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     flex-shrink: 0;
     padding: 8px 10px;
     align-items: flex-start;
-    max-height: calc(26dvh - 48px);
+    max-height: calc(26dvh - 56px);
   }
   body:has(.wb-float) .wb-toast__body,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    max-height: calc(26dvh - 66px);
+    max-height: calc(26dvh - 74px);
   }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
@@ -1466,7 +1466,11 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     overflow-y: auto;
     overscroll-behavior: contain;
     min-height: 0;
-    max-height: calc(26dvh - 90px);
+    max-height: calc(26dvh - 102px);
+  }
+  body:has(.wb-float) .wb-toast__action,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__action {
+    align-self: flex-start;
   }
   body:has(.wb-float) .wb-toast__msg:focus-visible,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg:focus-visible {
