@@ -347,8 +347,8 @@ export function hasOpenModalLayer(): boolean {
 }
 
 export interface DialogProps extends Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt"> {
-  /** Supported surface layouts: `command` anchors top-of-viewport without chrome padding and visually hides the heading. */
-  readonly variant?: "default" | "command" | undefined;
+  /** Supported surface layouts: `command` anchors top-of-viewport without chrome padding and visually hides the heading; `form` widens to 32rem with compact heading spacing. */
+  readonly variant?: "default" | "command" | "form" | undefined;
 }
 
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
@@ -357,6 +357,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
   const continueBtn = useRef<HTMLButtonElement>(null);
   const preGuardFocus = useRef<HTMLElement | null>(null);
   const prevConfirming = useRef(false);
+  const composing = useRef(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   useEffect(() => {
@@ -414,10 +415,22 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
   }, [open]);
   if (!open) return null;
   const usesDirtyGuard = dirty !== undefined;
-  return <dialog ref={dialog} className={variant === "command" ? "wb-dialog wb-dialog--command" : "wb-dialog"} aria-label={title}
-    onCancel={event => { event.preventDefault(); requestClose(); }}
+  const dialogClass = variant === "command"
+    ? "wb-dialog wb-dialog--command"
+    : variant === "form"
+      ? "wb-dialog wb-dialog--form"
+      : "wb-dialog";
+  return <dialog ref={dialog} className={dialogClass} aria-label={title}
+    onCompositionStart={() => { composing.current = true; }}
+    onCompositionEnd={() => { composing.current = false; }}
+    onCancel={event => {
+      event.preventDefault();
+      if (composing.current) return;
+      requestClose();
+    }}
     // Bubble phase, so an inner transient surface (an open Select) consumes Escape first.
     onKeyDown={event => {
+      if (event.nativeEvent.isComposing || event.keyCode === 229 || composing.current) return;
       if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); requestClose(); }
     }}
     onClick={event => {

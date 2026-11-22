@@ -254,6 +254,13 @@ export function AppShell({
     .join(" ");
 
   const midInert = isMobile ? !mobileMidOpen : midRailCollapsed;
+  const [shortcutHint, setShortcutHint] = useState("⌘K");
+  useEffect(() => {
+    if (typeof navigator === "undefined") return;
+    const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? navigator.userAgent;
+    const isApple = /mac|iphone|ipad|ipod/i.test(platform);
+    setShortcutHint(isApple ? "⌘K" : "Ctrl+K");
+  }, []);
 
   return (
     <BreadcrumbProvider>
@@ -360,7 +367,7 @@ export function AppShell({
               >
                 <IconSearch size={14} />
                 <span className="wb-search-trigger__label">搜索或跳转</span>
-                <kbd className="wb-search-trigger__kbd" aria-hidden="true">⌘K</kbd>
+                <kbd className="wb-search-trigger__kbd" aria-hidden="true">{shortcutHint}</kbd>
               </button>
             )}
             {topbarActions}

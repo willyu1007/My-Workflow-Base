@@ -1395,6 +1395,13 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   white-space: nowrap;
   border: 0;
 }
+.wb-dialog--form {
+  width: min(32rem, calc(100% - var(--sp-6)));
+  max-height: calc(100dvh - var(--sp-6));
+  overflow-y: auto;
+}
+.wb-dialog--form > .wb-panel__title { margin-bottom: 0; }
+.wb-segmented__item[aria-disabled="true"] { opacity: 0.65; cursor: not-allowed; }
 .wb-panel__head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   padding: 20px 22px 12px;
@@ -1563,12 +1570,12 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     line-height: 17px;
     overflow-wrap: anywhere;
   }
-  /* Mixed alerts cap title to one complete 17px line (matching 13px CJK glyph height with 0px
-     phantom overflow); overflow:hidden suppresses implicit Chromium Tab stops on fitting titles,
-     upgrading to overflow-y:auto + tabIndex=0 only when content meaningfully wraps (R13-1 / R14-2). */
+  /* Mixed alerts allow up to two complete 17px title lines on standard mobile heights so warning
+     titles stay readable without hiding key nouns, upgrading to overflow-y:auto + tabIndex=0 only
+     when content exceeds the 2-line cap (R13-1 / R14-2 / R19). */
   body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast:has(.wb-toast__msg) .wb-toast__title {
-    max-height: 17px;
+    max-height: 34px;
     overflow: hidden;
   }
   body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title--scroll,
@@ -1638,6 +1645,10 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float) .wb-toast__body,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body {
     max-height: max(36px, calc(26dvh - 22px));
+  }
+  body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:has(.wb-toast__msg) .wb-toast__title {
+    max-height: 17px;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {

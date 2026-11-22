@@ -528,3 +528,68 @@ it("SegmentedControl 提供 radiogroup 语义与方向键 roving tabIndex，Dial
   unmountDrawer();
   expect(hasOpenModalLayer()).toBe(false);
 });
+
+it("Dialog 在中文 IME 组合输入期间忽略 Escape，SegmentedControl 忙态禁用保持焦点且支持 Home/End", async () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  const onClose = vi.fn();
+  try {
+    const { container, unmount } = render(
+      <Dialog open variant="form" title="登记缴费" onClose={onClose}>
+        <input aria-label="金额" />
+      </Dialog>,
+    );
+    const dialog = container.querySelector("dialog");
+    expect(dialog?.className).toContain("wb-dialog--form");
+    const input = screen.getByLabelText("金额");
+    fireEvent.compositionStart(input);
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.compositionEnd(input);
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    unmount();
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  function BusyRadioHarness() {
+    const [val, setVal] = useState<"a" | "b" | "c">("a");
+    const [busy, setBusy] = useState(false);
+    return (
+      <>
+        <SegmentedControl
+          label="园历类型"
+          value={val}
+          disabled={busy}
+          options={[{ value: "a", label: "上课" }, { value: "b", label: "休园" }, { value: "c", label: "补课" }]}
+          onChange={(next) => { setVal(next); onChange(next); setBusy(true); }}
+        />
+        <button type="button" onClick={() => setBusy(false)}>完成</button>
+      </>
+    );
+  }
+  const { unmount: unmountSeg } = render(<BusyRadioHarness />);
+  const radioA = screen.getByRole("radio", { name: "上课" });
+  const radioC = screen.getByRole("radio", { name: "补课" });
+  radioA.focus();
+  await user.keyboard("{End}");
+  expect(onChange).toHaveBeenCalledWith("c");
+  expect(document.activeElement).toBe(radioC);
+  expect(radioC.getAttribute("aria-disabled")).toBe("true");
+  expect(radioC.hasAttribute("disabled")).toBe(false);
+  // While busy, arrow key does not mutate value and keeps focus intact.
+  await user.keyboard("{Home}");
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(radioC);
+  unmountSeg();
+});

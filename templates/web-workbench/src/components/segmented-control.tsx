@@ -30,8 +30,10 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>): React.ReactElement {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndex = options.findIndex((option) => option.value === value);
-  const firstEnabled = options.findIndex((option) => !disabled && !option.disabled);
-  const focusableIndex = selectedIndex >= 0 && !options[selectedIndex]?.disabled && !disabled ? selectedIndex : firstEnabled;
+  const firstEnabled = options.findIndex((option) => !option.disabled);
+  // Keep tabIndex=0 on the active radio even while whole-group `disabled` (e.g. saving/busy) is true
+  // so keyboard focus never drops to document.body during async saves.
+  const focusableIndex = selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabled;
 
   const move = (from: number, delta: 1 | -1): void => {
     if (disabled || options.length === 0) return;
@@ -46,15 +48,29 @@ export function SegmentedControl<T extends string>({
     }
   };
 
+  const moveToBoundary = (edge: "start" | "end"): void => {
+    if (disabled || options.length === 0) return;
+    const indices = options.map((_, i) => i);
+    const ordered = edge === "start" ? indices : indices.reverse();
+    const target = ordered.find((i) => !options[i]?.disabled);
+    if (target === undefined) return;
+    const option = options[target];
+    if (!option) return;
+    onChange(option.value);
+    buttons.current[target]?.focus();
+  };
+
   return (
     <div
       role="radiogroup"
       aria-label={label}
+      aria-disabled={disabled ? "true" : undefined}
       className={className ? `wb-segmented ${className}` : "wb-segmented"}
     >
       {options.map((option, index) => {
         const checked = option.value === value;
-        const itemDisabled = disabled || Boolean(option.disabled);
+        const permanentlyDisabled = Boolean(option.disabled);
+        const itemDisabled = disabled || permanentlyDisabled;
         return (
           <button
             key={option.value}
@@ -62,17 +78,30 @@ export function SegmentedControl<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
-            disabled={itemDisabled}
+            aria-disabled={itemDisabled ? "true" : undefined}
+            disabled={permanentlyDisabled}
             tabIndex={index === focusableIndex ? 0 : -1}
             className={checked ? "wb-segmented__item wb-segmented__item--active" : "wb-segmented__item"}
             onClick={() => { if (!itemDisabled) onChange(option.value); }}
             onKeyDown={(event) => {
+              if (itemDisabled) {
+                if (event.key === " " || event.key === "Enter" || event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                }
+                return;
+              }
               if (event.key === "ArrowRight" || event.key === "ArrowDown") {
                 event.preventDefault();
                 move(index, 1);
               } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
                 event.preventDefault();
                 move(index, -1);
+              } else if (event.key === "Home") {
+                event.preventDefault();
+                moveToBoundary("start");
+              } else if (event.key === "End") {
+                event.preventDefault();
+                moveToBoundary("end");
               }
             }}
           >
