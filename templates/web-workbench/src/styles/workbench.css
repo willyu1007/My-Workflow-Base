@@ -1465,22 +1465,22 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     max-height: max(38px, calc(26dvh - 32px));
   }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
     flex-shrink: 0;
     line-height: 17px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
     flex: 0 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    min-height: 0;
+    min-height: 18px;
     line-height: 18px;
     max-height: max(18px, calc(26dvh - 52px));
     max-height: max(18px, round(down, calc(26dvh - 52px), 18px));
@@ -1502,6 +1502,8 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__action {
     align-self: flex-start;
   }
+  body:has(.wb-float) .wb-toast__body:focus-visible,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body:focus-visible,
   body:has(.wb-float) .wb-toast__msg:focus-visible,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg:focus-visible {
     outline: 2px solid var(--mt-navy-500);
@@ -1623,6 +1625,7 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   overflow: hidden;
 }
 .wb-toasts__list {
+  position: relative;
   display: flex; flex-direction: column; gap: 10px;
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto;

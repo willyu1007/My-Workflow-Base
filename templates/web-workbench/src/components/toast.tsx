@@ -167,6 +167,8 @@ export function ToastProvider({ children, durationMs }: {
 
   const listRef = useRef<HTMLDivElement>(null);
   const maxSeenIdRef = useRef<number>(0);
+  const cardGeomRef = useRef<Map<number, { readonly top: number; readonly height: number }>>(new Map());
+  const lastScrollTopRef = useRef(0);
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
   // In compact mobile float mode, expanded bursts render newest-first so the latest notification
   // and its action stay at scrollTop=0 while older notifications scroll beneath it.
@@ -177,6 +179,16 @@ export function ToastProvider({ children, durationMs }: {
       : toasts;
   const hiddenCount = toasts.length - visibleToasts.length;
   const latestId = toasts.at(-1)?.id ?? 0;
+
+  const snapshotCardGeometry = useCallback((list: HTMLElement) => {
+    const nextGeom = new Map<number, { readonly top: number; readonly height: number }>();
+    for (const el of Array.from(list.querySelectorAll<HTMLElement>("[data-toast-id]"))) {
+      const id = Number(el.dataset.toastId);
+      if (Number.isFinite(id)) nextGeom.set(id, { top: el.offsetTop, height: el.offsetHeight });
+    }
+    cardGeomRef.current = nextGeom;
+    lastScrollTopRef.current = list.scrollTop;
+  }, []);
 
   const revealFocusedControl = useCallback(() => {
     const list = listRef.current;
@@ -198,10 +210,14 @@ export function ToastProvider({ children, durationMs }: {
     const card = active.closest<HTMLElement>(".wb-toast");
     if (card) reveal(card);
     reveal(active);
-  }, []);
+    snapshotCardGeometry(list);
+  }, [snapshotCardGeometry]);
 
   useLayoutEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = 0;
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTop = 0;
+    lastScrollTopRef.current = 0;
   }, [overflowExpanded, compactFloat]);
 
   useLayoutEffect(() => {
@@ -217,8 +233,37 @@ export function ToastProvider({ children, durationMs }: {
       // Only reset scroll on genuine insertions: newest-first compact stacks live at top (0);
       // oldest-first stacks live at bottom (scrollHeight) so new errors stay visible without moving focus.
       list.scrollTop = compactFloat ? 0 : list.scrollHeight;
+    } else {
+      // Expiry/removal without a new insertion: anchor the topmost surviving visible card to its
+      // exact viewport offset so removing a toast above a card being read never shifts it out of view (R12-1).
+      const prevScrollTop = lastScrollTopRef.current || list.scrollTop;
+      const prevGeom = cardGeomRef.current;
+      if (prevScrollTop > 0 && prevGeom.size > 0) {
+        const currentEls = new Map<number, HTMLElement>();
+        for (const el of Array.from(list.querySelectorAll<HTMLElement>("[data-toast-id]"))) {
+          const id = Number(el.dataset.toastId);
+          if (Number.isFinite(id)) currentEls.set(id, el);
+        }
+        let anchor: { readonly prevTop: number; readonly el: HTMLElement } | null = null;
+        for (const [id, geom] of prevGeom) {
+          const el = currentEls.get(id);
+          if (!el) continue;
+          if (geom.top + geom.height > prevScrollTop + 2) {
+            if (!anchor || geom.top < anchor.prevTop) {
+              anchor = { prevTop: geom.top, el };
+            }
+          }
+        }
+        if (anchor) {
+          const delta = anchor.el.offsetTop - anchor.prevTop;
+          if (delta !== 0) {
+            list.scrollTop = Math.max(0, prevScrollTop + delta);
+          }
+        }
+      }
     }
-  }, [toasts, latestId, overflowExpanded, compactFloat, revealFocusedControl]);
+    snapshotCardGeometry(list);
+  }, [toasts, latestId, overflowExpanded, compactFloat, revealFocusedControl, snapshotCardGeometry]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -226,9 +271,13 @@ export function ToastProvider({ children, durationMs }: {
     let rafId = 0;
     const onReflow = () => {
       revealFocusedControl();
+      snapshotCardGeometry(list);
       if (typeof window.requestAnimationFrame === "function") {
         window.cancelAnimationFrame(rafId);
-        rafId = window.requestAnimationFrame(() => revealFocusedControl());
+        rafId = window.requestAnimationFrame(() => {
+          revealFocusedControl();
+          snapshotCardGeometry(list);
+        });
       }
     };
     window.addEventListener("resize", onReflow);
@@ -239,7 +288,7 @@ export function ToastProvider({ children, durationMs }: {
       if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
-  }, [revealFocusedControl]);
+  }, [revealFocusedControl, snapshotCardGeometry]);
 
   // One permanent disclosure sibling (never reparented across toast arrivals, removals, or viewport resizes)
   // paired with one flat keyed toast scroller so neither the disclosure nor retained Retry buttons ever lose focus.
@@ -252,7 +301,13 @@ export function ToastProvider({ children, durationMs }: {
         onToggle={() => setOverflowExpanded((prev) => !prev)}
       />
     ) : null}
-    <div ref={listRef} className="wb-toasts__list">
+    <div
+      ref={listRef}
+      className="wb-toasts__list"
+      onScroll={(event) => {
+        lastScrollTopRef.current = event.currentTarget.scrollTop;
+      }}
+    >
       {visibleToasts.map((t) => (
         <ToastView
           key={t.id}
@@ -351,6 +406,7 @@ function ToastView({
   return (
     <div
       ref={containerRef}
+      data-toast-id={toast.id}
       className={`wb-toast wb-toast--${toast.tone}`}
       role={toast.tone === "error" ? "alert" : "status"}
       aria-live={toast.tone === "error" ? "assertive" : "polite"}
@@ -376,8 +432,11 @@ function ToastView({
           <IconClock size={16} style={{ color: "var(--mt-warning)" }} />
         )}
       </span>
-      <div className="wb-toast__body">
-        <div className="wb-toast__title" title={compact ? toast.title : undefined}>{toast.title}</div>
+      <div
+        className="wb-toast__body"
+        tabIndex={compact && !toast.msg ? 0 : undefined}
+      >
+        <div className="wb-toast__title">{toast.title}</div>
         {toast.msg && (
           <div
             className="wb-toast__msg"
