@@ -26,6 +26,8 @@ export interface FloatingPanelProps {
   readonly notice?: string | undefined;
   /** Collapsed only: work in progress. */
   readonly busy?: boolean | undefined;
+  /** Suppress the bottom-right floating bubble when the host owns its own trigger (e.g. topbar action). */
+  readonly hideLauncher?: boolean | undefined;
   /** Controls placed before the collapse button. */
   readonly headerActions?: ReactNode;
   readonly footer?: ReactNode;
@@ -59,9 +61,10 @@ function clamp(point: Point, panel: HTMLElement): Point {
   return { x: Math.min(Math.max(point.x, EDGE), maxX), y: Math.min(Math.max(point.y, EDGE), maxY) };
 }
 
-export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, headerActions, footer, children }: FloatingPanelProps): React.ReactElement {
+export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, hideLauncher, headerActions, footer, children }: FloatingPanelProps): React.ReactElement | null {
   const panel = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const drag = useRef<{ readonly id: number; readonly from: Point; readonly start: Point } | null>(null);
   const [position, setPosition] = useState<Point | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -80,10 +83,17 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   useEffect(() => {
     const opened = open && !wasOpen.current, collapsed = !open && wasOpen.current;
     wasOpen.current = open;
-    // A host control marked autoFocus wins; otherwise the panel itself takes focus.
-    if (opened && !panel.current?.contains(document.activeElement)) panel.current?.focus();
-    // Collapsing removed the focused control: give focus back to the button.
-    if (collapsed && (!document.activeElement || document.activeElement === document.body)) bubble.current?.focus();
+    if (opened) {
+      const current = document.activeElement;
+      if (current instanceof HTMLElement && !panel.current?.contains(current)) opener.current = current;
+      // A host control marked autoFocus wins; otherwise the panel itself takes focus.
+      if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
+    }
+    // Collapsing removed the focused control: give focus back to the bubble or host trigger.
+    if (collapsed && (!document.activeElement || document.activeElement === document.body)) {
+      if (bubble.current) bubble.current.focus();
+      else if (opener.current?.isConnected) opener.current.focus();
+    }
   }, [open]);
 
   useEffect(() => {
@@ -99,6 +109,7 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   }, [open, position]);
 
   if (!open) {
+    if (hideLauncher) return null;
     return (
       <button ref={bubble} type="button" data-wb-float=""
         className={`wb-float-bubble${busy ? " wb-float-bubble--busy" : ""}`}

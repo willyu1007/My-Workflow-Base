@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
 import { Dialog,Drawer } from "../src/components/overlay.js";
+import { FloatingPanel } from "../src/components/floating-panel.js";
 import { Tabs } from "../src/components/tabs.js";
 import { ToastProvider, useToast } from "../src/components/toast.js";
 
@@ -461,4 +462,30 @@ it("紧凑浮窗下仅在真实溢出（>2px）时启用内滚与 Tab 停靠，�
     floatEl.remove();
     window.matchMedia = origMatchMedia;
   }
+});
+
+it("FloatingPanel hideLauncher 隐藏右下角悬浮球，并在 Esc 关闭后将焦点归还给宿主触发按钮", async () => {
+  const user = userEvent.setup();
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>顶栏助手</button>
+        <FloatingPanel open={open} onOpenChange={setOpen} title="工作台助手" icon={<span />} hideLauncher>
+          <p>面板内容</p>
+        </FloatingPanel>
+      </>
+    );
+  }
+  const { container } = render(<Harness />);
+  expect(container.querySelector(".wb-float-bubble")).toBeNull();
+  const trigger = screen.getByRole("button", { name: "顶栏助手" });
+  trigger.focus();
+  await user.click(trigger);
+  const dialog = screen.getByRole("dialog", { name: "工作台助手" });
+  expect(dialog).toBeTruthy();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog", { name: "工作台助手" })).toBeNull();
+  expect(container.querySelector(".wb-float-bubble")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
 });
