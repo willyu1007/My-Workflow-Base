@@ -180,27 +180,41 @@ export function ToastProvider({ children, durationMs }: {
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [overflowExpanded, compactFloat]);
 
+  const overflowControl = hiddenCount > 0 ? (
+    <button
+      type="button"
+      className="wb-toasts__overflow"
+      aria-expanded={false}
+      onClick={() => setOverflowExpanded(true)}
+    >
+      {`另有 ${hiddenCount} 条较早提示 · 查看全部`}
+    </button>
+  ) : compactFloat && overflowExpanded && toasts.length > 1 ? (
+    <button
+      type="button"
+      className="wb-toasts__overflow"
+      aria-expanded={true}
+      onClick={() => setOverflowExpanded(false)}
+    >
+      仅显示最新提示
+    </button>
+  ) : null;
+
+  // In compact mobile float mode, always lead with the newest toast at scrollTop=0 so short viewports
+  // keep the newest title, action, and readable message body in view before the overflow control.
   const feedback = <div ref={listRef} className="wb-toasts">
-    {hiddenCount > 0 ? (
-      <button
-        type="button"
-        className="wb-toasts__overflow"
-        aria-expanded={false}
-        onClick={() => setOverflowExpanded(true)}
-      >
-        {`另有 ${hiddenCount} 条较早提示 · 查看全部`}
-      </button>
-    ) : compactFloat && overflowExpanded && toasts.length > 1 ? (
-      <button
-        type="button"
-        className="wb-toasts__overflow"
-        aria-expanded={true}
-        onClick={() => setOverflowExpanded(false)}
-      >
-        仅显示最新提示
-      </button>
-    ) : null}
-    {visibleToasts.map((t) => <ToastView key={t.id} toast={t} compact={compactFloat} onClose={() => dismiss(t.id)} />)}
+    {compactFloat && visibleToasts.length > 0 ? (
+      <>
+        <ToastView key={visibleToasts[0]!.id} toast={visibleToasts[0]!} compact onClose={() => dismiss(visibleToasts[0]!.id)} />
+        {overflowControl}
+        {visibleToasts.slice(1).map((t) => <ToastView key={t.id} toast={t} compact onClose={() => dismiss(t.id)} />)}
+      </>
+    ) : (
+      <>
+        {overflowControl}
+        {visibleToasts.map((t) => <ToastView key={t.id} toast={t} compact={compactFloat} onClose={() => dismiss(t.id)} />)}
+      </>
+    )}
   </div>;
   return <ToastContext.Provider value={{ notify, run, dismiss }}>
     {children}

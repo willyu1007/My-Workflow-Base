@@ -106,6 +106,12 @@ export function Tabs({
               disabled={indivDisabled}
               tabIndex={selected && !indivDisabled ? 0 : -1}
               className={`wb-segmented__item${selected ? " wb-segmented__item--active" : ""}`}
+              onPointerDown={(event) => {
+                if (disabled) event.preventDefault();
+              }}
+              onMouseDown={(event) => {
+                if (disabled) event.preventDefault();
+              }}
               onClick={() => select(item)}
             >
               {item.label}

@@ -232,8 +232,49 @@ it("Tabs 支持外部面板 aria-controls 关联，且整体 disabled 忙态保�
   fireEvent.keyDown(prevTab.parentElement!, { key: "ArrowRight" });
   expect(document.activeElement).toBe(prevTab);
   expect(onChange).not.toHaveBeenCalled();
+  // Pointer-down on an unselected locked tab prevents focus transfer away from the selected tab (S7).
+  const md = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+  applyTab.dispatchEvent(md);
+  expect(md.defaultPrevented).toBe(true);
   fireEvent.click(applyTab);
+  expect(document.activeElement).toBe(prevTab);
   expect(onChange).not.toHaveBeenCalled();
+});
+
+it("Drawer dirty 守卫经由遮罩点击后点继续编辑时恢复原输入焦点（S8）", async () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  const onClose = vi.fn();
+  try {
+    const user = userEvent.setup();
+    const { container, unmount } = render(
+      <Drawer open title="发消息给老师" dirty onClose={onClose}>
+        <textarea aria-label="正文" defaultValue="原稿内容" />
+      </Drawer>,
+    );
+    const textarea = screen.getByLabelText("正文") as HTMLTextAreaElement;
+    textarea.focus();
+    expect(document.activeElement).toBe(textarea);
+    // Simulate backdrop click even if focus blurred to body before click arrived.
+    const scrim = container.querySelector(".wb-overlay") as HTMLDivElement;
+    textarea.blur();
+    fireEvent.click(scrim);
+    const keepBtn = screen.getByRole("button", { name: "继续编辑" });
+    await user.click(keepBtn);
+    expect(document.activeElement).toBe(textarea);
+    expect(textarea.value).toBe("原稿内容");
+    expect(onClose).not.toHaveBeenCalled();
+    unmount();
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
 });
 
 it("ToastProvider 支持动作按钮并限制最多同时显示 3 条提示", async () => {

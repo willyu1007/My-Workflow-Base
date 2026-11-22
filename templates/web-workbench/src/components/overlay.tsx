@@ -242,15 +242,42 @@ function PanelInner({ title, desc, children, footer, onClose, headingLayout = "s
 export function Drawer(props: PanelProps): React.ReactElement | null {
   const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
+  const preGuardFocusRef = useRef<HTMLElement | null>(null);
+  const prevConfirmingRef = useRef(false);
   const drawerId = useId();
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
   useEffect(() => {
-    if (!props.open) setConfirmingDiscard(false);
+    if (!props.open) {
+      setConfirmingDiscard(false);
+      lastFocusRef.current = null;
+      preGuardFocusRef.current = null;
+      prevConfirmingRef.current = false;
+    }
   }, [props.open]);
+
+  useEffect(() => {
+    const wasConfirming = prevConfirmingRef.current;
+    prevConfirmingRef.current = confirmingDiscard;
+    if (!props.open || !wasConfirming || confirmingDiscard) return;
+    const target = preGuardFocusRef.current;
+    preGuardFocusRef.current = null;
+    const el = panel.current;
+    if (target && target.isConnected && el?.contains(target)) {
+      target.focus();
+    } else if (el) {
+      getVisibleTabbables(el)[0]?.focus();
+    }
+  }, [props.open, confirmingDiscard]);
 
   const requestClose = (): void => {
     if (props.dirty) {
+      const active = document.activeElement;
+      preGuardFocusRef.current =
+        active instanceof HTMLElement && panel.current?.contains(active)
+          ? active
+          : lastFocusRef.current;
       setConfirmingDiscard(true);
       return;
     }
@@ -265,11 +292,25 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
     <div
       ref={overlay}
       className="wb-overlay wb-overlay--right"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && props.dirty) e.preventDefault();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose();
       }}
     >
-      <div ref={panel} className={`wb-drawer${props.width === "wide" ? " wb-drawer--wide" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
+      <div
+        ref={panel}
+        className={`wb-drawer${props.width === "wide" ? " wb-drawer--wide" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={props.title}
+        onFocusCapture={(e) => {
+          if (e.target instanceof HTMLElement && panel.current?.contains(e.target)) {
+            lastFocusRef.current = e.target;
+          }
+        }}
+      >
         <PanelInner {...props} onClose={requestClose} />
       </div>
       <Dialog
