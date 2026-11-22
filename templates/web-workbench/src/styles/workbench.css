@@ -1506,6 +1506,7 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 .wb-toast--busy { border-left-color: var(--mt-warning); }
 .wb-toast__icon { flex-shrink: 0; margin-top: 1px; }
 .wb-toast__body { min-width: 0; flex: 1; }
+.wb-toast__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
 .wb-toast__title { font-size: 13px; font-weight: 600; color: var(--fg-1); }
 .wb-toast__msg { font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
 .wb-toast__action {
@@ -1538,6 +1539,13 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   font-weight: 500;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
+}
+.wb-toasts__overflow--inline {
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: none;
 }
 .wb-toasts__overflow:hover { background: var(--bg-sunken); color: var(--fg-1); }
 .wb-toasts__overflow:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-focus); }

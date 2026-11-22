@@ -73,6 +73,7 @@ export function ToastProvider({ children, durationMs }: {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const [compactFloat, setCompactFloat] = useState(false);
+  const [shortFloat, setShortFloat] = useState(false);
   const [overflowExpanded, setOverflowExpanded] = useState(false);
   const idRef = useRef(0);
 
@@ -85,17 +86,22 @@ export function ToastProvider({ children, durationMs }: {
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
+    const mqNarrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
+    const mqShort = typeof window.matchMedia === "function" ? window.matchMedia("(max-height: 460px)") : null;
     const check = () => {
       const floatPresent = hasOpenFloat() || document.querySelector(".wb-float") !== null;
-      setCompactFloat(Boolean(mq?.matches) && floatPresent);
+      const isCompact = Boolean(mqNarrow?.matches) && floatPresent;
+      setCompactFloat(isCompact);
+      setShortFloat(isCompact && Boolean(mqShort?.matches));
     };
     check();
     const unsubFloat = subscribeOpenFloats(check);
-    mq?.addEventListener?.("change", check);
+    mqNarrow?.addEventListener?.("change", check);
+    mqShort?.addEventListener?.("change", check);
     return () => {
       unsubFloat();
-      mq?.removeEventListener?.("change", check);
+      mqNarrow?.removeEventListener?.("change", check);
+      mqShort?.removeEventListener?.("change", check);
     };
   }, []);
 
@@ -112,8 +118,11 @@ export function ToastProvider({ children, durationMs }: {
       const id = ++idRef.current;
       setDialog(currentToastDialog());
       if (typeof window !== "undefined") {
-        const mq = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
-        setCompactFloat(Boolean(mq?.matches) && (hasOpenFloat() || document.querySelector(".wb-float") !== null));
+        const mqNarrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
+        const mqShort = typeof window.matchMedia === "function" ? window.matchMedia("(max-height: 460px)") : null;
+        const isCompact = Boolean(mqNarrow?.matches) && (hasOpenFloat() || document.querySelector(".wb-float") !== null);
+        setCompactFloat(isCompact);
+        setShortFloat(isCompact && Boolean(mqShort?.matches));
       }
       const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" || action ? 6000 : 3800)) : undefined;
       const entry: Toast = {
@@ -180,10 +189,11 @@ export function ToastProvider({ children, durationMs }: {
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [overflowExpanded, compactFloat]);
 
+  const overflowClass = shortFloat ? "wb-toasts__overflow wb-toasts__overflow--inline" : "wb-toasts__overflow";
   const overflowControl = hiddenCount > 0 ? (
     <button
       type="button"
-      className="wb-toasts__overflow"
+      className={overflowClass}
       aria-expanded={false}
       onClick={() => setOverflowExpanded(true)}
     >
@@ -192,7 +202,7 @@ export function ToastProvider({ children, durationMs }: {
   ) : compactFloat && overflowExpanded && toasts.length > 1 ? (
     <button
       type="button"
-      className="wb-toasts__overflow"
+      className={overflowClass}
       aria-expanded={true}
       onClick={() => setOverflowExpanded(false)}
     >
@@ -200,21 +210,20 @@ export function ToastProvider({ children, durationMs }: {
     </button>
   ) : null;
 
-  // In compact mobile float mode, always lead with the newest toast at scrollTop=0 so short viewports
-  // keep the newest title, action, and readable message body in view before the overflow control.
+  // Render all retained toasts in ONE flat keyed sibling list so surviving toasts never remount or
+  // lose Retry focus when a newer toast arrives (S10). In short landscape viewports (<=460px tall),
+  // place the older-notice disclosure inline in the newest card's header so both stay visible at rest (S12).
   const feedback = <div ref={listRef} className="wb-toasts">
-    {compactFloat && visibleToasts.length > 0 ? (
-      <>
-        <ToastView key={visibleToasts[0]!.id} toast={visibleToasts[0]!} compact onClose={() => dismiss(visibleToasts[0]!.id)} />
-        {overflowControl}
-        {visibleToasts.slice(1).map((t) => <ToastView key={t.id} toast={t} compact onClose={() => dismiss(t.id)} />)}
-      </>
-    ) : (
-      <>
-        {overflowControl}
-        {visibleToasts.map((t) => <ToastView key={t.id} toast={t} compact={compactFloat} onClose={() => dismiss(t.id)} />)}
-      </>
-    )}
+    {!shortFloat ? overflowControl : null}
+    {visibleToasts.map((t, index) => (
+      <ToastView
+        key={t.id}
+        toast={t}
+        compact={compactFloat}
+        inlineOverflow={shortFloat && index === 0 ? overflowControl : null}
+        onClose={() => dismiss(t.id)}
+      />
+    ))}
   </div>;
   return <ToastContext.Provider value={{ notify, run, dismiss }}>
     {children}
@@ -235,7 +244,17 @@ function restoreViableFocus(previous: HTMLElement | null): void {
   activeDialog?.focus();
 }
 
-function ToastView({ toast, compact = false, onClose }: { readonly toast: Toast; readonly compact?: boolean; readonly onClose: () => void }) {
+function ToastView({
+  toast,
+  compact = false,
+  inlineOverflow = null,
+  onClose,
+}: {
+  readonly toast: Toast;
+  readonly compact?: boolean;
+  readonly inlineOverflow?: ReactNode;
+  readonly onClose: () => void;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
@@ -285,7 +304,10 @@ function ToastView({ toast, compact = false, onClose }: { readonly toast: Toast;
         )}
       </span>
       <div className="wb-toast__body">
-        <div className="wb-toast__title">{toast.title}</div>
+        <div className="wb-toast__head">
+          <div className="wb-toast__title">{toast.title}</div>
+          {inlineOverflow}
+        </div>
         {toast.msg && (
           <div
             className="wb-toast__msg"

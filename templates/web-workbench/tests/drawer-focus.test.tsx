@@ -303,3 +303,63 @@ it("ToastProvider 支持动作按钮并限制最多同时显示 3 条提示", as
   expect(undo).toHaveBeenCalledOnce();
   expect(screen.queryByText("已删除餐点")).toBeNull();
 });
+
+it("ToastProvider 在移动端展开态推入新提示时保留存活卡片重试按钮的节点与焦点，并在短高横屏内联折叠按钮（S10/S12）", async () => {
+  const user = userEvent.setup();
+  const origMatchMedia = window.matchMedia;
+  let shortViewport = false;
+  window.matchMedia = vi.fn((query: string) => ({
+    matches: query.includes("max-width: 920px") || (shortViewport && query.includes("max-height: 460px")),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+  const floatEl = document.createElement("div");
+  floatEl.className = "wb-float";
+  document.body.appendChild(floatEl);
+  try {
+    function Trigger() {
+      const toast = useToast();
+      return (
+        <>
+          <button type="button" onClick={() => {
+            toast.notify("error", "失败 1", "说明 1");
+            toast.notify("error", "失败 2", "说明 2");
+            toast.notify("error", "失败 3", "说明 3", { action: { label: "重试 3", onClick: vi.fn() } });
+          }}>推入三条</button>
+          <button type="button" onClick={() => {
+            toast.notify("error", "失败 4", "说明 4");
+          }}>推入第四条</button>
+        </>
+      );
+    }
+    const { unmount } = render(<ToastProvider durationMs={60000}><Trigger /></ToastProvider>);
+    await user.click(screen.getByRole("button", { name: "推入三条" }));
+    await user.click(screen.getByRole("button", { name: /另有 2 条较早提示/ }));
+    const retry3Before = screen.getByRole("button", { name: "重试 3" });
+    retry3Before.focus();
+    expect(document.activeElement).toBe(retry3Before);
+    // Push toast 4 while toast 3's Retry is focused -> toast 3 survives without remounting or losing focus (S10)!
+    fireEvent.click(screen.getByRole("button", { name: "推入第四条" }));
+    const retry3After = screen.getByRole("button", { name: "重试 3" });
+    expect(retry3After).toBe(retry3Before);
+    expect(document.activeElement).toBe(retry3Before);
+    unmount();
+
+    // Short landscape viewport (<=460px tall): disclosure button renders inline inside the newest toast header (S12).
+    shortViewport = true;
+    const { container, unmount: unmountShort } = render(<ToastProvider durationMs={60000}><Trigger /></ToastProvider>);
+    await user.click(screen.getByRole("button", { name: "推入三条" }));
+    const inlineToggle = container.querySelector(".wb-toast__head .wb-toasts__overflow--inline");
+    expect(inlineToggle).not.toBeNull();
+    expect(inlineToggle?.textContent).toContain("另有 2 条较早提示");
+    unmountShort();
+  } finally {
+    floatEl.remove();
+    window.matchMedia = origMatchMedia;
+  }
+});
