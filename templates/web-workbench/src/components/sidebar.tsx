@@ -78,6 +78,20 @@ function shortGroupLabel(group: NavGroupDef): string {
   return label.length > 2 ? label.slice(0, 2) : label;
 }
 
+type MouseEventWithCapabilities = MouseEvent & {
+  readonly sourceCapabilities?: { readonly firesTouchEvents?: boolean } | null;
+};
+
+/** True when the browser explicitly marks a compatibility MouseEvent as synthesized from touch. */
+function isTouchGeneratedMouseEvent(event: MouseEvent): boolean {
+  return (event as MouseEventWithCapabilities).sourceCapabilities?.firesTouchEvents === true;
+}
+
+/** True when the browser explicitly confirms a MouseEvent came from a real non-touch pointer. */
+function isConfirmedRealMouseEvent(event: MouseEvent): boolean {
+  return (event as MouseEventWithCapabilities).sourceCapabilities?.firesTouchEvents === false;
+}
+
 export function Sidebar({
   open,
   mobile = false,
@@ -502,13 +516,30 @@ export function Sidebar({
                     railRefs.current[groupKey] = node;
                   }}
                   className={`wb-rail__item${isOpen ? " wb-rail__item--open" : ""}`}
-                  onMouseEnter={() => {
-                    // Ignore compatibility mouseenter synthesized right after a touch pointerdown.
-                    if (Date.now() < suppressHoverUntilRef.current) return;
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") {
+                      suppressHoverUntilRef.current = 0;
+                      if (multi) openFlyoutFor(groupKey);
+                    }
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") {
+                      suppressHoverUntilRef.current = 0;
+                      if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
+                    }
+                  }}
+                  onMouseEnter={(e) => {
+                    // Ignore compatibility mouseenter synthesized right after a touch pointerdown,
+                    // while immediately honoring genuine mouse events on hybrid displays.
+                    if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
+                    if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
+                    else if (Date.now() < suppressHoverUntilRef.current) return;
                     if (multi) openFlyoutFor(groupKey);
                   }}
-                  onMouseLeave={() => {
-                    if (Date.now() < suppressHoverUntilRef.current) return;
+                  onMouseLeave={(e) => {
+                    if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
+                    if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
+                    else if (Date.now() < suppressHoverUntilRef.current) return;
                     if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
                   }}
                   onBlur={(e) => {
@@ -585,8 +616,28 @@ export function Sidebar({
                       ref={flyoutWrapRef}
                       className="wb-rail__fly-wrap"
                       style={{ top: openFlyout.top, left: openFlyout.left }}
-                      onMouseEnter={cancelCloseTimer}
-                      onMouseLeave={() => scheduleCloseFlyout(groupKey)}
+                      onPointerEnter={(e) => {
+                        if (e.pointerType === "mouse") {
+                          suppressHoverUntilRef.current = 0;
+                          cancelCloseTimer();
+                        }
+                      }}
+                      onPointerLeave={(e) => {
+                        if (e.pointerType === "mouse") {
+                          suppressHoverUntilRef.current = 0;
+                          scheduleCloseFlyout(groupKey);
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
+                        if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
+                        cancelCloseTimer();
+                      }}
+                      onMouseLeave={(e) => {
+                        if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
+                        if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
+                        scheduleCloseFlyout(groupKey);
+                      }}
                     >
                       <div className="wb-rail__fly" role="region" aria-label={group.label}>
                         {group.label && <div className="wb-rail__fly-head">{group.label}</div>}

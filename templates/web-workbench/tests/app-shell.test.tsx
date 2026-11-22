@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ShellNav } from "../src/contracts/shell-nav.js";
@@ -172,4 +172,50 @@ it("移动端（<=920px）中栏通过顶栏按钮以抽屉形式打开并隔离
   } finally {
     window.matchMedia = originalMatchMedia;
   }
+});
+
+it("混合触控屏上触控打开浮层后，真实鼠标移出会立即安排关闭", () => {
+  vi.useFakeTimers();
+  try {
+    render(
+      <AppShell nav={nav} accountName="周慧">
+        <div>内容</div>
+      </AppShell>,
+    );
+    const groupLink = screen.getByRole("link", { name: "家校" });
+    const railItem = groupLink.closest(".wb-rail__item");
+    expect(railItem).toBeTruthy();
+
+    fireEvent.pointerDown(groupLink, { pointerType: "touch" });
+    fireEvent.click(groupLink);
+    expect(screen.getByRole("region", { name: "家校管理" })).toBeTruthy();
+
+    // Compatibility mouseleave from touch is ignored; genuine mouse leave immediately schedules close.
+    const synthLeave = new MouseEvent("mouseout", { bubbles: true });
+    Object.defineProperty(synthLeave, "sourceCapabilities", { value: { firesTouchEvents: true } });
+    fireEvent(railItem!, synthLeave);
+    act(() => { vi.advanceTimersByTime(150); });
+    expect(screen.getByRole("region", { name: "家校管理" })).toBeTruthy();
+
+    fireEvent.pointerLeave(railItem!, { pointerType: "mouse" });
+    act(() => { vi.advanceTimersByTime(150); });
+    expect(screen.queryByRole("region", { name: "家校管理" })).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("expandedFromServer=true 时沿用服务端 Cookie 初始态，切换时同步写入 Cookie", async () => {
+  const user = userEvent.setup();
+  window.localStorage.setItem("wb-shell-nav-expanded", "1");
+  render(
+    <AppShell nav={nav} accountName="周慧" defaultExpanded={false} expandedFromServer>
+      <div>内容</div>
+    </AppShell>,
+  );
+  // Server-supplied defaultExpanded=false must not snap to localStorage="1" during hydration.
+  const toggle = screen.getByRole("button", { name: "展开导航栏" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  await user.click(toggle);
+  expect(document.cookie).toContain("wb-shell-nav-expanded=1");
 });

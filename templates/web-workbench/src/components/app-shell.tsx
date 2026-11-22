@@ -64,6 +64,7 @@ export function AppShell({
   midRailMobileOpen,
   onMidRailMobileOpenChange,
   defaultExpanded = false,
+  expandedFromServer = false,
   children,
 }: {
   readonly nav: ShellNav;
@@ -89,6 +90,8 @@ export function AppShell({
   readonly onMidRailMobileOpenChange?: (open: boolean) => void;
   /** Initial expanded state before client localStorage hydration. Defaults to `false` (60px rail). */
   readonly defaultExpanded?: boolean;
+  /** True when `defaultExpanded` was read from a server cookie so client hydration must not snap from localStorage. */
+  readonly expandedFromServer?: boolean;
   readonly children: ReactNode;
 }): React.ReactElement {
   const pathname = usePathname();
@@ -129,6 +132,7 @@ export function AppShell({
   }, [pathname]);
 
   useEffect(() => {
+    if (expandedFromServer) return;
     try {
       const stored = window.localStorage.getItem(EXPANDED_KEY);
       if (stored === "1") setExpanded(true);
@@ -136,7 +140,7 @@ export function AppShell({
     } catch {
       /* storage unavailable */
     }
-  }, []);
+  }, [expandedFromServer]);
 
   function closeMobileDrawer(): void {
     setDrawerOpen(false);
@@ -222,10 +226,14 @@ export function AppShell({
   function toggleExpand(): void {
     setExpanded((prev) => {
       const next = !prev;
+      const serialized = next ? "1" : "0";
       try {
-        window.localStorage.setItem(EXPANDED_KEY, next ? "1" : "0");
+        window.localStorage.setItem(EXPANDED_KEY, serialized);
       } catch {
         /* storage unavailable */
+      }
+      if (typeof document !== "undefined") {
+        document.cookie = `${EXPANDED_KEY}=${serialized}; path=/; max-age=31536000; samesite=lax`;
       }
       return next;
     });

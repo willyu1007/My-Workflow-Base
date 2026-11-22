@@ -69,7 +69,6 @@
   height: 100dvh;
   overflow: hidden;
   background: var(--bg-canvas);
-  transition: grid-template-columns var(--t-base) var(--ease-out);
   position: relative;
 }
 .wb-shell--expanded { grid-template-columns: 208px minmax(0, 1fr); }
@@ -106,7 +105,6 @@
   background: var(--bg-nav);
   padding: 0 0 12px;
   overflow: visible;
-  transition: width var(--t-base) var(--ease-out);
 }
 @media (max-width: 1220px) and (min-width: 921px) {
   .wb-sidebar--expanded {
@@ -344,7 +342,7 @@
   left: 60px;
   top: 12px;
   z-index: 60;
-  width: 18px;
+  width: 20px;
   height: 36px;
   border-radius: 0 8px 8px 0;
   background: var(--bg-surface);
@@ -355,9 +353,9 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: left var(--t-base) var(--ease-out), background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), width var(--t-fast) var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
-.wb-mid-edge-open:hover { background: var(--bg-mid); color: var(--mt-navy-500); width: 22px; }
+.wb-mid-edge-open:hover { background: var(--bg-mid); color: var(--mt-navy-500); border-color: var(--mt-navy-300); }
 .wb-mid-edge-open:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 .wb-shell--expanded .wb-mid-edge-open { left: 208px; }
 @media (max-width: 1220px) and (min-width: 921px) {
@@ -704,7 +702,7 @@
 .wb-menu2__pop--context { position: fixed; z-index: 100; max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto; }
 /* Breadcrumb: 教育（场景，可切换） › 作业 › 当前页 — a single tight unit. */
 .wb-topbar__crumbs { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.wb-topbar__sep { display: inline-flex; align-items: center; color: var(--mt-stone); flex-shrink: 0; }
+.wb-topbar__sep { display: inline-flex; align-items: center; color: var(--fg-3); flex-shrink: 0; }
 /* Current page — the anchor: larger, heavier, darkest. */
 .wb-topbar__crumb {
   font-family: var(--font-display);
@@ -1436,9 +1434,17 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts {
     left: 16px;
     right: 16px;
-    bottom: calc(74dvh + 12px);
+    bottom: calc(74dvh + 8px);
+    max-height: calc(26dvh - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 6px;
     max-width: none;
     transform: none;
+  }
+  body:has(.wb-float) .wb-toast,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast {
+    padding: 8px 12px;
   }
 }
 
@@ -1449,6 +1455,9 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   position: fixed; bottom: 24px; right: 24px; z-index: 100;
   display: flex; flex-direction: column; gap: 10px;
   max-width: min(380px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .wb-toast {
   display: flex; align-items: flex-start; gap: 10px;
@@ -1467,6 +1476,23 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 .wb-toast__body { min-width: 0; flex: 1; }
 .wb-toast__title { font-size: 13px; font-weight: 600; color: var(--fg-1); }
 .wb-toast__msg { font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
+.wb-toast__action {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 4px 10px;
+  border: 1px solid var(--mt-navy-100);
+  border-radius: var(--r-sm);
+  background: var(--mt-navy-50);
+  color: var(--mt-navy-600);
+  font: inherit;
+  font-size: var(--caption-size);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.wb-toast__action:hover { background: var(--mt-navy-100); border-color: var(--mt-navy-300); }
+.wb-toast__action:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-focus); }
 
 /* ============================================================
    Inline meter / bar (insights)

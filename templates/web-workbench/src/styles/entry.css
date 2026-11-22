@@ -30,8 +30,8 @@
   right: 0;
   bottom: 8%;
   height: clamp(160px, 30dvh, 320px);
-  background: var(--mt-orange-500);
-  opacity: 0.7;
+  background: var(--mt-navy-100);
+  opacity: 0.55;
   -webkit-mask: var(--wb-entry-route) center / 100% 100% no-repeat;
   mask: var(--wb-entry-route) center / 100% 100% no-repeat;
   pointer-events: none;

@@ -343,6 +343,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: P
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
     <h2 className="wb-panel__title">{title}</h2>
+    <div hidden={confirmingDiscard}>{children}</div>
     {confirmingDiscard ? (
       <div className="wb-dialog__dirty-guard" role="alertdialog" aria-label={dirtyPrompt?.title ?? "放弃未保存的修改"}>
         <p>{dirtyPrompt?.message ?? "当前还有未保存的内容，关闭后将不会保留。"}</p>
@@ -362,6 +363,6 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: P
           </button>
         </div>
       </div>
-    ) : children}
+    ) : null}
   </dialog>;
 }

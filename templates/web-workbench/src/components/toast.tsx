@@ -16,16 +16,24 @@ import { getTopOpenDialog, subscribeOpenDialogs } from "./overlay.js";
 
 export type ToastTone = "info" | "success" | "error" | "busy";
 
+export interface ToastAction {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
 interface Toast {
   readonly id: number;
   readonly tone: ToastTone;
   readonly title: string;
   readonly msg?: string;
+  readonly action?: ToastAction;
   readonly autoCloseMs?: number;
 }
 
+const MAX_VISIBLE_TOASTS = 3;
+
 export interface ToastApi {
-  notify: (tone: ToastTone, title: string, msg?: string) => void;
+  notify: (tone: ToastTone, title: string, msg?: string, opts?: { readonly action?: ToastAction }) => number;
   /**
    * Show a busy toast, run `fn`, then resolve to success or error. Labels default
    * to Chinese ("操作已完成" / "操作失败"); override via `opts` for i18n / custom copy.
@@ -77,20 +85,35 @@ export function ToastProvider({ children, durationMs }: {
   }, []);
 
   const push = useCallback(
-    (tone: ToastTone, title: string, msg?: string, autoClose = true): number => {
+    (tone: ToastTone, title: string, msg?: string, autoClose = true, action?: ToastAction): number => {
       const id = ++idRef.current;
       setDialog(currentToastDialog());
-      const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" ? 6000 : 3800)) : undefined;
-      setToasts((prev) => [...prev, { id, tone, title, ...(msg ? { msg } : {}), ...(autoCloseMs !== undefined ? { autoCloseMs } : {}) }]);
+      const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" || action ? 6000 : 3800)) : undefined;
+      const entry: Toast = {
+        id,
+        tone,
+        title,
+        ...(msg ? { msg } : {}),
+        ...(action ? { action } : {}),
+        ...(autoCloseMs !== undefined ? { autoCloseMs } : {}),
+      };
+      setToasts((prev) => {
+        const next = [...prev, entry];
+        if (next.length <= MAX_VISIBLE_TOASTS) return next;
+        // Evict oldest non-busy toast first so bursts never clip off the top of compact mobile viewports.
+        const evictIdx = next.findIndex((item) => item.tone !== "busy");
+        if (evictIdx !== -1) next.splice(evictIdx, 1);
+        else next.shift();
+        return next;
+      });
       return id;
     },
     [durationMs],
   );
 
   const notify = useCallback(
-    (tone: ToastTone, title: string, msg?: string) => {
-      push(tone, title, msg);
-    },
+    (tone: ToastTone, title: string, msg?: string, opts?: { readonly action?: ToastAction }): number =>
+      push(tone, title, msg, true, opts?.action),
     [push],
   );
 
@@ -169,6 +192,19 @@ function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose
         <div className="wb-toast__title">{toast.title}</div>
         {toast.msg && <div className="wb-toast__msg">{toast.msg}</div>}
       </div>
+      {toast.action && (
+        <button
+          type="button"
+          className="wb-toast__action"
+          onClick={() => {
+            const fn = toast.action?.onClick;
+            onClose();
+            fn?.();
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button ref={closeButton} type="button" className="wb-iconbtn" onClick={onClose} aria-label="关闭"
         onFocus={event => { if (event.relatedTarget instanceof HTMLElement) previousFocus.current = event.relatedTarget; }}>
         <IconX size={15} />

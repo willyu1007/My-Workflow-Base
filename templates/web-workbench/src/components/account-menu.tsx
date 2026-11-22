@@ -70,7 +70,7 @@ export function AccountMenu({
       >
         <span className="wb-account__avatar" aria-hidden="true">{avatarInitial}</span>
         <span className="wb-account__name">{accountName}</span>
-        <IconChevronDown size={13} className="wb-account__caret" style={{ color: "var(--mt-stone)", flexShrink: 0 }} />
+        <IconChevronDown size={13} className="wb-account__caret" style={{ color: "var(--fg-3)", flexShrink: 0 }} />
       </button>
       {open && (items?.length || signOutHref) && (
         <div className="mt-menu wb-account__pop" role="menu">

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
 import { Dialog,Drawer } from "../src/components/overlay.js";
+import { ToastProvider, useToast } from "../src/components/toast.js";
 
 function Example() {
   const [open, setOpen] = useState(false);
@@ -101,4 +102,63 @@ it("Drawer 打开期间动态挂载的背景兄弟节点也会自动被 inert �
   await Promise.resolve();
   const lateButton = screen.getByRole("button", { name: "后挂载背景按钮", hidden: true });
   expect(lateButton.hasAttribute("inert")).toBe(true);
+});
+
+it("Dialog dirty 守卫点击继续编辑时保留非受控子输入内容", async () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  const onClose = vi.fn();
+  try {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <Dialog open title="新建记录" dirty onClose={onClose}>
+        <input aria-label="草稿内容" defaultValue="" />
+      </Dialog>,
+    );
+    const input = screen.getByLabelText("草稿内容") as HTMLInputElement;
+    await user.type(input, "午睡正常");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "继续编辑" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect((screen.getByLabelText("草稿内容") as HTMLInputElement).value).toBe("午睡正常");
+    expect(onClose).not.toHaveBeenCalled();
+    unmount();
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+});
+
+it("ToastProvider 支持动作按钮并限制最多同时显示 3 条提示", async () => {
+  const user = userEvent.setup();
+  const undo = vi.fn();
+  function Trigger() {
+    const toast = useToast();
+    return (
+      <>
+        <button type="button" onClick={() => {
+          toast.notify("info", "提示 1");
+          toast.notify("info", "提示 2");
+          toast.notify("info", "提示 3");
+          toast.notify("success", "已删除餐点", undefined, { action: { label: "撤销删除", onClick: undo } });
+        }}>连发四条</button>
+      </>
+    );
+  }
+  render(<ToastProvider durationMs={60000}><Trigger /></ToastProvider>);
+  await user.click(screen.getByRole("button", { name: "连发四条" }));
+  expect(screen.queryByText("提示 1")).toBeNull();
+  expect(screen.getByText("提示 2")).toBeTruthy();
+  expect(screen.getByText("提示 3")).toBeTruthy();
+  expect(screen.getByText("已删除餐点")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "撤销删除" }));
+  expect(undo).toHaveBeenCalledOnce();
+  expect(screen.queryByText("已删除餐点")).toBeNull();
 });
