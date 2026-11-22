@@ -20,11 +20,13 @@ export function AccountMenu({
   items,
   signOutHref,
   signOutLabel = "退出登录",
+  collapsed = false,
 }: {
   readonly accountName: string;
   readonly items?: readonly AccountMenuItem[];
   readonly signOutHref?: string;
   readonly signOutLabel?: string;
+  readonly collapsed?: boolean;
 }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -46,16 +48,18 @@ export function AccountMenu({
   }, [open]);
 
   return (
-    <div className="wb-account" ref={ref}>
+    <div className={`wb-account${collapsed ? " wb-account--collapsed" : ""}`} ref={ref}>
       <button
         type="button"
         className="wb-account__btn"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={collapsed ? accountName : undefined}
+        title={collapsed ? accountName : undefined}
         onClick={() => setOpen((o) => !o)}
       >
         <span className="wb-account__name">{accountName}</span>
-        <IconChevronDown size={13} style={{ color: "var(--mt-stone)", flexShrink: 0 }} />
+        <IconChevronDown size={13} className="wb-account__caret" style={{ color: "var(--mt-stone)", flexShrink: 0 }} />
       </button>
       {open && (items?.length || signOutHref) && (
         <div className="mt-menu wb-account__pop" role="menu">

@@ -17,8 +17,10 @@ it("BA-33 Drawer 正确接收焦点，并在关闭后恢复焦点", async () => 
   const opener = screen.getByRole("button", { name: "打开资料" });
   await user.click(opener);
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "关闭" }));
+  expect(opener.hasAttribute("inert")).toBe(true);
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();
+  expect(opener.hasAttribute("inert")).toBe(false);
   expect(document.activeElement).toBe(opener);
 });
 

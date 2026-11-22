@@ -78,3 +78,22 @@ it("中栏收起时设置 inert，并通过接缝按钮重新展开", async () =
   await user.click(screen.getByRole("button", { name: "展开列表栏" }));
   expect(onExpand).toHaveBeenCalledOnce();
 });
+
+it("收起轨浮层仅在打开时渲染为导航区域，Escape 关闭后不重开，且账号按钮进入收起态", async () => {
+  const user = userEvent.setup();
+  const { container } = render(
+    <AppShell nav={nav} accountName="周慧" badges={{ familyCare: 2 }}>
+      <div>内容</div>
+    </AppShell>,
+  );
+  expect(container.querySelector(".wb-rail__fly")).toBeNull();
+  expect(container.querySelector(".wb-account--collapsed")).not.toBeNull();
+  const groupLink = screen.getByRole("link", { name: "家校" });
+  groupLink.focus();
+  await user.keyboard("{ArrowDown}");
+  expect(container.querySelector("nav.wb-rail__fly")).not.toBeNull();
+  expect(screen.queryByRole("menu")).toBeNull();
+  await user.keyboard("{Escape}");
+  expect(container.querySelector(".wb-rail__fly")).toBeNull();
+  expect(document.activeElement).toBe(groupLink);
+});

@@ -8,7 +8,12 @@ type MenuProps = Readonly<{label: string; children: ReactNode}> & (
   | Readonly<{mode: "context"; point: {x: number; y: number}; open: boolean; onOpenChange(open: boolean): void}>
 );
 
-/** One dismissal/focus model for trigger menus and pointer/keyboard context menus. */
+const MENU_ITEM_SELECTOR = '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled)';
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
+}
 export function Menu(props: MenuProps): React.ReactElement {
   const [triggerOpen, setTriggerOpen] = useState(false);
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -27,7 +32,7 @@ export function Menu(props: MenuProps): React.ReactElement {
     if (!open) return;
     const active = document.activeElement;
     if (!(active instanceof HTMLElement) || !pop.current?.contains(active)) initiator.current = active instanceof HTMLElement ? active : null;
-    if (context) pop.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
+    if (context) pop.current?.querySelector<HTMLElement>(MENU_ITEM_SELECTOR)?.focus();
   }, [open, context, host]);
 
   useLayoutEffect(() => {
@@ -55,9 +60,14 @@ export function Menu(props: MenuProps): React.ReactElement {
       if (event.key === "Escape") {
         event.preventDefault(); setOpen(false);
         (context ? initiator.current : root.current?.querySelector("button"))?.focus();
-      } else if (event.key === "Tab") setOpen(false);
-      else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-        const items = [...pop.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? []];
+      } else if (event.key === "Tab") {
+        const focusables = [...pop.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? []];
+        const inside = document.activeElement instanceof HTMLElement && pop.current?.contains(document.activeElement);
+        const leaving = !inside || focusables.length === 0 || (event.shiftKey ? document.activeElement === focusables[0] : document.activeElement === focusables.at(-1));
+        if (leaving) setOpen(false);
+      } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+        if ((event.key === "Home" || event.key === "End") && isEditableTarget(event.target)) return;
+        const items = [...pop.current?.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR) ?? []];
         if (!items.length) return;
         event.preventDefault();
         const index = items.findIndex(item => item === document.activeElement);

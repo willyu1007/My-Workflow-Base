@@ -20,6 +20,7 @@ interface Toast {
   readonly tone: ToastTone;
   readonly title: string;
   readonly msg?: string;
+  readonly autoCloseMs?: number;
 }
 
 export interface ToastApi {
@@ -31,7 +32,7 @@ export interface ToastApi {
   run: <T>(
     busyTitle: string,
     fn: () => Promise<T>,
-    opts?: { readonly successMsg?: string; readonly errorTitle?: string },
+    opts?: { readonly successMsg?: string; readonly errorTitle?: string; readonly errorMsg?: string },
   ) => Promise<T | undefined>;
   dismiss: (id: number) => void;
 }
@@ -78,13 +79,11 @@ export function ToastProvider({ children, durationMs }: {
     (tone: ToastTone, title: string, msg?: string, autoClose = true): number => {
       const id = ++idRef.current;
       setDialog(currentToastDialog());
-      setToasts((prev) => [...prev, { id, tone, title, ...(msg ? { msg } : {}) }]);
-      if (autoClose) {
-        setTimeout(() => dismiss(id), durationMs ?? (tone === "error" ? 6000 : 3800));
-      }
+      const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" ? 6000 : 3800)) : undefined;
+      setToasts((prev) => [...prev, { id, tone, title, ...(msg ? { msg } : {}), ...(autoCloseMs !== undefined ? { autoCloseMs } : {}) }]);
       return id;
     },
-    [dismiss, durationMs],
+    [durationMs],
   );
 
   const notify = useCallback(
@@ -98,7 +97,7 @@ export function ToastProvider({ children, durationMs }: {
     async <T,>(
       busyTitle: string,
       fn: () => Promise<T>,
-      opts?: { readonly successMsg?: string; readonly errorTitle?: string },
+      opts?: { readonly successMsg?: string; readonly errorTitle?: string; readonly errorMsg?: string },
     ): Promise<T | undefined> => {
       const busyId = push("busy", busyTitle, undefined, false);
       try {
@@ -106,17 +105,16 @@ export function ToastProvider({ children, durationMs }: {
         dismiss(busyId);
         push("success", busyTitle, opts?.successMsg ?? "操作已完成");
         return result;
-      } catch (error) {
+      } catch {
         dismiss(busyId);
-        const msg = error instanceof Error ? error.message : "操作失败";
-        push("error", opts?.errorTitle ?? "操作失败", msg);
+        push("error", opts?.errorTitle ?? "操作失败", opts?.errorMsg ?? "操作未能完成，请稍后重试。");
         return undefined;
       }
     },
     [push, dismiss],
   );
 
-  const feedback = <div className="wb-toasts" role="status" aria-live="polite">
+  const feedback = <div className="wb-toasts">
     {toasts.map((t) => <ToastView key={t.id} toast={t} onClose={() => dismiss(t.id)} />)}
   </div>;
   return <ToastContext.Provider value={{ notify, run, dismiss }}>
@@ -128,6 +126,14 @@ export function ToastProvider({ children, durationMs }: {
 function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
+  const [paused, setPaused] = useState(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useLayoutEffect(() => {
+    if (toast.autoCloseMs === undefined || paused) return;
+    const timer = setTimeout(() => onCloseRef.current(), toast.autoCloseMs);
+    return () => clearTimeout(timer);
+  }, [toast.autoCloseMs, paused]);
   useLayoutEffect(() => {
     const button = closeButton.current;
     return () => {
@@ -140,7 +146,15 @@ function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose
     };
   }, []);
   return (
-    <div className={`wb-toast wb-toast--${toast.tone}`}>
+    <div
+      className={`wb-toast wb-toast--${toast.tone}`}
+      role={toast.tone === "error" ? "alert" : "status"}
+      aria-live={toast.tone === "error" ? "assertive" : "polite"}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}
+    >
       <span className="wb-toast__icon">
         {toast.tone === "success" ? (
           <IconCheck size={16} style={{ color: "var(--mt-success)" }} />

@@ -81,7 +81,7 @@ export function SceneNav({
   const isActive = useActiveRoute();
 
   return (
-    <div className={`wb-segmented${appearance === "navy" ? " wb-segmented--navy" : ""}`} role="tablist" aria-label={ariaLabel}>
+    <nav className={`wb-segmented${appearance === "navy" ? " wb-segmented--navy" : ""}`} aria-label={ariaLabel}>
       {items.map((t) => {
         const active = activeHref === undefined ? isActive(t.href) : activeHref === t.href;
         return (
@@ -98,6 +98,6 @@ export function SceneNav({
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

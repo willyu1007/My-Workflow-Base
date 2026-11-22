@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Crumb, ShellNav } from "../contracts/shell-nav.js";
 import type { AccountMenuItem } from "./account-menu.js";
 import { BreadcrumbProvider, TopbarBreadcrumb, useBreadcrumbTrail } from "./breadcrumb.js";
@@ -81,6 +81,20 @@ export function AppShell({
 }): React.ReactElement {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const [isMobile, setIsMobile] = useState(false);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(max-width: 920px)");
+    const sync = (): void => {
+      setIsMobile(mq.matches);
+      if (!mq.matches) setDrawerOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     try {
@@ -91,6 +105,13 @@ export function AppShell({
       /* storage unavailable */
     }
   }, []);
+
+  function closeMobileDrawer(): void {
+    setDrawerOpen(false);
+    if (isMobile) {
+      requestAnimationFrame(() => burgerRef.current?.focus());
+    }
+  }
 
   function toggleExpand(): void {
     setExpanded((prev) => {
@@ -119,9 +140,10 @@ export function AppShell({
       <div className={shellClasses}>
         <Sidebar
           open={drawerOpen}
+          mobile={isMobile}
           expanded={expanded}
           onToggleExpand={toggleExpand}
-          onClose={() => setDrawerOpen(false)}
+          onClose={closeMobileDrawer}
           nav={nav}
           badges={badges}
           accountName={accountName}
@@ -131,8 +153,8 @@ export function AppShell({
         {hasMid && (
           <aside
             className="wb-mid"
-            aria-hidden={midRailCollapsed || undefined}
-            {...(midRailCollapsed ? { inert: true } : {})}
+            aria-hidden={midRailCollapsed || (isMobile && drawerOpen) || undefined}
+            {...(midRailCollapsed || (isMobile && drawerOpen) ? { inert: true } : {})}
           >
             {midRail}
           </aside>
@@ -148,12 +170,14 @@ export function AppShell({
             <IconChevronRight size={13} />
           </button>
         )}
-        <div className="wb-main">
+        <div className="wb-main" {...(isMobile && drawerOpen ? { inert: true } : {})}>
           <header className="wb-topbar">
             <button
+              ref={burgerRef}
               type="button"
               className="wb-burger"
               aria-label="打开导航"
+              aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
             >
               <IconMenu size={18} />

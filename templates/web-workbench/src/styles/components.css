@@ -24,7 +24,7 @@
 }
 .mt-btn:hover { background: var(--mt-navy-700); border-color: var(--mt-navy-700); }
 .mt-btn:active { transform: translateY(0.5px); box-shadow: var(--shadow-primary-press); }
-.mt-btn:focus-visible { outline: none; box-shadow: var(--shadow-sm), var(--shadow-focus); }
+.mt-btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-sm), var(--shadow-focus); }
 
 .mt-btn--primary {
   background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
@@ -77,7 +77,7 @@
   transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
 .wb-action:hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
-.wb-action:focus-visible { outline: none; box-shadow: var(--shadow-sm), var(--shadow-focus); }
+.wb-action:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-sm), var(--shadow-focus); }
 .wb-action--primary {
   background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
   border-color: var(--mt-navy-700);
@@ -92,6 +92,23 @@
 .wb-action--primary:active {
   color: #fff;
 }
+.wb-action--danger {
+  background: var(--mt-danger);
+  border-color: var(--mt-danger);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.wb-action--danger:hover {
+  background: color-mix(in oklab, var(--mt-danger) 88%, black);
+  border-color: color-mix(in oklab, var(--mt-danger) 88%, black);
+  color: #fff;
+}
+.wb-action--danger:focus,
+.wb-action--danger:focus-visible,
+.wb-action--danger:active {
+  color: #fff;
+}
 .wb-scene__bar .wb-action,
 .wb-scene__actions .wb-action {
   --wb-action-control-font-size: 13px;
@@ -103,15 +120,15 @@
   font-weight: var(--h3-weight);
   line-height: 1.4;
 }
-.wb-scene__bar .wb-action:not(.wb-action--primary),
-.wb-scene__actions .wb-action:not(.wb-action--primary) {
+.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger),
+.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger) {
   border: 1px solid var(--border-2);
   background: var(--bg-surface);
   color: var(--fg-1);
   font-weight: 500;
 }
-.wb-scene__bar .wb-action:not(.wb-action--primary):hover,
-.wb-scene__actions .wb-action:not(.wb-action--primary):hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
+.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover,
+.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
 .wb-action__icon { display: inline-flex; }
 .wb-action[disabled] { opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none; }
 
@@ -265,8 +282,8 @@
   border-color: var(--border-3);
 }
 .mt-expandable-text-field__input:focus {
-  outline: none;
-  border-color: var(--mt-orange);
+  outline: 2px solid transparent;
+  border-color: var(--mt-navy-500);
   box-shadow: var(--shadow-focus);
 }
 .mt-expandable-text-field__panel {
@@ -288,8 +305,8 @@
   resize: vertical;
 }
 .mt-expandable-text-field__panel:focus {
-  outline: none;
-  border-color: var(--mt-orange);
+  outline: 2px solid transparent;
+  border-color: var(--mt-navy-500);
   box-shadow: var(--shadow-focus), var(--shadow-md);
 }
 .mt-expandable-text-field--invalid .mt-expandable-text-field__input,
@@ -369,7 +386,7 @@
   box-shadow: var(--shadow-sm);
   transition: transform var(--t-base) var(--ease-spring);
 }
-.mt-switch--on { background: var(--mt-orange); }
+.mt-switch--on { background: var(--mt-navy); }
 .mt-switch--on::after { transform: translateX(calc(var(--w) - var(--h))); }
 
 /* ---------- Checkbox / radio ---------- */
@@ -378,7 +395,7 @@
   border-radius: 4px; background: #fff; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.mt-check--checked { background: var(--mt-orange); border-color: var(--mt-orange); }
+.mt-check--checked { background: var(--mt-navy); border-color: var(--mt-navy); }
 .mt-check--checked::after {
   content: ''; width: 8px; height: 4px;
   border-left: 2px solid #fff; border-bottom: 2px solid #fff;
@@ -389,10 +406,10 @@
   border-radius: 999px; background: #fff; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.mt-radio--checked { border-color: var(--mt-orange); }
+.mt-radio--checked { border-color: var(--mt-navy); }
 .mt-radio--checked::after {
   content: ''; width: 8px; height: 8px; border-radius: 999px;
-  background: var(--mt-orange);
+  background: var(--mt-navy);
 }
 
 /* ---------- Avatar ---------- */
@@ -444,7 +461,7 @@
 .mt-window-bar {
   display: flex; align-items: center; gap: 8px;
   padding: 10px 14px;
-  background: linear-gradient(180deg, #FBF7F1 0%, #F2EBDF 100%);
+  background: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-nav) 100%);
   border-bottom: 1px solid var(--border-1);
   user-select: none;
 }
@@ -724,7 +741,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mt-select__option.is-active { background: var(--mt-sand); }
-.mt-select__option.is-selected { color: var(--mt-navy); font-weight: 600; }
+.mt-select__option.is-selected { color: var(--mt-navy-500); font-weight: 600; }
 
 /* Toggle switch — the only new control atom (others reuse mt-*) */
 .wb-toggle {

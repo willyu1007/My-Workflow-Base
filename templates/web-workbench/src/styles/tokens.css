@@ -15,14 +15,14 @@
 :root {
   /* ---------- Brand core ---------- */
   --mt-navy:        #2F75C3;   /* Primary Cobalt — crisp interactive primary */
-  --mt-navy-700:    #2B66AB;   /* Primary Cobalt hover / deep */
+  --mt-navy-700:    #225AA0;   /* Primary Cobalt hover / deep (AA+ 6.84:1 with white) */
   --mt-navy-600:    #2564AE;
-  --mt-navy-500:    #2564AE;   /* Cobalt ink / links (AA+ on white & mist) */
+  --mt-navy-500:    #2564AE;   /* Cobalt ink / links (AA+ on white, sunken & mist) */
   --mt-navy-300:    #7AAAE0;
   --mt-navy-100:    #D4E4F7;
   --mt-navy-50:     #EDF4FD;   /* Cobalt mist tint */
-  --mt-cobalt-top:  #347CC9;   /* L3 primary button top gradient stop */
-  --mt-cobalt-bot:  #2D71BE;   /* L3 primary button bottom gradient stop */
+  --mt-cobalt-top:  #2E72C0;   /* L3 primary button top gradient stop (AA 4.89:1 with white) */
+  --mt-cobalt-bot:  #2765AD;   /* L3 primary button bottom gradient stop (AA+ 5.97:1 with white) */
   --mt-orange:      #D9602B;   /* Brand mark warm accent */
   --mt-orange-700:  #9A4600;   /* AA+ warm emphasis ink */
   --mt-orange-600:  #C75D2C;   /* press */
@@ -78,6 +78,7 @@
   --bg-float:        var(--mt-paper);   /* floating panel — crisp white surface */
   --bg-field-quiet:  var(--bg-mid);   /* quiet filter-toolbar field */
   --scrim:           rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
+  --scrim-caption:   rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
   --border-1:        rgba(24, 24, 27, 0.08);   /* L1 card hairline */
   --border-2:        rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
   --border-3:        rgba(24, 24, 27, 0.24);   /* focused / strong */
@@ -155,7 +156,8 @@
   --shadow-primary:        inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(24, 52, 92, 0.16), 0 2px 4px rgba(24, 52, 92, 0.08);   /* L3 Cobalt primary button */
   --shadow-primary-press:  inset 0 1px 1px rgba(18, 42, 72, 0.18), 0 1px 1px rgba(24, 52, 92, 0.12);
   --shadow-md:             0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px rgba(24, 24, 27, 0.10);   /* L4 popover / floating menu */
-  --shadow-lg:             -6px 0 24px rgba(24, 24, 27, 0.09);   /* L4 drawer */
+  --shadow-lg:             0 8px 24px rgba(24, 24, 27, 0.10), 0 2px 6px rgba(24, 24, 27, 0.05);   /* L4 omnidirectional floating panel / toast / popover */
+  --shadow-drawer:         -6px 0 24px rgba(24, 24, 27, 0.09);   /* L4 right-side drawer sheet */
   --shadow-xl:             0 16px 40px rgba(24, 24, 27, 0.14), 0 4px 12px rgba(24, 24, 27, 0.06);
   --shadow-inset:          inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --shadow-focus:          0 0 0 3px rgba(47, 117, 195, 0.18);

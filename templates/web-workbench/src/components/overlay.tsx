@@ -8,22 +8,50 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { IconX } from "./icons.js";
 
-/** LIFO stack of currently open Drawers so nested Drawers never fight over Escape or Tab. */
-const openDrawerStack: string[] = [];
+/** LIFO stack of currently open Drawers so nested Drawers coordinate Escape, Tab, and modal inertness. */
+const openDrawerStack: Array<{ id: string; element: HTMLElement | null }> = [];
+const inertBeforeDrawer = new Map<HTMLElement, boolean>();
 
-function useDrawerStack(open: boolean, id: string): void {
+function syncDrawerInert(): void {
+  if (typeof document === "undefined") return;
+  for (const [el, wasInert] of inertBeforeDrawer) {
+    if (!wasInert) el.removeAttribute("inert");
+  }
+  inertBeforeDrawer.clear();
+  const top = openDrawerStack.at(-1)?.element;
+  if (!top || !top.isConnected) return;
+  // Walk from the topmost Drawer overlay up to document.body, marking every non-ancestor
+  // sibling inert so background chrome AND parent Drawers cannot receive pointer/keyboard/SR focus.
+  let current: HTMLElement | null = top;
+  while (current && current !== document.body && current.parentElement) {
+    for (const child of Array.from(current.parentElement.children)) {
+      if (child === current || !(child instanceof HTMLElement)) continue;
+      if (child.matches(".wb-toasts, [data-wb-float], .wb-float-bubble, .mt-select__pop, .wb-menu2__pop--context")) continue;
+      if (!inertBeforeDrawer.has(child)) {
+        inertBeforeDrawer.set(child, child.hasAttribute("inert"));
+        child.setAttribute("inert", "");
+      }
+    }
+    current = current.parentElement;
+  }
+}
+
+function useDrawerStack(open: boolean, id: string, overlayRef: RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     if (!open) return;
-    openDrawerStack.push(id);
+    const entry = { id, element: overlayRef.current };
+    openDrawerStack.push(entry);
+    syncDrawerInert();
     return () => {
-      const idx = openDrawerStack.lastIndexOf(id);
+      const idx = openDrawerStack.lastIndexOf(entry);
       if (idx !== -1) openDrawerStack.splice(idx, 1);
+      syncDrawerInert();
     };
-  }, [open, id]);
+  }, [open, id, overlayRef]);
 }
 
 function isTopDrawer(id: string): boolean {
-  return openDrawerStack.length === 0 || openDrawerStack[openDrawerStack.length - 1] === id;
+  return openDrawerStack.length === 0 || openDrawerStack[openDrawerStack.length - 1]?.id === id;
 }
 
 function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
@@ -120,14 +148,16 @@ function PanelInner({ title, desc, children, footer, onClose, headingLayout = "s
 }
 
 export function Drawer(props: PanelProps): React.ReactElement | null {
+  const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const drawerId = useId();
-  useDrawerStack(props.open, drawerId);
+  useDrawerStack(props.open, drawerId, overlay);
   useEscape(props.open, props.onClose, drawerId);
   usePanelFocus(props.open, panel, drawerId);
   if (!props.open) return null;
   return (
     <div
+      ref={overlay}
       className="wb-overlay wb-overlay--right"
       onClick={(e) => {
         if (e.target === e.currentTarget) props.onClose();

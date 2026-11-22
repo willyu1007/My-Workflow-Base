@@ -19,14 +19,14 @@ export function ActionButton({
   disabled,
 }: {
   readonly children: ReactNode;
-  readonly kind?: "primary" | "ghost";
+  readonly kind?: "primary" | "ghost" | "danger";
   readonly href?: string;
   readonly onClick?: () => void;
   readonly icon?: ReactNode;
   readonly ariaLabel?: string;
   readonly disabled?: boolean;
 }): React.ReactElement {
-  const className = `wb-action${kind === "primary" ? " wb-action--primary" : ""}`;
+  const className = `wb-action${kind === "primary" ? " wb-action--primary" : kind === "danger" ? " wb-action--danger" : ""}`;
   const body = (
     <>
       {icon && <span className="wb-action__icon">{icon}</span>}

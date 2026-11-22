@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.js";
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
-import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar } from "./icons.js";
+import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
 import { Link, usePathname } from "./nav.js";
 import { SidebarCreate } from "./sidebar-create.js";
 
@@ -79,6 +79,7 @@ function shortGroupLabel(group: NavGroupDef): string {
 
 export function Sidebar({
   open,
+  mobile = false,
   expanded,
   onToggleExpand,
   onClose,
@@ -89,6 +90,7 @@ export function Sidebar({
   signOutHref,
 }: {
   readonly open: boolean;
+  readonly mobile?: boolean;
   readonly expanded: boolean;
   readonly onToggleExpand: () => void;
   readonly onClose: () => void;
@@ -101,8 +103,10 @@ export function Sidebar({
   const pathname = usePathname();
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
   const [lastByGroup, setLastByGroup] = useState<Readonly<Record<string, string>>>({});
-  const [openFlyout, setOpenFlyout] = useState<string | null>(null);
+  const [openFlyout, setOpenFlyout] = useState<{ key: string; top: number; left: number } | null>(null);
   const railRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const asideRef = useRef<HTMLElement>(null);
+  const effectiveExpanded = mobile ? true : expanded;
 
   useEffect(() => {
     const storedGroups = loadSet(COLLAPSE_KEY);
@@ -110,6 +114,76 @@ export function Sidebar({
     const storedLast = loadRecord(LAST_ITEM_KEY);
     if (Object.keys(storedLast).length > 0) setLastByGroup(storedLast);
   }, []);
+
+  // Mobile drawer modal keyboard lifecycle: focus entry, Tab trap, Escape dismissal.
+  useEffect(() => {
+    if (!mobile || !open) return;
+    const aside = asideRef.current;
+    if (!aside) return;
+    const controls = () =>
+      Array.from(
+        aside.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hidden && !el.closest("[inert]"));
+    controls()[0]?.focus();
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === "Tab") {
+        const list = controls();
+        const first = list[0];
+        const last = list.at(-1);
+        if (!first || !last) return;
+        if (!aside.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobile, open, onClose]);
+
+  // Dismiss open collapsed-rail flyout on outside click or global Escape.
+  useEffect(() => {
+    if (!openFlyout) return;
+    const onDown = (e: MouseEvent): void => {
+      const host = railRefs.current[openFlyout.key];
+      if (host && e.target instanceof Node && !host.contains(e.target)) {
+        setOpenFlyout(null);
+      }
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        const key = openFlyout.key;
+        setOpenFlyout(null);
+        railRefs.current[key]?.querySelector<HTMLElement>("a, button")?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openFlyout]);
+
+  function openFlyoutFor(groupKey: string): void {
+    const node = railRefs.current[groupKey];
+    if (!node) return;
+    const rect = node.getBoundingClientRect();
+    const maxTop = typeof window !== "undefined" ? Math.max(8, window.innerHeight - 240) : rect.top;
+    setOpenFlyout({
+      key: groupKey,
+      top: Math.max(8, Math.min(rect.top - 4, maxTop)),
+      left: rect.right + 6,
+    });
+  }
 
   // Remember the active item per group so direct-clicking a rail icon returns to the last-visited child.
   useEffect(() => {
@@ -209,17 +283,22 @@ export function Sidebar({
     <>
       {open && <div className="wb-sidebar__backdrop" onClick={onClose} aria-hidden="true" />}
       <aside
-        className={`wb-sidebar${expanded ? " wb-sidebar--expanded" : " wb-sidebar--rail"}${open ? " wb-sidebar--open" : ""}`}
+        ref={asideRef}
+        className={`wb-sidebar${effectiveExpanded ? " wb-sidebar--expanded" : " wb-sidebar--rail"}${open ? " wb-sidebar--open" : ""}`}
         aria-label="主导航"
+        role={mobile && open ? "dialog" : undefined}
+        aria-modal={mobile && open ? true : undefined}
+        aria-hidden={mobile && !open ? true : undefined}
+        {...(mobile && !open ? { inert: true } : {})}
       >
         <div className="wb-sidebar__head">
           <button
             type="button"
             className="wb-logo-toggle"
-            aria-expanded={expanded}
-            aria-label={expanded ? "收起导航栏" : "展开导航栏"}
-            title={expanded ? "收起导航栏" : "展开导航栏"}
-            onClick={onToggleExpand}
+            aria-expanded={effectiveExpanded}
+            aria-label={mobile ? "关闭导航" : effectiveExpanded ? "收起导航栏" : "展开导航栏"}
+            title={mobile ? "关闭导航" : effectiveExpanded ? "收起导航栏" : "展开导航栏"}
+            onClick={mobile ? onClose : onToggleExpand}
           >
             <span className="wb-logo-toggle__mark" aria-hidden="true">
               {brandMark}
@@ -229,9 +308,17 @@ export function Sidebar({
             </span>
           </button>
           <span className="wb-sidebar__org">{brandName}</span>
+          <button
+            type="button"
+            className="wb-iconbtn wb-sidebar__close"
+            aria-label="关闭导航"
+            onClick={onClose}
+          >
+            <IconX size={18} />
+          </button>
         </div>
 
-        {expanded ? (
+        {effectiveExpanded ? (
           <nav className="wb-nav wb-calm-scroll">
             {(nav.home || (nav.create && nav.create.length > 0)) && (
               <>
@@ -324,7 +411,7 @@ export function Sidebar({
             </div>
           </nav>
         ) : (
-          <nav className="wb-rail">
+          <nav className="wb-rail" onScroll={() => { if (openFlyout) setOpenFlyout(null); }}>
             {nav.home && (
               <div className="wb-rail__item">
                 <Link
@@ -360,7 +447,7 @@ export function Sidebar({
               const active = group.items.some((item) => isItemActive(item, pathname));
               const hasBadge = group.items.some((it) => (it.badgeKey ? (badges[it.badgeKey] ?? 0) > 0 : false));
               const multi = group.items.length > 1;
-              const isOpen = openFlyout === groupKey;
+              const isOpen = openFlyout?.key === groupKey;
               const glyph = group.icon ?? group.items[0]?.icon ?? <IconGrid size={17} />;
 
               return (
@@ -371,19 +458,19 @@ export function Sidebar({
                   }}
                   className={`wb-rail__item${isOpen ? " wb-rail__item--open" : ""}`}
                   onMouseEnter={() => {
-                    if (multi) setOpenFlyout(groupKey);
+                    if (multi) openFlyoutFor(groupKey);
                   }}
                   onMouseLeave={() => {
-                    if (openFlyout === groupKey) setOpenFlyout(null);
+                    if (openFlyout?.key === groupKey) setOpenFlyout(null);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Escape" && isOpen) {
                       e.preventDefault();
                       setOpenFlyout(null);
                       railRefs.current[groupKey]?.querySelector<HTMLElement>("a, button")?.focus();
-                    } else if (e.key === "ArrowDown" && multi) {
+                    } else if ((e.key === "ArrowDown" || e.key === "ArrowRight") && multi) {
                       e.preventDefault();
-                      setOpenFlyout(groupKey);
+                      openFlyoutFor(groupKey);
                       requestAnimationFrame(() => {
                         railRefs.current[groupKey]
                           ?.querySelector<HTMLElement>(".wb-rail__fly a, .wb-rail__fly button:not([disabled])")
@@ -395,12 +482,19 @@ export function Sidebar({
                   {targetItem ? (
                     <Link
                       href={targetItem.href}
-                      onClick={() => {
+                      onClick={(e) => {
+                        const isTouch = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
+                        if (multi && isTouch && !isOpen) {
+                          e.preventDefault();
+                          openFlyoutFor(groupKey);
+                          return;
+                        }
                         setOpenFlyout(null);
                         onClose();
                       }}
                       className={`wb-rail__btn${active ? " wb-rail__btn--active" : ""}`}
                       aria-current={active ? "page" : undefined}
+                      aria-expanded={multi ? isOpen : undefined}
                     >
                       {glyph}
                       <span>{shortGroupLabel(group)}</span>
@@ -413,11 +507,15 @@ export function Sidebar({
                     </button>
                   )}
 
-                  {multi && (
-                    <div className="wb-rail__fly" role="menu" aria-label={group.label}>
+                  {multi && isOpen && (
+                    <nav
+                      className="wb-rail__fly"
+                      aria-label={group.label}
+                      style={{ top: openFlyout.top, left: openFlyout.left }}
+                    >
                       {group.label && <div className="wb-rail__fly-head">{group.label}</div>}
                       {group.items.map((item) => renderItem(item, false, true))}
-                    </div>
+                    </nav>
                   )}
                 </div>
               );
@@ -428,6 +526,7 @@ export function Sidebar({
         <div className="wb-sidebar__foot">
           <AccountMenu
             accountName={accountName}
+            collapsed={!effectiveExpanded}
             {...(accountMenuItems ? { items: accountMenuItems } : {})}
             {...(signOutHref ? { signOutHref } : {})}
           />

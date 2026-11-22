@@ -89,3 +89,34 @@ it("renders only the controlled outer edges of a range and preserves its native 
   expect(screen.getByRole("cell", {name: "范围中格"}).getAttribute("data-selection-edges")).toBeNull();
   expect(screen.getByRole("cell", {name: "范围首格"}).getAttribute("data-selection-edges")).toBe("top left right");
 });
+
+it("marks only cells reaching column 7 with data-last-col when Sunday spans vertically", () => {
+  render(
+    <WeekTable
+      label="跨行边框"
+      rowHeading="时段"
+      days={days}
+      navigation={{ previous: { onPress() {} }, next: { onPress() {} } }}
+      rows={[
+        {
+          id: "r1",
+          heading: "上午",
+          cells: [
+            { date: days[0].date, span: 6, content: "上-一到六" },
+            { date: days[6].date, rowSpan: 2, content: "周日合并" },
+          ],
+        },
+        {
+          id: "r2",
+          heading: "下午",
+          cells: [
+            { date: days[0].date, span: 5, content: "下-一到五" },
+            { date: days[5].date, content: "周六独立" },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole("cell", { name: "周日合并" }).hasAttribute("data-last-col")).toBe(true);
+  expect(screen.getByRole("cell", { name: "周六独立" }).hasAttribute("data-last-col")).toBe(false);
+});

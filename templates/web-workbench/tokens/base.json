@@ -24,8 +24,8 @@
         },
         {
           "var": "--mt-navy-700",
-          "value": "#2B66AB",
-          "comment": "Primary Cobalt hover / deep"
+          "value": "#225AA0",
+          "comment": "Primary Cobalt hover / deep (AA+ 6.84:1 with white)"
         },
         {
           "var": "--mt-navy-600",
@@ -34,7 +34,7 @@
         {
           "var": "--mt-navy-500",
           "value": "#2564AE",
-          "comment": "Cobalt ink / links (AA+ on white & mist)"
+          "comment": "Cobalt ink / links (AA+ on white, sunken & mist)"
         },
         {
           "var": "--mt-navy-300",
@@ -51,13 +51,13 @@
         },
         {
           "var": "--mt-cobalt-top",
-          "value": "#347CC9",
-          "comment": "L3 primary button top gradient stop"
+          "value": "#2E72C0",
+          "comment": "L3 primary button top gradient stop (AA 4.89:1 with white)"
         },
         {
           "var": "--mt-cobalt-bot",
-          "value": "#2D71BE",
-          "comment": "L3 primary button bottom gradient stop"
+          "value": "#2765AD",
+          "comment": "L3 primary button bottom gradient stop (AA+ 5.97:1 with white)"
         },
         {
           "var": "--mt-orange",
@@ -294,6 +294,11 @@
           "var": "--scrim",
           "value": "rgba(24, 24, 27, 0.20)",
           "comment": "overlay / drawer backdrop"
+        },
+        {
+          "var": "--scrim-caption",
+          "value": "rgba(24, 24, 27, 0.72)",
+          "comment": "photo caption scrim guaranteeing AA contrast for white text"
         },
         {
           "var": "--border-1",
@@ -583,8 +588,13 @@
         },
         {
           "var": "--shadow-lg",
+          "value": "0 8px 24px rgba(24, 24, 27, 0.10), 0 2px 6px rgba(24, 24, 27, 0.05)",
+          "comment": "L4 omnidirectional floating panel / toast / popover"
+        },
+        {
+          "var": "--shadow-drawer",
           "value": "-6px 0 24px rgba(24, 24, 27, 0.09)",
-          "comment": "L4 drawer"
+          "comment": "L4 right-side drawer sheet"
         },
         {
           "var": "--shadow-xl",

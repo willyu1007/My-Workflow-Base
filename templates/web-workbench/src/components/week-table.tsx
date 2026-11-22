@@ -69,6 +69,7 @@ export function WeekTable({ label, rowHeading, days, navigation, context, action
     throw new Error("WeekTable requires seven consecutive dates");
   }
   const occupied = rows.map(() => Array<boolean>(7).fill(false));
+  const lastColFlags = rows.map(() => [] as boolean[]);
   for (const [rowIndex, row] of rows.entries()) {
     let column = 0;
     for (const cell of row.cells) {
@@ -77,6 +78,7 @@ export function WeekTable({ label, rowHeading, days, navigation, context, action
       if (!Number.isInteger(columns) || columns < 1 || column + columns > 7 || days[column]?.date !== cell.date ||
         !Number.isInteger(height) || height < 1 || rowIndex + height > rows.length)
         throw new Error("WeekTable cells must cover the grid within its bounds");
+      lastColFlags[rowIndex]!.push(column + columns === 7);
       for (let r = rowIndex; r < rowIndex + height; r++) for (let c = column; c < column + columns; c++) {
         if (occupied[r]![c]) throw new Error("WeekTable cells must not overlap");
         occupied[r]![c] = true;
@@ -115,9 +117,10 @@ export function WeekTable({ label, rowHeading, days, navigation, context, action
           </div>
           {day.annotation}
         </th>)}</tr></thead>
-        <tbody>{rows.map(row => <tr key={row.id} className={row.accent ? "wb-week__row--accent" : undefined}>
+        <tbody>{rows.map((row, rowIndex) => <tr key={row.id} className={row.accent ? "wb-week__row--accent" : undefined}>
           <th scope="row">{row.heading}</th>
-          {row.cells.map(cell => <td key={cell.date} colSpan={cell.span} rowSpan={cell.rowSpan}
+          {row.cells.map((cell, cellIndex) => <td key={cell.date} colSpan={cell.span} rowSpan={cell.rowSpan}
+            data-last-col={lastColFlags[rowIndex]![cellIndex] ? "" : undefined}
             data-selection-edges={cell.selected && cell.selectionEdges ? cell.selectionEdges.join(" ") : undefined}
             className={`wb-week__cell wb-week__cell--${cell.tone ?? "default"}${cell.selected ? " wb-week__cell--selected" : ""}${cell.fill ? " wb-week__cell--fill" : ""}`}>
             <div className="wb-week__content">{cell.content}</div>
