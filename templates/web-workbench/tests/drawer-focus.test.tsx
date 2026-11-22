@@ -193,32 +193,46 @@ it("ToastProvider 满 3 条 busy 后新推入带动作的错误提示不会被�
   expect(document.activeElement).toBe(input);
 });
 
-it("Tabs 支持外部面板 aria-controls 关联及 disabled 时阻止方向键移动焦点", async () => {
+it("Tabs 支持外部面板 aria-controls 关联，且整体 disabled 忙态保留已选页签焦点并阻止切换", async () => {
   const onChange = vi.fn();
-  render(
-    <>
-      <Tabs
-        label="复用方式"
-        idBase="reuse"
-        externalPanelId="reuse-panel"
-        activeKey="previous"
-        disabled
-        onChange={onChange}
-        items={[
-          { key: "previous", label: "沿用上周" },
-          { key: "apply", label: "应用安排" },
-        ]}
-      />
-      <div role="tabpanel" id="reuse-panel" aria-labelledby="reuse-tab-previous">面板</div>
-    </>,
-  );
+  function Harness() {
+    const [busy, setBusy] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setBusy((v) => !v)}>切换忙态</button>
+        <Tabs
+          label="复用方式"
+          idBase="reuse"
+          externalPanelId="reuse-panel"
+          activeKey="previous"
+          disabled={busy}
+          onChange={onChange}
+          items={[
+            { key: "previous", label: "沿用上周" },
+            { key: "apply", label: "应用安排" },
+          ]}
+        />
+        <div role="tabpanel" id="reuse-panel" aria-labelledby="reuse-tab-previous">面板</div>
+      </>
+    );
+  }
+  render(<Harness />);
   const prevTab = screen.getByRole("tab", { name: "沿用上周" });
   const applyTab = screen.getByRole("tab", { name: "应用安排" });
   expect(prevTab.id).toBe("reuse-tab-previous");
   expect(prevTab.getAttribute("aria-controls")).toBe("reuse-panel");
-  expect(prevTab.hasAttribute("disabled")).toBe(true);
-  expect(applyTab.hasAttribute("disabled")).toBe(true);
+  prevTab.focus();
+  expect(document.activeElement).toBe(prevTab);
+  // Enter busy state without blurring the focused selected tab!
+  fireEvent.click(screen.getByRole("button", { name: "切换忙态" }));
+  prevTab.focus();
+  expect(prevTab.getAttribute("aria-disabled")).toBe("true");
+  expect(prevTab.hasAttribute("disabled")).toBe(false);
+  expect(applyTab.getAttribute("aria-disabled")).toBe("true");
   fireEvent.keyDown(prevTab.parentElement!, { key: "ArrowRight" });
+  expect(document.activeElement).toBe(prevTab);
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(applyTab);
   expect(onChange).not.toHaveBeenCalled();
 });
 

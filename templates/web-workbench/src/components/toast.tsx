@@ -166,7 +166,13 @@ export function ToastProvider({ children, durationMs }: {
   );
 
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
-  const visibleToasts = collapsedBurst ? toasts.slice(-1) : toasts;
+  // In compact mobile float mode, expanded bursts render newest-first so the latest notification
+  // and its action stay at scrollTop=0 while older notifications scroll beneath it.
+  const visibleToasts = collapsedBurst
+    ? toasts.slice(-1)
+    : compactFloat && overflowExpanded
+      ? [...toasts].reverse()
+      : toasts;
   const hiddenCount = toasts.length - visibleToasts.length;
 
   const feedback = <div className="wb-toasts">
@@ -174,6 +180,7 @@ export function ToastProvider({ children, durationMs }: {
       <button
         type="button"
         className="wb-toasts__overflow"
+        aria-expanded={false}
         onClick={() => setOverflowExpanded(true)}
       >
         {`另有 ${hiddenCount} 条较早提示 · 查看全部`}
@@ -182,12 +189,13 @@ export function ToastProvider({ children, durationMs }: {
       <button
         type="button"
         className="wb-toasts__overflow"
+        aria-expanded={true}
         onClick={() => setOverflowExpanded(false)}
       >
         仅显示最新提示
       </button>
     ) : null}
-    {visibleToasts.map((t) => <ToastView key={t.id} toast={t} onClose={() => dismiss(t.id)} />)}
+    {visibleToasts.map((t) => <ToastView key={t.id} toast={t} compact={compactFloat} onClose={() => dismiss(t.id)} />)}
   </div>;
   return <ToastContext.Provider value={{ notify, run, dismiss }}>
     {children}
@@ -208,7 +216,7 @@ function restoreViableFocus(previous: HTMLElement | null): void {
   activeDialog?.focus();
 }
 
-function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose: () => void }) {
+function ToastView({ toast, compact = false, onClose }: { readonly toast: Toast; readonly compact?: boolean; readonly onClose: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
@@ -259,7 +267,14 @@ function ToastView({ toast, onClose }: { readonly toast: Toast; readonly onClose
       </span>
       <div className="wb-toast__body">
         <div className="wb-toast__title">{toast.title}</div>
-        {toast.msg && <div className="wb-toast__msg">{toast.msg}</div>}
+        {toast.msg && (
+          <div
+            className="wb-toast__msg"
+            tabIndex={compact ? 0 : undefined}
+          >
+            {toast.msg}
+          </div>
+        )}
       </div>
       {toast.action && (
         <button

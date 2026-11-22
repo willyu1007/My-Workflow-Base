@@ -57,7 +57,13 @@ export function Tabs({
         aria-disabled={disabled || undefined}
         style={current?.content !== undefined ? { marginBottom: 24 } : undefined}
         onKeyDown={(event) => {
-          if (disabled || !items.length) return;
+          if (disabled) {
+            if (["ArrowRight", "ArrowLeft", "Home", "End", "Enter", " "].includes(event.key)) {
+              event.preventDefault();
+            }
+            return;
+          }
+          if (!items.length) return;
           const enabledIndices = items.flatMap((item, i) => (isDisabled(item) ? [] : [i]));
           if (!enabledIndices.length) return;
           const activePos = enabledIndices.indexOf(items.findIndex((t) => t.key === active));
@@ -79,9 +85,12 @@ export function Tabs({
         }}
       >
         {items.map((item, idx) => {
-          const itemDisabled = isDisabled(item);
+          const indivDisabled = Boolean(item.disabled);
+          const itemDisabled = disabled || indivDisabled;
           const selected = item.key === active;
           const controlsId = item.content !== undefined ? `${prefix}-panel-${item.key}` : externalPanelId;
+          // Whole-widget busy lock uses aria-disabled (not native HTML disabled) so the focused selected
+          // tab never blurs to document.body while in-flight work settles; individual unavailable tabs keep native disabled.
           return (
             <button
               key={item.key}
@@ -93,8 +102,9 @@ export function Tabs({
               role="tab"
               aria-selected={selected}
               aria-controls={controlsId}
-              disabled={itemDisabled}
-              tabIndex={selected && !itemDisabled ? 0 : -1}
+              aria-disabled={itemDisabled || undefined}
+              disabled={indivDisabled}
+              tabIndex={selected && !indivDisabled ? 0 : -1}
               className={`wb-segmented__item${selected ? " wb-segmented__item--active" : ""}`}
               onClick={() => select(item)}
             >
