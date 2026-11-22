@@ -362,8 +362,14 @@ it("ToastProvider 保持折叠披露按钮稳定不丢焦，并在推入新提�
     const retry3After = screen.getByRole("button", { name: "重试 3" });
     expect(retry3After).toBe(retry3Before);
     expect(document.activeElement).toBe(retry3Before);
+    const list = container.querySelector(".wb-toasts > .wb-toasts__list") as HTMLDivElement;
     expect(container.querySelector(".wb-toasts > .wb-toasts__overflow")).toBe(toggleBefore);
-    expect(container.querySelector(".wb-toasts > .wb-toasts__list")).not.toBeNull();
+    expect(list).not.toBeNull();
+    // Moving focus outside the list and pushing a new toast resets stale scrollTop to 0 without moving focus (R10-A).
+    list.scrollTop = 131;
+    toggleBefore.focus();
+    fireEvent.click(screen.getByRole("button", { name: "推入第四条" }));
+    expect(list.scrollTop).toBe(0);
     unmount();
   } finally {
     floatEl.remove();

@@ -1458,27 +1458,42 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     flex-shrink: 0;
     padding: 6px 10px;
     align-items: flex-start;
-    max-height: calc(26dvh - 44px);
+    max-height: max(52px, calc(26dvh - 18px));
   }
   body:has(.wb-float) .wb-toast__body,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    max-height: calc(26dvh - 58px);
+    max-height: max(38px, calc(26dvh - 32px));
   }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
     flex-shrink: 0;
-    line-height: 1.35;
+    line-height: 17px;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
     min-height: 0;
-    line-height: 1.5;
+    line-height: 18px;
+    max-height: max(18px, calc(26dvh - 52px));
+    max-height: max(18px, round(down, calc(26dvh - 52px), 18px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast {
+    max-height: max(52px, calc(26dvh - 44px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body {
+    max-height: max(38px, calc(26dvh - 58px));
+  }
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg {
+    max-height: max(18px, calc(26dvh - 78px));
+    max-height: max(18px, round(down, calc(26dvh - 78px), 18px));
   }
   body:has(.wb-float) .wb-toast__action,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__action {
@@ -1493,7 +1508,8 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 }
 
 /* Short wide mobile viewports (e.g. 660x390, 660x461): place permanent disclosure side-by-side with
-   the scrolling toast list so the newest card keeps the full outer height budget with 0px clipping. */
+   the scrolling toast list so the newest card keeps the full outer height budget with 0px clipping
+   and snaps cleanly to full 18px guidance lines (3 full lines = 54px at 660x390). */
 @media (max-width: 920px) and (max-height: 520px) and (min-width: 520px) {
   body:has(.wb-float) .wb-toasts,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts {
@@ -1508,12 +1524,29 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     max-height: calc(26dvh - 16px);
   }
   body:has(.wb-float) .wb-toast,
-  body:has(.wb-float:not(.wb-float--placed)) .wb-toast {
-    max-height: calc(26dvh - 18px);
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast,
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast {
+    padding: 5px 10px;
+    max-height: max(50px, calc(26dvh - 18px));
   }
   body:has(.wb-float) .wb-toast__body,
-  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body {
-    max-height: calc(26dvh - 32px);
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body,
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__body {
+    max-height: max(38px, calc(26dvh - 30px));
+  }
+  body:has(.wb-float) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
+    line-height: 16px;
+  }
+  body:has(.wb-float) .wb-toast__msg,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg,
+  body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast__msg {
+    margin-top: 1px;
+    max-height: max(18px, calc(26dvh - 47px));
+    max-height: max(18px, round(down, calc(26dvh - 47px), 18px));
   }
 }
 
@@ -1532,6 +1565,7 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-anchor: none;
 }
 .wb-toast {
   display: flex; align-items: flex-start; gap: 10px;

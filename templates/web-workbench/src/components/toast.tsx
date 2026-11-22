@@ -166,6 +166,7 @@ export function ToastProvider({ children, durationMs }: {
   );
 
   const listRef = useRef<HTMLDivElement>(null);
+  const prevLatestIdRef = useRef<number | null>(null);
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
   // In compact mobile float mode, expanded bursts render newest-first so the latest notification
   // and its action stay at scrollTop=0 while older notifications scroll beneath it.
@@ -175,18 +176,15 @@ export function ToastProvider({ children, durationMs }: {
       ? [...toasts].reverse()
       : toasts;
   const hiddenCount = toasts.length - visibleToasts.length;
+  const latestId = toasts.at(-1)?.id ?? null;
 
-  useLayoutEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = 0;
-  }, [overflowExpanded, compactFloat]);
-
-  useLayoutEffect(() => {
+  const revealFocusedControl = useCallback(() => {
     const list = listRef.current;
     if (!list) return;
     const active = document.activeElement;
     if (!(active instanceof HTMLElement) || !list.contains(active)) return;
-    // When a new toast arrives above a retained focused control (e.g. Retry), scroll the list just
-    // enough to keep that focused control visible inside the scrollport without disturbing rest state (S14).
+    // Keep any retained focused control (e.g. Retry) and its card inside the scrollport across
+    // toast arrivals and viewport resizes (S14 / R10-B).
     const reveal = (node: HTMLElement) => {
       const listRect = list.getBoundingClientRect();
       const rect = node.getBoundingClientRect();
@@ -200,24 +198,59 @@ export function ToastProvider({ children, durationMs }: {
     const card = active.closest<HTMLElement>(".wb-toast");
     if (card) reveal(card);
     reveal(active);
-  }, [toasts, overflowExpanded, compactFloat]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [overflowExpanded, compactFloat]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const hadNewArrival = latestId !== null && latestId !== prevLatestIdRef.current;
+    prevLatestIdRef.current = latestId;
+    if (!list) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && list.contains(active)) {
+      revealFocusedControl();
+    } else if (hadNewArrival) {
+      // Clear any prior automatic reveal scroll when a new notification arrives with focus outside
+      // the list, so the newest error is always immediately visible without moving focus (R10-A).
+      list.scrollTop = 0;
+    }
+  }, [toasts, latestId, overflowExpanded, compactFloat, revealFocusedControl]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof window === "undefined") return;
+    let rafId = 0;
+    const onReflow = () => {
+      revealFocusedControl();
+      if (typeof window.requestAnimationFrame === "function") {
+        window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => revealFocusedControl());
+      }
+    };
+    window.addEventListener("resize", onReflow);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(onReflow) : null;
+    observer?.observe(list);
+    return () => {
+      window.removeEventListener("resize", onReflow);
+      if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  }, [revealFocusedControl]);
 
   // One permanent disclosure sibling (never reparented across toast arrivals, removals, or viewport resizes)
   // paired with one flat keyed toast scroller so neither the disclosure nor retained Retry buttons ever lose focus.
   const showOverflow = compactFloat && toasts.length > 1;
-  const overflowControl = showOverflow ? (
-    <button
-      type="button"
-      className="wb-toasts__overflow"
-      aria-expanded={overflowExpanded}
-      onClick={() => setOverflowExpanded((prev) => !prev)}
-    >
-      {overflowExpanded ? "仅显示最新提示" : `另有 ${hiddenCount} 条较早提示 · 查看全部`}
-    </button>
-  ) : null;
-
   const feedback = <div className="wb-toasts">
-    {overflowControl}
+    {showOverflow ? (
+      <OverflowToggle
+        expanded={overflowExpanded}
+        hiddenCount={hiddenCount}
+        onToggle={() => setOverflowExpanded((prev) => !prev)}
+      />
+    ) : null}
     <div ref={listRef} className="wb-toasts__list">
       {visibleToasts.map((t) => (
         <ToastView
@@ -233,6 +266,43 @@ export function ToastProvider({ children, durationMs }: {
     {children}
     {dialog ? createPortal(feedback, dialog) : feedback}
   </ToastContext.Provider>;
+}
+
+function OverflowToggle({
+  expanded,
+  hiddenCount,
+  onToggle,
+}: {
+  readonly expanded: boolean;
+  readonly hiddenCount: number;
+  readonly onToggle: () => void;
+}) {
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const btn = btnRef.current;
+    return () => {
+      if (btn && document.activeElement === btn) {
+        restoreViableFocus(previousFocus.current);
+      }
+    };
+  }, []);
+  return (
+    <button
+      ref={btnRef}
+      type="button"
+      className="wb-toasts__overflow"
+      aria-expanded={expanded}
+      onFocus={(event) => {
+        if (event.relatedTarget instanceof HTMLElement && event.relatedTarget !== btnRef.current) {
+          previousFocus.current = event.relatedTarget;
+        }
+      }}
+      onClick={onToggle}
+    >
+      {expanded ? "仅显示最新提示" : `另有 ${hiddenCount} 条较早提示 · 查看全部`}
+    </button>
+  );
 }
 
 function restoreViableFocus(previous: HTMLElement | null): void {
