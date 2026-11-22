@@ -337,6 +337,7 @@ export function AppShell({
                 type="button"
                 className="wb-mid-burger"
                 aria-label={`打开${midRailLabel}`}
+                title={midRailLabel}
                 aria-expanded={mobileMidActive}
                 onClick={() => {
                   setDrawerOpen(false);

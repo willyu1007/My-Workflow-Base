@@ -123,14 +123,24 @@
 }
 
 .wb-entry__notice {
+  position: relative;
+  overflow: hidden;
   margin: 0;
-  padding: 0.625rem 0.75rem;
-  border-left: 3px solid var(--mt-warning);
+  padding: 0.625rem 0.75rem 0.625rem 0.9375rem;
+  border: 1px solid color-mix(in srgb, var(--mt-warning) 24%, transparent);
   border-radius: var(--r-md);
   background: var(--mt-warning-bg);
   color: var(--fg-1);
   font-size: var(--small-size);
   line-height: var(--small-lh);
+}
+
+.wb-entry__notice::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--mt-warning);
 }
 
 .wb-entry__alert {
