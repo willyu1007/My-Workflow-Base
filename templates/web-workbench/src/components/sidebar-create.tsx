@@ -89,6 +89,45 @@ export function SidebarCreate({
         e.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+      const menuItems = Array.from(
+        popRef.current?.querySelectorAll<HTMLElement>(
+          'a[href]:not([aria-disabled="true"]), button:not(:disabled):not([aria-disabled="true"])',
+        ) ?? [],
+      );
+      if (menuItems.length === 0) return;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const onTrigger = active === triggerRef.current;
+      const idx = active ? menuItems.indexOf(active) : -1;
+
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!onTrigger && idx === -1) return;
+        e.preventDefault();
+        const next =
+          idx === -1
+            ? e.key === "ArrowUp"
+              ? menuItems.length - 1
+              : 0
+            : (idx + (e.key === "ArrowUp" ? -1 : 1) + menuItems.length) % menuItems.length;
+        menuItems[next]?.focus();
+        return;
+      }
+      if (e.key === "Tab" && isRail) {
+        // Keep portaled rail items next in sequential focus order after the trigger.
+        if (onTrigger && !e.shiftKey) {
+          e.preventDefault();
+          menuItems[0]?.focus();
+        } else if (idx !== -1) {
+          if (e.shiftKey && idx === 0) {
+            e.preventDefault();
+            setOpen(false);
+            triggerRef.current?.focus();
+          } else if (!e.shiftKey && idx === menuItems.length - 1) {
+            setOpen(false);
+            triggerRef.current?.focus();
+          }
+        }
       }
     };
     document.addEventListener("mousedown", onDown);
@@ -97,7 +136,7 @@ export function SidebarCreate({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  }, [open, isRail]);
 
   const menu = open ? (
     <div

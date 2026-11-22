@@ -408,6 +408,7 @@
     font-weight: 600;
     color: var(--fg-1);
   }
+  .wb-mid [data-wb-mid-collapse] { display: none; }
 }
 
 /* `.wb-sidebar__brand-*` reused by onboarding / centered headers (`.wb-centered__brand`). */
@@ -1417,9 +1418,11 @@ body:has(.wb-float-bubble) .wb-drawer .wb-panel__foot {
 }
 .wb-float__foot { flex-shrink: 0; padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--border-1); }
 
-/* Toasts share the bottom-right corner: stack above the button, or beside an unmoved panel. */
+/* Toasts share the bottom-right corner: stack above the button, or beside an unmoved panel on desktop. */
 body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
-body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
+@media (min-width: 921px) {
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
+}
 
 @media (max-width: 920px) {
   body:has(.wb-float-bubble) { --wb-float-edge: 16px; }
@@ -1429,7 +1432,14 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
   }
   .wb-float__head { cursor: default; padding-top: 12px; }
   .wb-float__grip { display: none; }
-  body:has(.wb-float) .wb-toasts { right: 16px; bottom: calc(74dvh + 12px); }
+  body:has(.wb-float) .wb-toasts,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toasts {
+    left: 16px;
+    right: 16px;
+    bottom: calc(74dvh + 12px);
+    max-width: none;
+    transform: none;
+  }
 }
 
 /* ============================================================

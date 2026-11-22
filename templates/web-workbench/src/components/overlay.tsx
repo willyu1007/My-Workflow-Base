@@ -141,23 +141,40 @@ function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
   }, [open, onClose, drawerId]);
 }
 
+/**
+ * Returns genuinely visible, tab-reachable controls within `container`,
+ * excluding disabled, hidden, inert, and collapsed `<details>` descendants.
+ */
+export function getVisibleTabbables(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]',
+    ),
+  ).filter((element) => {
+    if (element.tabIndex < 0 || element.matches(":disabled")) return false;
+    for (let parent: HTMLElement | null = element; parent && parent !== container; parent = parent.parentElement) {
+      const style = getComputedStyle(parent);
+      if (parent.hidden || parent.hasAttribute("inert") || style.display === "none" || style.visibility === "hidden") {
+        return false;
+      }
+      if (
+        parent.tagName === "DETAILS" &&
+        !parent.hasAttribute("open") &&
+        !parent.querySelector(":scope > summary")?.contains(element)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
 function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawerId?: string): void {
   useEffect(() => {
     const panel = ref.current;
     if (!open || !panel) return;
     const previous = document.activeElement;
-    const controls = () => Array.from(panel.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]',
-    )).filter(element => {
-      if (element.tabIndex < 0 || element.matches(":disabled")) return false;
-      for (let parent: HTMLElement | null = element; parent && parent !== panel; parent = parent.parentElement) {
-        const style = getComputedStyle(parent);
-        if (parent.hidden || parent.hasAttribute("inert") || style.display === "none" || style.visibility === "hidden") return false;
-        if (parent.tagName === "DETAILS" && !parent.hasAttribute("open")
-          && !parent.querySelector(":scope > summary")?.contains(element)) return false;
-      }
-      return true;
-    });
+    const controls = () => getVisibleTabbables(panel);
     controls()[0]?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || event.defaultPrevented) return;

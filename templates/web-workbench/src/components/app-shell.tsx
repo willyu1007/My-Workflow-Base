@@ -15,7 +15,7 @@ import { BreadcrumbProvider, TopbarBreadcrumb, useBreadcrumbTrail } from "./brea
 import { IconChevronRight, IconList, IconMenu, IconSearch, IconX } from "./icons.js";
 import { IdentitySwitcher } from "./identity-switcher.js";
 import { usePathname } from "./nav.js";
-import { useModalInert } from "./overlay.js";
+import { getVisibleTabbables, useModalInert } from "./overlay.js";
 import { Sidebar } from "./sidebar.js";
 
 const EXPANDED_KEY = "wb-shell-nav-expanded";
@@ -58,6 +58,7 @@ export function AppShell({
   topbarActions,
   midRail,
   midRailLabel = "列表栏",
+  midRailReady = true,
   midRailCollapsed = false,
   onMidRailExpand,
   midRailMobileOpen,
@@ -77,6 +78,8 @@ export function AppShell({
   readonly midRail?: ReactNode;
   /** Accessible label for the middle rail and its narrow-viewport drawer trigger. */
   readonly midRailLabel?: string;
+  /** Whether the middle rail currently carries usable content (gates the narrow-viewport drawer trigger). */
+  readonly midRailReady?: boolean;
   /** Whether `midRail` is currently collapsed (sets `inert` and reveals the seam open handle). */
   readonly midRailCollapsed?: boolean;
   /** Called when the user clicks the seam-docked `›` handle to reopen `midRail`. */
@@ -98,6 +101,7 @@ export function AppShell({
   const midRef = useRef<HTMLElement>(null);
   const midEdgeRef = useRef<HTMLButtonElement>(null);
   const prevCollapsedRef = useRef(midRailCollapsed);
+  const prevMobileMidActiveRef = useRef(false);
 
   const mobileMidOpen = midRailMobileOpen ?? internalMidOpen;
   const setMobileMidOpen = (next: boolean): void => {
@@ -143,26 +147,37 @@ export function AppShell({
 
   function closeMobileMid(): void {
     setMobileMidOpen(false);
-    if (isMobile) {
-      requestAnimationFrame(() => midBurgerRef.current?.focus());
-    }
   }
 
   const hasMid = midRail != null;
-  const mobileMidActive = hasMid && isMobile && mobileMidOpen;
+  const mobileMidActive = hasMid && midRailReady && isMobile && mobileMidOpen;
   useModalInert(mobileMidActive, midRef, { includeFloats: true });
 
-  // Mobile middle-rail drawer modal focus lifecycle: focus entry, Tab trap, Escape dismissal.
+  // Restore focus to the mobile mid-rail opener after ANY dismissal (Escape, backdrop, link, or host selection)
+  // unless another modal or detail surface already claimed focus.
+  useEffect(() => {
+    const wasActive = prevMobileMidActiveRef.current;
+    prevMobileMidActiveRef.current = mobileMidActive;
+    if (!wasActive || mobileMidActive || !isMobile) return;
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      const displaced =
+        !active ||
+        active === document.body ||
+        active === document.documentElement ||
+        (midRef.current !== null && midRef.current.contains(active));
+      if (displaced && midBurgerRef.current?.isConnected && !midBurgerRef.current.closest("[inert]")) {
+        midBurgerRef.current.focus();
+      }
+    });
+  }, [mobileMidActive, isMobile]);
+
+  // Mobile middle-rail drawer modal focus lifecycle: focus entry, Tab trap (excluding closed <details>), Escape dismissal.
   useEffect(() => {
     if (!mobileMidActive) return;
     const aside = midRef.current;
     if (!aside) return;
-    const controls = () =>
-      Array.from(
-        aside.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((el) => !el.hidden && !el.closest("[inert]"));
+    const controls = () => getVisibleTabbables(aside);
     controls()[0]?.focus();
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === "Escape" && !e.defaultPrevented) {
@@ -194,9 +209,11 @@ export function AppShell({
       if (midRailCollapsed) {
         midEdgeRef.current?.focus();
       } else {
-        const target = midRef.current?.querySelector<HTMLElement>(
-          '[data-wb-mid-collapse], button:not([disabled]), input:not([disabled]), a[href]',
-        );
+        const aside = midRef.current;
+        if (!aside) return;
+        const visible = getVisibleTabbables(aside);
+        const designated = aside.querySelector<HTMLElement>("[data-wb-mid-collapse]:not([disabled])");
+        const target = designated && visible.includes(designated) ? designated : visible[0];
         target?.focus();
       }
     });
@@ -301,13 +318,13 @@ export function AppShell({
             >
               <IconMenu size={18} />
             </button>
-            {hasMid && (
+            {hasMid && midRailReady && (
               <button
                 ref={midBurgerRef}
                 type="button"
                 className="wb-mid-burger"
                 aria-label={`打开${midRailLabel}`}
-                aria-expanded={mobileMidOpen}
+                aria-expanded={mobileMidActive}
                 onClick={() => {
                   setDrawerOpen(false);
                   setMobileMidOpen(true);

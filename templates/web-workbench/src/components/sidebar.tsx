@@ -15,7 +15,7 @@ import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.j
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
 import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
 import { Link, usePathname } from "./nav.js";
-import { useModalInert } from "./overlay.js";
+import { getVisibleTabbables, useModalInert } from "./overlay.js";
 import { SidebarCreate } from "./sidebar-create.js";
 
 const COLLAPSE_KEY = "wb-nav-collapsed";
@@ -109,6 +109,8 @@ export function Sidebar({
   const flyoutWrapRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const lastPointerTypeRef = useRef<string>("");
+  const touchOpenAtDownRef = useRef<boolean | null>(null);
+  const suppressHoverUntilRef = useRef<number>(0);
   const asideRef = useRef<HTMLElement>(null);
   const effectiveExpanded = mobile ? true : expanded;
 
@@ -143,12 +145,7 @@ export function Sidebar({
     if (!mobile || !open) return;
     const aside = asideRef.current;
     if (!aside) return;
-    const controls = () =>
-      Array.from(
-        aside.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((el) => !el.hidden && !el.closest("[inert]"));
+    const controls = () => getVisibleTabbables(aside);
     controls()[0]?.focus();
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === "Escape" && !e.defaultPrevented) {
@@ -506,9 +503,12 @@ export function Sidebar({
                   }}
                   className={`wb-rail__item${isOpen ? " wb-rail__item--open" : ""}`}
                   onMouseEnter={() => {
+                    // Ignore compatibility mouseenter synthesized right after a touch pointerdown.
+                    if (Date.now() < suppressHoverUntilRef.current) return;
                     if (multi) openFlyoutFor(groupKey);
                   }}
                   onMouseLeave={() => {
+                    if (Date.now() < suppressHoverUntilRef.current) return;
                     if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
                   }}
                   onBlur={(e) => {
@@ -537,10 +537,18 @@ export function Sidebar({
                       href={targetItem.href}
                       onPointerDown={(e) => {
                         lastPointerTypeRef.current = e.pointerType;
+                        if (e.pointerType === "touch" || e.pointerType === "pen") {
+                          touchOpenAtDownRef.current = isOpen;
+                          suppressHoverUntilRef.current = Date.now() + 700;
+                        } else {
+                          touchOpenAtDownRef.current = null;
+                        }
                       }}
                       onClick={(e) => {
                         const pointerType = lastPointerTypeRef.current;
+                        const wasOpenAtDown = touchOpenAtDownRef.current;
                         lastPointerTypeRef.current = "";
+                        touchOpenAtDownRef.current = null;
                         const isTouch =
                           pointerType === "touch" ||
                           pointerType === "pen" ||
@@ -548,7 +556,8 @@ export function Sidebar({
                             typeof window !== "undefined" &&
                             typeof window.matchMedia === "function" &&
                             window.matchMedia("(hover: none)").matches);
-                        if (multi && isTouch && !isOpen) {
+                        const openBeforeTap = wasOpenAtDown !== null ? wasOpenAtDown : isOpen;
+                        if (multi && isTouch && !openBeforeTap) {
                           e.preventDefault();
                           openFlyoutFor(groupKey);
                           return;

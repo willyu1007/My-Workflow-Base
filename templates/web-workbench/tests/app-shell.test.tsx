@@ -94,12 +94,18 @@ it("收起轨浮层仅在打开时渲染为 region（无嵌套 nav），Escape �
   expect(container.querySelector(".wb-account--collapsed")).not.toBeNull();
   expect(container.querySelector(".wb-account__avatar")?.textContent).toBe("周");
 
-  // Collapsed rail SidebarCreate portals to document.body so .wb-rail overflow never clips it.
-  await user.click(screen.getByRole("button", { name: "新增" }));
+  // Collapsed rail SidebarCreate portals to document.body so .wb-rail overflow never clips it,
+  // and Tab / ArrowDown enters the portaled options next in keyboard order.
+  const createBtn = screen.getByRole("button", { name: "新增" });
+  createBtn.focus();
+  await user.keyboard("{Enter}");
   const createMenu = screen.getByRole("menu", { name: "新增" });
   expect(createMenu.parentElement).toBe(document.body);
+  await user.keyboard("{Tab}");
+  expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "登记新意向" }));
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("menu", { name: "新增" })).toBeNull();
+  expect(document.activeElement).toBe(createBtn);
 
   const groupLink = screen.getByRole("link", { name: "家校" });
   groupLink.focus();
@@ -129,7 +135,20 @@ it("移动端（<=920px）中栏通过顶栏按钮以抽屉形式打开并隔离
     const user = userEvent.setup();
     render(
       <>
-        <AppShell nav={nav} accountName="周慧" midRail={<a href="/nurture/family-care?child=1">麦麦</a>} midRailLabel="孩子列表">
+        <AppShell
+          nav={nav}
+          accountName="周慧"
+          midRail={
+            <div>
+              <a href="/nurture/family-care?child=1">麦麦</a>
+              <details>
+                <summary>其余 2 人 · 无待办</summary>
+                <a href="/nurture/family-care?child=2">安安</a>
+              </details>
+            </div>
+          }
+          midRailLabel="孩子列表"
+        >
           <div>主内容</div>
         </AppShell>
         <div data-wb-float="true"><button type="button">助手按钮</button></div>
@@ -139,8 +158,14 @@ it("移动端（<=920px）中栏通过顶栏按钮以抽屉形式打开并隔离
     const floatBtn = screen.getByRole("button", { name: "助手按钮" });
     expect(floatBtn.closest("[inert]")).toBeNull();
     await user.click(openBtn);
-    expect(screen.getByRole("dialog", { name: "孩子列表" })).toBeTruthy();
+    const dialog = screen.getByRole("dialog", { name: "孩子列表" });
+    expect(dialog).toBeTruthy();
     expect(floatBtn.closest("[inert]")).not.toBeNull();
+    // Tab from the folded <details><summary> must wrap back to the drawer close button, never escape to body.
+    const summary = screen.getByText("其余 2 人 · 无待办");
+    summary.focus();
+    await user.keyboard("{Tab}");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "关闭孩子列表" }));
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "孩子列表" })).toBeNull();
     expect(floatBtn.closest("[inert]")).toBeNull();
