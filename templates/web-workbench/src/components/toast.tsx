@@ -384,9 +384,11 @@ function ToastView({
   readonly onClose: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
   const [paused, setPaused] = useState(false);
+  const [titleOverflows, setTitleOverflows] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useLayoutEffect(() => {
@@ -394,6 +396,24 @@ function ToastView({
     const timer = setTimeout(() => onCloseRef.current(), toast.autoCloseMs);
     return () => clearTimeout(timer);
   }, [toast.autoCloseMs, paused]);
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!compact || !toast.msg || !el) {
+      setTitleOverflows(false);
+      return;
+    }
+    const measure = () => {
+      setTitleOverflows(el.scrollHeight > el.clientHeight + 1);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer?.disconnect();
+    };
+  }, [compact, toast.msg, toast.title]);
   useLayoutEffect(() => {
     const container = containerRef.current;
     return () => {
@@ -436,7 +456,13 @@ function ToastView({
         className="wb-toast__body"
         tabIndex={compact && !toast.msg ? 0 : undefined}
       >
-        <div className="wb-toast__title">{toast.title}</div>
+        <div
+          ref={titleRef}
+          className="wb-toast__title"
+          tabIndex={compact && toast.msg && titleOverflows ? 0 : undefined}
+        >
+          {toast.title}
+        </div>
         {toast.msg && (
           <div
             className="wb-toast__msg"

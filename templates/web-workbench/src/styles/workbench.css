@@ -1465,9 +1465,13 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
     max-height: max(38px, calc(26dvh - 32px));
+  }
+  /* Title-only alerts wrap freely and scroll via .wb-toast__body only when overflowing; omit
+     overscroll-behavior: contain so wheel/touch over short titles chains smoothly to .wb-toasts__list (R13-2). */
+  body:has(.wb-float) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body {
+    overflow-y: auto;
   }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
@@ -1475,11 +1479,18 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     line-height: 17px;
     overflow-wrap: anywhere;
   }
+  /* When a message is also present, cap title to one complete scrollable line (keyboard-focusable
+     via tabIndex=0 only when overflowing) so the message always keeps a full visible 18px line at rest (R13-1). */
+  body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:has(.wb-toast__msg) .wb-toast__title {
+    max-height: 17px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
     flex: 0 1 auto;
     overflow-y: auto;
-    overscroll-behavior: contain;
     min-height: 18px;
     line-height: 18px;
     max-height: max(18px, calc(26dvh - 52px));
@@ -1504,6 +1515,8 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   }
   body:has(.wb-float) .wb-toast__body:focus-visible,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body:focus-visible,
+  body:has(.wb-float) .wb-toast__title:focus-visible,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title:focus-visible,
   body:has(.wb-float) .wb-toast__msg:focus-visible,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg:focus-visible {
     outline: 2px solid var(--mt-navy-500);
@@ -1540,6 +1553,10 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
     line-height: 16px;
+  }
+  body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:has(.wb-toast__msg) .wb-toast__title {
+    max-height: 16px;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
@@ -1603,6 +1620,10 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float) .wb-toast__title,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__title {
     line-height: 16px;
+  }
+  body:has(.wb-float) .wb-toast:has(.wb-toast__msg) .wb-toast__title,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:has(.wb-toast__msg) .wb-toast__title {
+    max-height: 16px;
   }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg,
