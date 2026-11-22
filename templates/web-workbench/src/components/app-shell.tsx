@@ -12,9 +12,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Crumb, ShellNav } from "../contracts/shell-nav.js";
 import type { AccountMenuItem } from "./account-menu.js";
 import { BreadcrumbProvider, TopbarBreadcrumb, useBreadcrumbTrail } from "./breadcrumb.js";
-import { IconChevronRight, IconMenu, IconSearch } from "./icons.js";
+import { IconChevronRight, IconList, IconMenu, IconSearch, IconX } from "./icons.js";
 import { IdentitySwitcher } from "./identity-switcher.js";
 import { usePathname } from "./nav.js";
+import { useModalInert } from "./overlay.js";
 import { Sidebar } from "./sidebar.js";
 
 const EXPANDED_KEY = "wb-shell-nav-expanded";
@@ -56,8 +57,11 @@ export function AppShell({
   onSearch,
   topbarActions,
   midRail,
+  midRailLabel = "列表栏",
   midRailCollapsed = false,
   onMidRailExpand,
+  midRailMobileOpen,
+  onMidRailMobileOpenChange,
   defaultExpanded = false,
   children,
 }: {
@@ -71,30 +75,54 @@ export function AppShell({
   readonly topbarActions?: ReactNode;
   /** Optional 228px middle selection column rendered between left nav and main workspace. */
   readonly midRail?: ReactNode;
+  /** Accessible label for the middle rail and its narrow-viewport drawer trigger. */
+  readonly midRailLabel?: string;
   /** Whether `midRail` is currently collapsed (sets `inert` and reveals the seam open handle). */
   readonly midRailCollapsed?: boolean;
   /** Called when the user clicks the seam-docked `›` handle to reopen `midRail`. */
   readonly onMidRailExpand?: () => void;
+  /** Optional controlled open state for the narrow-viewport (`≤920px`) middle-rail drawer. */
+  readonly midRailMobileOpen?: boolean;
+  readonly onMidRailMobileOpenChange?: (open: boolean) => void;
   /** Initial expanded state before client localStorage hydration. Defaults to `false` (60px rail). */
   readonly defaultExpanded?: boolean;
   readonly children: ReactNode;
 }): React.ReactElement {
+  const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [internalMidOpen, setInternalMidOpen] = useState(false);
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [isMobile, setIsMobile] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
+  const midBurgerRef = useRef<HTMLButtonElement>(null);
+  const midRef = useRef<HTMLElement>(null);
+  const midEdgeRef = useRef<HTMLButtonElement>(null);
+  const prevCollapsedRef = useRef(midRailCollapsed);
+
+  const mobileMidOpen = midRailMobileOpen ?? internalMidOpen;
+  const setMobileMidOpen = (next: boolean): void => {
+    if (midRailMobileOpen === undefined) setInternalMidOpen(next);
+    onMidRailMobileOpenChange?.(next);
+  };
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(max-width: 920px)");
     const sync = (): void => {
       setIsMobile(mq.matches);
-      if (!mq.matches) setDrawerOpen(false);
+      if (!mq.matches) {
+        setDrawerOpen(false);
+        setMobileMidOpen(false);
+      }
     };
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
+
+  useEffect(() => {
+    if (isMobile && mobileMidOpen) setMobileMidOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     try {
@@ -113,6 +141,67 @@ export function AppShell({
     }
   }
 
+  function closeMobileMid(): void {
+    setMobileMidOpen(false);
+    if (isMobile) {
+      requestAnimationFrame(() => midBurgerRef.current?.focus());
+    }
+  }
+
+  const hasMid = midRail != null;
+  const mobileMidActive = hasMid && isMobile && mobileMidOpen;
+  useModalInert(mobileMidActive, midRef, { includeFloats: true });
+
+  // Mobile middle-rail drawer modal focus lifecycle: focus entry, Tab trap, Escape dismissal.
+  useEffect(() => {
+    if (!mobileMidActive) return;
+    const aside = midRef.current;
+    if (!aside) return;
+    const controls = () =>
+      Array.from(
+        aside.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hidden && !el.closest("[inert]"));
+    controls()[0]?.focus();
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        closeMobileMid();
+        return;
+      }
+      if (e.key === "Tab") {
+        const list = controls();
+        const first = list[0];
+        const last = list.at(-1);
+        if (!first || !last) return;
+        if (!aside.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileMidActive]);
+
+  // Carry keyboard focus cleanly across desktop middle-rail collapse and reopen toggles.
+  useEffect(() => {
+    const prev = prevCollapsedRef.current;
+    prevCollapsedRef.current = midRailCollapsed;
+    if (!hasMid || isMobile || prev === midRailCollapsed) return;
+    requestAnimationFrame(() => {
+      if (midRailCollapsed) {
+        midEdgeRef.current?.focus();
+      } else {
+        const target = midRef.current?.querySelector<HTMLElement>(
+          '[data-wb-mid-collapse], button:not([disabled]), input:not([disabled]), a[href]',
+        );
+        target?.focus();
+      }
+    });
+  }, [midRailCollapsed, hasMid, isMobile]);
+
   function toggleExpand(): void {
     setExpanded((prev) => {
       const next = !prev;
@@ -125,7 +214,6 @@ export function AppShell({
     });
   }
 
-  const hasMid = midRail != null;
   const shellClasses = [
     "wb-shell",
     expanded ? "wb-shell--expanded" : "wb-shell--rail",
@@ -134,6 +222,8 @@ export function AppShell({
   ]
     .filter(Boolean)
     .join(" ");
+
+  const midInert = isMobile ? !mobileMidOpen : midRailCollapsed;
 
   return (
     <BreadcrumbProvider>
@@ -150,27 +240,53 @@ export function AppShell({
           {...(accountMenuItems ? { accountMenuItems } : {})}
           {...(signOutHref ? { signOutHref } : {})}
         />
+        {mobileMidActive && (
+          <div className="wb-mid__backdrop" onClick={closeMobileMid} aria-hidden="true" />
+        )}
         {hasMid && (
           <aside
-            className="wb-mid"
-            aria-hidden={midRailCollapsed || (isMobile && drawerOpen) || undefined}
-            {...(midRailCollapsed || (isMobile && drawerOpen) ? { inert: true } : {})}
+            ref={midRef}
+            className={`wb-mid${mobileMidActive ? " wb-mid--mobile-open" : ""}`}
+            role={mobileMidActive ? "dialog" : undefined}
+            aria-modal={mobileMidActive ? true : undefined}
+            aria-label={midRailLabel}
+            aria-hidden={midInert || (isMobile && drawerOpen) || undefined}
+            {...(midInert || (isMobile && drawerOpen) ? { inert: true } : {})}
+            onClick={(e) => {
+              if (!isMobile || !mobileMidOpen) return;
+              const link = (e.target as HTMLElement | null)?.closest("a[href]");
+              if (link) setMobileMidOpen(false);
+            }}
           >
+            {isMobile && (
+              <div className="wb-mid__mobile-head">
+                <span className="wb-mid__mobile-title">{midRailLabel}</span>
+                <button
+                  type="button"
+                  className="wb-iconbtn wb-mid__mobile-close"
+                  aria-label={`关闭${midRailLabel}`}
+                  onClick={closeMobileMid}
+                >
+                  <IconX size={16} />
+                </button>
+              </div>
+            )}
             {midRail}
           </aside>
         )}
-        {hasMid && midRailCollapsed && onMidRailExpand && (
+        {hasMid && !isMobile && midRailCollapsed && onMidRailExpand && (
           <button
+            ref={midEdgeRef}
             type="button"
             className="wb-mid-edge-open"
-            aria-label="展开列表栏"
-            title="展开列表栏"
+            aria-label={`展开${midRailLabel}`}
+            title={`展开${midRailLabel}`}
             onClick={onMidRailExpand}
           >
             <IconChevronRight size={13} />
           </button>
         )}
-        <div className="wb-main" {...(isMobile && drawerOpen ? { inert: true } : {})}>
+        <div className="wb-main" {...(isMobile && (drawerOpen || mobileMidOpen) ? { inert: true } : {})}>
           <header className="wb-topbar">
             <button
               ref={burgerRef}
@@ -178,10 +294,29 @@ export function AppShell({
               className="wb-burger"
               aria-label="打开导航"
               aria-expanded={drawerOpen}
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => {
+                setMobileMidOpen(false);
+                setDrawerOpen(true);
+              }}
             >
               <IconMenu size={18} />
             </button>
+            {hasMid && (
+              <button
+                ref={midBurgerRef}
+                type="button"
+                className="wb-mid-burger"
+                aria-label={`打开${midRailLabel}`}
+                aria-expanded={mobileMidOpen}
+                onClick={() => {
+                  setDrawerOpen(false);
+                  setMobileMidOpen(true);
+                }}
+              >
+                <IconList size={15} />
+                <span>{midRailLabel}</span>
+              </button>
+            )}
             <ShellCrumbs nav={nav} />
             <div className="wb-topbar__spacer" />
             {onSearch && (

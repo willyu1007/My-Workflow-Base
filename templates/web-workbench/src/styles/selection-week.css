@@ -95,14 +95,12 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
 
 .wb-week__scroll {
   overflow: auto;
+  max-height: calc(100dvh - 180px);
   border: 1px solid var(--border-1);
   border-radius: 11px;
   background: var(--bg-surface);
   box-shadow: var(--shadow-xs);
   scrollbar-gutter: stable;
-}
-@media (min-width: 921px) {
-  .wb-week__scroll { max-height: calc(100dvh - 180px); }
 }
 .wb-week__table {
   width: 100%;

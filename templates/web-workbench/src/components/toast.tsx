@@ -12,6 +12,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconAlert, IconCheck, IconClock, IconX } from "./icons.js";
+import { getTopOpenDialog, subscribeOpenDialogs } from "./overlay.js";
 
 export type ToastTone = "info" | "success" | "error" | "busy";
 
@@ -41,6 +42,8 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 /** A native modal makes feedback outside it inert, regardless of z-index. */
 function currentToastDialog(): HTMLDialogElement | null {
+  const registered = getTopOpenDialog();
+  if (registered) return registered;
   const focused = document.activeElement instanceof Element
     ? document.activeElement.closest<HTMLDialogElement>("dialog[open]") : null;
   return focused?.isConnected ? focused
@@ -63,12 +66,10 @@ export function ToastProvider({ children, durationMs }: {
   const idRef = useRef(0);
 
   useLayoutEffect(() => {
-    // Existing feedback must follow a modal opened after its last notification.
+    // Existing feedback follows kit modals via the Dialog registry (no document.body MutationObserver).
     const update = () => setDialog(currentToastDialog());
     update();
-    const observer = new MutationObserver(update);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
-    return () => observer.disconnect();
+    return subscribeOpenDialogs(update);
   }, []);
 
   const dismiss = useCallback((id: number) => {

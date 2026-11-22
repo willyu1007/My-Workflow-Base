@@ -56,17 +56,25 @@ export function Menu(props: MenuProps): React.ReactElement {
       if (event.target instanceof Node && !root.current?.contains(event.target) && !pop.current?.contains(event.target)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || event.isComposing) return;
       if (event.key === "Escape") {
         event.preventDefault(); setOpen(false);
         (context ? initiator.current : root.current?.querySelector("button"))?.focus();
       } else if (event.key === "Tab") {
         const focusables = [...pop.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? []];
-        const inside = document.activeElement instanceof HTMLElement && pop.current?.contains(document.activeElement);
-        const leaving = !inside || focusables.length === 0 || (event.shiftKey ? document.activeElement === focusables[0] : document.activeElement === focusables.at(-1));
+        const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const onTrigger = !context && active !== null && root.current?.contains(active) && !pop.current?.contains(active);
+        if (onTrigger && !event.shiftKey && focusables.length > 0) {
+          event.preventDefault();
+          focusables[0]?.focus();
+          return;
+        }
+        const inside = active !== null && Boolean(pop.current?.contains(active));
+        const leaving = !inside || focusables.length === 0 || (event.shiftKey ? active === focusables[0] : active === focusables.at(-1));
         if (leaving) setOpen(false);
       } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-        if ((event.key === "Home" || event.key === "End") && isEditableTarget(event.target)) return;
+        // Keep arrow/Home/End inside embedded search inputs (CJK IME safe); Tab enters items.
+        if (isEditableTarget(event.target)) return;
         const items = [...pop.current?.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR) ?? []];
         if (!items.length) return;
         event.preventDefault();
@@ -78,8 +86,8 @@ export function Menu(props: MenuProps): React.ReactElement {
       }
     };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey, true);
-    return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey, true);};
+    document.addEventListener("keydown", onKey);
+    return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey);};
   }, [open, context, setOpen]);
 
   const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}`}

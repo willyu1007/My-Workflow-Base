@@ -79,21 +79,72 @@ it("中栏收起时设置 inert，并通过接缝按钮重新展开", async () =
   expect(onExpand).toHaveBeenCalledOnce();
 });
 
-it("收起轨浮层仅在打开时渲染为导航区域，Escape 关闭后不重开，且账号按钮进入收起态", async () => {
+it("收起轨浮层仅在打开时渲染为 region（无嵌套 nav），Escape 关闭后不重开，且账号按钮内建可见头像", async () => {
   const user = userEvent.setup();
   const { container } = render(
-    <AppShell nav={nav} accountName="周慧" badges={{ familyCare: 2 }}>
+    <AppShell
+      nav={{ ...nav, create: [{ href: "/nurture/queue/new", label: "登记新意向" }] }}
+      accountName="周慧"
+      badges={{ familyCare: 2 }}
+    >
       <div>内容</div>
     </AppShell>,
   );
   expect(container.querySelector(".wb-rail__fly")).toBeNull();
   expect(container.querySelector(".wb-account--collapsed")).not.toBeNull();
+  expect(container.querySelector(".wb-account__avatar")?.textContent).toBe("周");
+
+  // Collapsed rail SidebarCreate portals to document.body so .wb-rail overflow never clips it.
+  await user.click(screen.getByRole("button", { name: "新增" }));
+  const createMenu = screen.getByRole("menu", { name: "新增" });
+  expect(createMenu.parentElement).toBe(document.body);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("menu", { name: "新增" })).toBeNull();
+
   const groupLink = screen.getByRole("link", { name: "家校" });
   groupLink.focus();
   await user.keyboard("{ArrowDown}");
-  expect(container.querySelector("nav.wb-rail__fly")).not.toBeNull();
+  const flyout = container.querySelector(".wb-rail__fly");
+  expect(flyout?.getAttribute("role")).toBe("region");
+  expect(flyout?.tagName).toBe("DIV");
   expect(screen.queryByRole("menu")).toBeNull();
   await user.keyboard("{Escape}");
   expect(container.querySelector(".wb-rail__fly")).toBeNull();
   expect(document.activeElement).toBe(groupLink);
+});
+
+it("移动端（<=920px）中栏通过顶栏按钮以抽屉形式打开并隔离外部浮层", async () => {
+  const originalMatchMedia = window.matchMedia;
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query.includes("920px"),
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }));
+  try {
+    const user = userEvent.setup();
+    render(
+      <>
+        <AppShell nav={nav} accountName="周慧" midRail={<a href="/nurture/family-care?child=1">麦麦</a>} midRailLabel="孩子列表">
+          <div>主内容</div>
+        </AppShell>
+        <div data-wb-float="true"><button type="button">助手按钮</button></div>
+      </>,
+    );
+    const openBtn = screen.getByRole("button", { name: "打开孩子列表" });
+    const floatBtn = screen.getByRole("button", { name: "助手按钮" });
+    expect(floatBtn.closest("[inert]")).toBeNull();
+    await user.click(openBtn);
+    expect(screen.getByRole("dialog", { name: "孩子列表" })).toBeTruthy();
+    expect(floatBtn.closest("[inert]")).not.toBeNull();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "孩子列表" })).toBeNull();
+    expect(floatBtn.closest("[inert]")).toBeNull();
+  } finally {
+    window.matchMedia = originalMatchMedia;
+  }
 });

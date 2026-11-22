@@ -10,11 +10,12 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.js";
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
 import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
 import { Link, usePathname } from "./nav.js";
+import { useModalInert } from "./overlay.js";
 import { SidebarCreate } from "./sidebar-create.js";
 
 const COLLAPSE_KEY = "wb-nav-collapsed";
@@ -105,8 +106,30 @@ export function Sidebar({
   const [lastByGroup, setLastByGroup] = useState<Readonly<Record<string, string>>>({});
   const [openFlyout, setOpenFlyout] = useState<{ key: string; top: number; left: number } | null>(null);
   const railRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const flyoutWrapRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const lastPointerTypeRef = useRef<string>("");
   const asideRef = useRef<HTMLElement>(null);
   const effectiveExpanded = mobile ? true : expanded;
+
+  useModalInert(mobile && open, asideRef, { includeFloats: true });
+
+  const cancelCloseTimer = (): void => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const scheduleCloseFlyout = (groupKey: string): void => {
+    cancelCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setOpenFlyout((cur) => (cur?.key === groupKey ? null : cur));
+    }, 140);
+  };
+
+  useEffect(() => () => cancelCloseTimer(), []);
 
   useEffect(() => {
     const storedGroups = loadSet(COLLAPSE_KEY);
@@ -158,7 +181,7 @@ export function Sidebar({
       }
     };
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented) {
         e.preventDefault();
         const key = openFlyout.key;
         setOpenFlyout(null);
@@ -173,7 +196,31 @@ export function Sidebar({
     };
   }, [openFlyout]);
 
+  // Re-clamp open flyout against its actual rendered height and viewport size.
+  useLayoutEffect(() => {
+    if (!openFlyout) return;
+    const reclamp = (): void => {
+      const anchor = railRefs.current[openFlyout.key];
+      const wrap = flyoutWrapRef.current;
+      if (!anchor || !wrap) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      const height = wrapRect.height > 0 ? wrapRect.height : 240;
+      const clampedTop = Math.max(8, Math.min(anchorRect.top - 4, window.innerHeight - height - 8));
+      const clampedLeft = Math.max(0, anchorRect.right - 2);
+      setOpenFlyout((cur) => {
+        if (!cur || cur.key !== openFlyout.key) return cur;
+        if (Math.abs(cur.top - clampedTop) < 1 && Math.abs(cur.left - clampedLeft) < 1) return cur;
+        return { key: cur.key, top: clampedTop, left: clampedLeft };
+      });
+    };
+    reclamp();
+    window.addEventListener("resize", reclamp);
+    return () => window.removeEventListener("resize", reclamp);
+  }, [openFlyout?.key]);
+
   function openFlyoutFor(groupKey: string): void {
+    cancelCloseTimer();
     const node = railRefs.current[groupKey];
     if (!node) return;
     const rect = node.getBoundingClientRect();
@@ -181,7 +228,7 @@ export function Sidebar({
     setOpenFlyout({
       key: groupKey,
       top: Math.max(8, Math.min(rect.top - 4, maxTop)),
-      left: rect.right + 6,
+      left: Math.max(0, rect.right - 2),
     });
   }
 
@@ -429,6 +476,7 @@ export function Sidebar({
               <div className="wb-rail__item wb-rail__create">
                 <SidebarCreate
                   items={nav.create}
+                  placement="rail"
                   {...(nav.createLabel ? { label: nav.createLabel } : {})}
                   onNavigate={onClose}
                 />
@@ -461,7 +509,12 @@ export function Sidebar({
                     if (multi) openFlyoutFor(groupKey);
                   }}
                   onMouseLeave={() => {
-                    if (openFlyout?.key === groupKey) setOpenFlyout(null);
+                    if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
+                  }}
+                  onBlur={(e) => {
+                    if (isOpen && !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                      setOpenFlyout(null);
+                    }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Escape" && isOpen) {
@@ -482,8 +535,19 @@ export function Sidebar({
                   {targetItem ? (
                     <Link
                       href={targetItem.href}
+                      onPointerDown={(e) => {
+                        lastPointerTypeRef.current = e.pointerType;
+                      }}
                       onClick={(e) => {
-                        const isTouch = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none)").matches;
+                        const pointerType = lastPointerTypeRef.current;
+                        lastPointerTypeRef.current = "";
+                        const isTouch =
+                          pointerType === "touch" ||
+                          pointerType === "pen" ||
+                          (pointerType === "" &&
+                            typeof window !== "undefined" &&
+                            typeof window.matchMedia === "function" &&
+                            window.matchMedia("(hover: none)").matches);
                         if (multi && isTouch && !isOpen) {
                           e.preventDefault();
                           openFlyoutFor(groupKey);
@@ -508,14 +572,18 @@ export function Sidebar({
                   )}
 
                   {multi && isOpen && (
-                    <nav
-                      className="wb-rail__fly"
-                      aria-label={group.label}
+                    <div
+                      ref={flyoutWrapRef}
+                      className="wb-rail__fly-wrap"
                       style={{ top: openFlyout.top, left: openFlyout.left }}
+                      onMouseEnter={cancelCloseTimer}
+                      onMouseLeave={() => scheduleCloseFlyout(groupKey)}
                     >
-                      {group.label && <div className="wb-rail__fly-head">{group.label}</div>}
-                      {group.items.map((item) => renderItem(item, false, true))}
-                    </nav>
+                      <div className="wb-rail__fly" role="region" aria-label={group.label}>
+                        {group.label && <div className="wb-rail__fly-head">{group.label}</div>}
+                        {group.items.map((item) => renderItem(item, false, true))}
+                      </div>
+                    </div>
                   )}
                 </div>
               );

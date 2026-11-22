@@ -30,6 +30,9 @@ export function AccountMenu({
 }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const trimmedName = accountName.trim();
+  const avatarInitial = trimmedName ? Array.from(trimmedName)[0] : "我";
 
   useEffect(() => {
     if (!open) return;
@@ -37,19 +40,26 @@ export function AccountMenu({
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        // Claim Escape before parent mobile navigation listeners so only the inner menu closes.
+        e.preventDefault();
+        e.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     return () => {
       document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 
   return (
     <div className={`wb-account${collapsed ? " wb-account--collapsed" : ""}`} ref={ref}>
       <button
+        ref={triggerRef}
         type="button"
         className="wb-account__btn"
         aria-haspopup="menu"
@@ -58,6 +68,7 @@ export function AccountMenu({
         title={collapsed ? accountName : undefined}
         onClick={() => setOpen((o) => !o)}
       >
+        <span className="wb-account__avatar" aria-hidden="true">{avatarInitial}</span>
         <span className="wb-account__name">{accountName}</span>
         <IconChevronDown size={13} className="wb-account__caret" style={{ color: "var(--mt-stone)", flexShrink: 0 }} />
       </button>

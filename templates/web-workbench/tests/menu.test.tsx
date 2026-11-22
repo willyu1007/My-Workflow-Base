@@ -62,7 +62,7 @@ it("keeps a context menu inside its native dialog without changing focus or dism
   expect(screen.queryByRole("menu")).toBeNull();expect(dialog.hasAttribute("open")).toBe(true);
 });
 
-it("navigates menuitemradio options and preserves Home/End inside an embedded search input", async () => {
+it("enters embedded search on Tab, keeps input keys in the search box, and navigates menuitemradio options", async () => {
   const user = userEvent.setup();
   render(
     <Menu label="切换活动" trigger="活动">
@@ -71,12 +71,15 @@ it("navigates menuitemradio options and preserves Home/End inside an embedded se
       <button role="menuitemradio" aria-checked="false">拍拍手</button>
     </Menu>,
   );
-  await user.click(screen.getByRole("button", { name: "切换活动" }));
+  const trigger = screen.getByRole("button", { name: "切换活动" });
+  trigger.focus();
+  await user.keyboard("{Enter}");
   const search = screen.getByRole("textbox", { name: "搜索活动" });
-  search.focus();
-  await user.keyboard("{Home}");
+  await user.keyboard("{Tab}");
   expect(document.activeElement).toBe(search);
-  await user.keyboard("{ArrowDown}");
+  await user.keyboard("{Home}{ArrowDown}");
+  expect(document.activeElement).toBe(search);
+  await user.keyboard("{Tab}");
   expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "点点画" }));
   await user.keyboard("{ArrowDown}");
   expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "拍拍手" }));

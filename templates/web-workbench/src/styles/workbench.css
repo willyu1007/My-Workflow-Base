@@ -168,7 +168,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  background: var(--mt-orange);
+  background: var(--mt-navy-500);
   color: #fff;
   font-family: var(--font-display);
   font-size: 13px;
@@ -282,9 +282,12 @@
   border-radius: 50%;
   background: var(--mt-danger-dot);
 }
-.wb-rail__fly {
+.wb-rail__fly-wrap {
   position: fixed;
   z-index: 65;
+  padding-left: 10px;
+}
+.wb-rail__fly {
   min-width: 192px;
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
@@ -294,7 +297,6 @@
   border: 1px solid var(--border-2);
   box-shadow: var(--shadow-md);
 }
-.wb-rail__fly::before { content: ""; position: absolute; inset: 0 auto 0 -14px; width: 14px; }
 .wb-rail__fly-head {
   padding: 4px 10px 6px;
   font-size: var(--caption-size);
@@ -315,6 +317,27 @@
   transition: opacity var(--t-fast) var(--ease-out);
   position: relative;
 }
+.wb-mid__backdrop { display: none; }
+.wb-mid__mobile-head { display: none; }
+.wb-mid-burger {
+  display: none;
+  height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  color: var(--fg-1);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wb-mid-burger:hover { background: var(--mt-sand); }
+.wb-mid-burger:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 .wb-shell--mid-collapsed .wb-mid { opacity: 0; pointer-events: none; overflow: hidden; }
 .wb-mid-edge-open {
   position: fixed;
@@ -335,9 +358,57 @@
   transition: left var(--t-base) var(--ease-out), background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), width var(--t-fast) var(--ease-out);
 }
 .wb-mid-edge-open:hover { background: var(--bg-mid); color: var(--mt-navy-500); width: 22px; }
+.wb-mid-edge-open:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 .wb-shell--expanded .wb-mid-edge-open { left: 208px; }
-@media (max-width: 1220px) { .wb-shell--expanded .wb-mid-edge-open { left: 60px; } }
-@media (max-width: 920px) { .wb-mid, .wb-mid-edge-open { display: none; } }
+@media (max-width: 1220px) and (min-width: 921px) {
+  .wb-shell--expanded .wb-mid-edge-open { left: 208px; }
+}
+@media (max-width: 920px) {
+  .wb-mid-edge-open { display: none; }
+  .wb-mid-burger { display: inline-flex; }
+  .wb-mid {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, 86vw);
+    height: 100dvh;
+    z-index: 98;
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: var(--shadow-xl);
+    border-left: 0;
+    border-right: 1px solid var(--border-2);
+    transform: translateX(-100%);
+    transition: transform var(--t-base) var(--ease-out);
+  }
+  .wb-shell--mid-collapsed .wb-mid { opacity: 1; pointer-events: auto; }
+  .wb-mid--mobile-open { transform: translateX(0); }
+  .wb-mid__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 95;
+    animation: wb-fade-in var(--t-base) var(--ease-out);
+  }
+  .wb-mid__mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 48px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--border-1);
+    flex: none;
+    background: var(--bg-mid);
+  }
+  .wb-mid__mobile-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fg-1);
+  }
+}
 
 /* `.wb-sidebar__brand-*` reused by onboarding / centered headers (`.wb-centered__brand`). */
 .wb-sidebar__brand-mark {
@@ -516,6 +587,20 @@
 }
 .wb-account__btn:hover { background: var(--mt-sand); }
 .wb-account__btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
+.wb-account__avatar {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--mt-navy-500);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--caption-size);
+  font-weight: 600;
+  line-height: 1;
+}
 .wb-account__name {
   flex: 1; min-width: 0;
   font-size: var(--caption-size); font-weight: 500; color: var(--fg-2);
@@ -559,7 +644,7 @@
     height: 100%;
     margin: 0;
     border-radius: 0;
-    z-index: 60;
+    z-index: 98;
     box-shadow: var(--shadow-xl);
     transform: translateX(-100%);
     transition: transform var(--t-base) var(--ease-out);
@@ -573,7 +658,7 @@
     background: var(--scrim);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
-    z-index: 55;
+    z-index: 95;
     animation: wb-fade-in var(--t-base) var(--ease-out);
   }
   .wb-burger { display: inline-flex; }
@@ -637,6 +722,16 @@
 /* 新增 nav item + create popup (in the sidebar 常用功能 group) */
 .wb-create { position: relative; }
 .wb-create__pop { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; }
+.wb-create__pop--rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  z-index: 65;
+  min-width: 204px;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
 /* The popup is sidebar-width, so a row is leading glyph + label + trailing mark
    inside ~228px. The mark is muted: it names the kind, it is not the action. */
 .wb-create__lead { display: inline-flex; flex: 0 0 15px; color: var(--fg-3); }
@@ -1267,7 +1362,7 @@ body:has(.wb-float-bubble) .wb-drawer .wb-panel__foot {
   transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
 }
 .wb-float-bubble:hover { box-shadow: var(--shadow-xl); transform: translateY(-1px); }
-.wb-float-bubble:focus-visible { outline: none; box-shadow: var(--shadow-lg), var(--shadow-focus); }
+.wb-float-bubble:focus-visible { outline: 2px solid transparent; box-shadow: var(--shadow-lg), var(--shadow-focus); }
 .wb-float-bubble__icon { display: grid; width: 32px; height: 32px; }
 .wb-float-bubble__icon > svg { width: 100%; height: 100%; }
 .wb-float-bubble__dot {
@@ -1561,6 +1656,19 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
   border: 0;
 }
 
+.wb-dialog__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.wb-dialog__dirty-guard p {
+  margin: 8px 0 0;
+  color: var(--fg-2);
+  font-size: var(--small-size);
+}
+
 /* ============================================================
    Animations
    ============================================================ */
@@ -1571,7 +1679,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 @keyframes wb-shimmer { 100% { transform: translateX(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .wb-reveal, .wb-toast, .wb-drawer, .wb-overlay, .wb-float { animation: none !important; }
+  .wb-reveal, .wb-toast, .wb-drawer, .wb-overlay, .wb-float, .wb-sidebar__backdrop, .wb-mid__backdrop { animation: none !important; }
   .wb-float-bubble--busy::after { animation: none !important; opacity: 0.7; }
   .wb-float-bubble, .wb-float-bubble__tip { transition: none !important; }
   .wb-skeleton::after { animation: none !important; }

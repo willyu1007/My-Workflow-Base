@@ -5,53 +5,118 @@
  */
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { IconX } from "./icons.js";
 
-/** LIFO stack of currently open Drawers so nested Drawers coordinate Escape, Tab, and modal inertness. */
-const openDrawerStack: Array<{ id: string; element: HTMLElement | null }> = [];
-const inertBeforeDrawer = new Map<HTMLElement, boolean>();
+interface ModalLayer {
+  readonly id: string;
+  readonly element: HTMLElement | null;
+  readonly includeFloats: boolean;
+}
 
-function syncDrawerInert(): void {
+/** LIFO stack of currently open non-native modal layers (Drawers, mobile drawers). */
+const openModalStack: ModalLayer[] = [];
+const inertBeforeModal = new Map<HTMLElement, boolean>();
+let ancestorObserver: MutationObserver | null = null;
+let observedParents: HTMLElement[] = [];
+
+/** Registry of open native <dialog> elements so ToastProvider follows modals without observing document.body. */
+const openDialogStack: HTMLDialogElement[] = [];
+const dialogListeners = new Set<() => void>();
+
+function notifyDialogListeners(): void {
+  for (const listener of dialogListeners) listener();
+}
+
+export function subscribeOpenDialogs(listener: () => void): () => void {
+  dialogListeners.add(listener);
+  return () => {
+    dialogListeners.delete(listener);
+  };
+}
+
+export function getTopOpenDialog(): HTMLDialogElement | null {
+  for (let i = openDialogStack.length - 1; i >= 0; i -= 1) {
+    const candidate = openDialogStack[i];
+    if (candidate?.isConnected && candidate.open) return candidate;
+  }
+  return null;
+}
+
+function disconnectAncestorObserver(): void {
+  ancestorObserver?.disconnect();
+  ancestorObserver = null;
+  observedParents = [];
+}
+
+function syncModalInert(): void {
   if (typeof document === "undefined") return;
-  for (const [el, wasInert] of inertBeforeDrawer) {
+  for (const [el, wasInert] of inertBeforeModal) {
     if (!wasInert) el.removeAttribute("inert");
   }
-  inertBeforeDrawer.clear();
-  const top = openDrawerStack.at(-1)?.element;
+  inertBeforeModal.clear();
+  disconnectAncestorObserver();
+
+  const topLayer = openModalStack.at(-1);
+  const top = topLayer?.element;
   if (!top || !top.isConnected) return;
-  // Walk from the topmost Drawer overlay up to document.body, marking every non-ancestor
+
+  const parents: HTMLElement[] = [];
+  // Walk from the topmost modal root up to document.body, marking every non-ancestor
   // sibling inert so background chrome AND parent Drawers cannot receive pointer/keyboard/SR focus.
   let current: HTMLElement | null = top;
   while (current && current !== document.body && current.parentElement) {
-    for (const child of Array.from(current.parentElement.children)) {
+    const parent: HTMLElement = current.parentElement;
+    parents.push(parent);
+    for (const child of Array.from(parent.children)) {
       if (child === current || !(child instanceof HTMLElement)) continue;
-      if (child.matches(".wb-toasts, [data-wb-float], .wb-float-bubble, .mt-select__pop, .wb-menu2__pop--context")) continue;
-      if (!inertBeforeDrawer.has(child)) {
-        inertBeforeDrawer.set(child, child.hasAttribute("inert"));
+      if (child.matches(".wb-toasts, .mt-select__pop, .wb-menu2__pop--context, .wb-create__pop--rail, .wb-sidebar__backdrop, .wb-mid__backdrop")) continue;
+      if (!topLayer.includeFloats && child.matches("[data-wb-float], .wb-float-bubble")) continue;
+      if (!inertBeforeModal.has(child)) {
+        inertBeforeModal.set(child, child.hasAttribute("inert"));
         child.setAttribute("inert", "");
       }
     }
-    current = current.parentElement;
+    current = parent;
+  }
+
+  // Keep newly mounted siblings inert while this modal stays open without observing the full subtree.
+  if (typeof MutationObserver !== "undefined" && parents.length > 0) {
+    ancestorObserver = new MutationObserver(() => syncModalInert());
+    observedParents = parents;
+    for (const parent of observedParents) {
+      ancestorObserver.observe(parent, { childList: true });
+    }
   }
 }
 
-function useDrawerStack(open: boolean, id: string, overlayRef: RefObject<HTMLDivElement | null>): void {
+/**
+ * Isolates all non-ancestor DOM siblings outside `rootRef` while `active` is true,
+ * including siblings inserted dynamically while the modal remains open.
+ */
+export function useModalInert(
+  active: boolean,
+  rootRef: RefObject<HTMLElement | null>,
+  opts?: { readonly id?: string; readonly includeFloats?: boolean },
+): void {
+  const autoId = useId();
+  const id = opts?.id ?? autoId;
+  const includeFloats = opts?.includeFloats ?? false;
   useEffect(() => {
-    if (!open) return;
-    const entry = { id, element: overlayRef.current };
-    openDrawerStack.push(entry);
-    syncDrawerInert();
+    if (!active) return;
+    const entry: ModalLayer = { id, element: rootRef.current, includeFloats };
+    openModalStack.push(entry);
+    syncModalInert();
     return () => {
-      const idx = openDrawerStack.lastIndexOf(entry);
-      if (idx !== -1) openDrawerStack.splice(idx, 1);
-      syncDrawerInert();
+      const idx = openModalStack.lastIndexOf(entry);
+      if (idx !== -1) openModalStack.splice(idx, 1);
+      syncModalInert();
     };
-  }, [open, id, overlayRef]);
+  }, [active, id, rootRef, includeFloats]);
 }
 
 function isTopDrawer(id: string): boolean {
-  return openDrawerStack.length === 0 || openDrawerStack[openDrawerStack.length - 1]?.id === id;
+  return openModalStack.length === 0 || openModalStack[openModalStack.length - 1]?.id === id;
 }
 
 function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
@@ -117,6 +182,13 @@ function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawer
   }, [open, ref, drawerId]);
 }
 
+export interface DirtyClosePrompt {
+  readonly title?: string;
+  readonly message?: string;
+  readonly confirmLabel?: string;
+  readonly cancelLabel?: string;
+}
+
 interface PanelProps {
   readonly open: boolean;
   readonly onClose: () => void;
@@ -127,9 +199,12 @@ interface PanelProps {
   readonly width?: "default" | "wide";
   readonly headingLayout?: "stacked" | "inline";
   readonly headerActions?: ReactNode;
+  /** When true, backdrop clicks, Escape, and the close button confirm before discarding unsaved edits. */
+  readonly dirty?: boolean;
+  readonly dirtyPrompt?: DirtyClosePrompt;
 }
 
-function PanelInner({ title, desc, children, footer, onClose, headingLayout = "stacked", headerActions }: Omit<PanelProps, "open">) {
+function PanelInner({ title, desc, children, footer, onClose, headingLayout = "stacked", headerActions }: Omit<PanelProps, "open" | "dirty" | "dirtyPrompt">) {
   return (
     <>
       <div className="wb-panel__head">
@@ -151,8 +226,22 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
   const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const drawerId = useId();
-  useDrawerStack(props.open, drawerId, overlay);
-  useEscape(props.open, props.onClose, drawerId);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+
+  useEffect(() => {
+    if (!props.open) setConfirmingDiscard(false);
+  }, [props.open]);
+
+  const requestClose = (): void => {
+    if (props.dirty) {
+      setConfirmingDiscard(true);
+      return;
+    }
+    props.onClose();
+  };
+
+  useModalInert(props.open, overlay, { id: drawerId });
+  useEscape(props.open && !confirmingDiscard, requestClose, drawerId);
   usePanelFocus(props.open, panel, drawerId);
   if (!props.open) return null;
   return (
@@ -160,39 +249,102 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
       ref={overlay}
       className="wb-overlay wb-overlay--right"
       onClick={(e) => {
-        if (e.target === e.currentTarget) props.onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
       <div ref={panel} className={`wb-drawer${props.width === "wide" ? " wb-drawer--wide" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
-        <PanelInner {...props} />
+        <PanelInner {...props} onClose={requestClose} />
       </div>
+      <Dialog
+        open={confirmingDiscard}
+        title={props.dirtyPrompt?.title ?? "放弃未保存的修改"}
+        onClose={() => setConfirmingDiscard(false)}
+      >
+        <p>{props.dirtyPrompt?.message ?? "当前还有未保存的内容，关闭后将不会保留。"}</p>
+        <div className="wb-dialog__actions">
+          <button type="button" className="wb-action" onClick={() => setConfirmingDiscard(false)}>
+            {props.dirtyPrompt?.cancelLabel ?? "继续编辑"}
+          </button>
+          <button
+            type="button"
+            className="wb-action wb-action--danger"
+            onClick={() => {
+              setConfirmingDiscard(false);
+              props.onClose();
+            }}
+          >
+            {props.dirtyPrompt?.confirmLabel ?? "放弃修改"}
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }
 
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
-export function Dialog({ open, title, onClose, children }: Pick<PanelProps, "open" | "title" | "onClose" | "children">): React.ReactElement | null {
+export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt }: Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt">): React.ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+
+  useEffect(() => {
+    if (!open) setConfirmingDiscard(false);
+  }, [open]);
+
+  const requestClose = (): void => {
+    if (dirty && !confirmingDiscard) {
+      setConfirmingDiscard(true);
+      return;
+    }
+    setConfirmingDiscard(false);
+    onClose();
+  };
+
   usePanelFocus(open, dialog);
   useEffect(() => {
     const element = dialog.current;
     if (!open || !element) return;
     element.showModal();
-    return () => element.close();
+    openDialogStack.push(element);
+    notifyDialogListeners();
+    return () => {
+      const idx = openDialogStack.lastIndexOf(element);
+      if (idx !== -1) openDialogStack.splice(idx, 1);
+      element.close();
+      notifyDialogListeners();
+    };
   }, [open]);
   if (!open) return null;
   return <dialog ref={dialog} className="wb-dialog" aria-label={title}
-    onCancel={event => { event.preventDefault(); onClose(); }}
+    onCancel={event => { event.preventDefault(); requestClose(); }}
     // Bubble phase, so an inner transient surface (an open Select) consumes Escape first.
     onKeyDown={event => {
-      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); onClose(); }
+      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); requestClose(); }
     }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
     <h2 className="wb-panel__title">{title}</h2>
-    {children}
+    {confirmingDiscard ? (
+      <div className="wb-dialog__dirty-guard" role="alertdialog" aria-label={dirtyPrompt?.title ?? "放弃未保存的修改"}>
+        <p>{dirtyPrompt?.message ?? "当前还有未保存的内容，关闭后将不会保留。"}</p>
+        <div className="wb-dialog__actions">
+          <button type="button" className="wb-action" onClick={() => setConfirmingDiscard(false)}>
+            {dirtyPrompt?.cancelLabel ?? "继续编辑"}
+          </button>
+          <button
+            type="button"
+            className="wb-action wb-action--danger"
+            onClick={() => {
+              setConfirmingDiscard(false);
+              onClose();
+            }}
+          >
+            {dirtyPrompt?.confirmLabel ?? "放弃修改"}
+          </button>
+        </div>
+      </div>
+    ) : children}
   </dialog>;
 }

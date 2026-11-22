@@ -80,3 +80,25 @@ it("嵌套 Drawer 按 Escape 仅关闭最上层 Drawer，不关闭父 Drawer", a
   expect(screen.getByRole("dialog", { name: "父抽屉" })).toBeTruthy();
   expect(outerClose).not.toHaveBeenCalled();
 });
+
+it("Drawer 打开期间动态挂载的背景兄弟节点也会自动被 inert 隔离", async () => {
+  const user = userEvent.setup();
+  function DynamicSibling() {
+    const [open, setOpen] = useState(true);
+    const [late, setLate] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>原按钮</button>
+        {late ? <button type="button">后挂载背景按钮</button> : null}
+        <Drawer open={open} title="资料" onClose={() => setOpen(false)}>
+          <button type="button" onClick={() => setLate(true)}>触发背景更新</button>
+        </Drawer>
+      </>
+    );
+  }
+  render(<DynamicSibling />);
+  await user.click(screen.getByRole("button", { name: "触发背景更新" }));
+  await Promise.resolve();
+  const lateButton = screen.getByRole("button", { name: "后挂载背景按钮", hidden: true });
+  expect(lateButton.hasAttribute("inert")).toBe(true);
+});
