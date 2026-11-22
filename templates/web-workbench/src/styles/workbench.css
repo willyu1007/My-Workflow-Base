@@ -684,6 +684,23 @@
     -webkit-backdrop-filter: saturate(180%) blur(8px);
   }
 }
+@media (max-width: 640px) {
+  .wb-topbar { padding: 0 12px; gap: 6px; }
+  .wb-burger { width: 34px; height: 34px; flex-shrink: 0; }
+  .wb-mid-burger { height: 32px; padding: 0 8px; gap: 4px; font-size: 12px; flex-shrink: 0; }
+  .wb-topbar__spacer { display: none; }
+  .wb-topbar__crumbs { flex: 1 1 auto; min-width: 0; gap: 4px; }
+  .wb-topbar__crumbs > .wb-scenario,
+  .wb-topbar__crumbs > .wb-scenario + .wb-topbar__sep { display: none; }
+  .wb-topbar__crumb { font-size: 14px; min-width: 0; }
+  .wb-topbar > .wb-iconbtn { flex-shrink: 0; }
+}
+@media (max-width: 480px) {
+  .wb-topbar__crumbs > .wb-topbar__crumb--link,
+  .wb-topbar__crumbs > .wb-topbar__crumb--link + .wb-topbar__sep { display: none; }
+  .wb-identity__btn { height: 28px; padding: 0 4px 0 8px; font-size: 12px; gap: 3px; }
+  .wb-identity__name { max-width: 6ch; }
+}
 .wb-topbar__spacer { flex: 1; }
 /* Topbar dropdown (Menu) */
 .wb-menu2 { position: relative; }
@@ -743,12 +760,13 @@
 button.wb-nav__item { width: 100%; background: transparent; border: 0; font-family: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 
 /* Scenario switcher (topbar-left) */
-.wb-scenario { position: relative; }
+.wb-scenario { position: relative; flex-shrink: 0; }
 .wb-scenario__btn {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 10px;
   border-radius: var(--r-md);
   background: transparent; border: 0; cursor: pointer;
+  white-space: nowrap; flex-shrink: 0;
   transition: background var(--t-fast) var(--ease-out);
 }
 .wb-scenario__btn:hover { background: var(--mt-sand); }
@@ -757,6 +775,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 .wb-scenario__name {
   font-family: var(--font-display); font-weight: 500; font-size: 13px;
   letter-spacing: -0.01em; color: var(--fg-3);
+  white-space: nowrap;
   transition: color var(--t-fast) var(--ease-out);
 }
 .wb-scenario__mark {
@@ -1465,13 +1484,18 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
     max-height: max(38px, calc(26dvh - 32px));
+  }
+  /* Scope body overflow clipping strictly to title-only alerts so mixed alerts keep overflow:visible
+     on .wb-toast__body and paint the full 4-sided 2px keyboard focus ring on title and msg (R15-1). */
+  body:has(.wb-float) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body {
+    overflow: hidden;
   }
   /* Only genuinely overflowing (>2px) title-only bodies become scroll containers so short titles
      never trap the first wheel/touch gesture away from .wb-toasts__list (R14-1). */
-  body:has(.wb-float) .wb-toast__body--scroll,
-  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__body--scroll {
+  body:has(.wb-float) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body--scroll,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast:not(:has(.wb-toast__msg)) .wb-toast__body--scroll {
     overflow-y: auto;
   }
   body:has(.wb-float) .wb-toast__title,
