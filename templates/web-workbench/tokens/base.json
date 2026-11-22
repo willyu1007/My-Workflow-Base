@@ -1,13 +1,14 @@
 {
   "$schema_note": "Design-token source of truth for @willyu1007/web-workbench. src/styles/tokens.css is GENERATED from this file by tokens/emit.mjs — edit here, never there.",
   "meta": {
-    "token_version": "1.0.0",
-    "source_of_truth": "morethan design reference (colors_and_type.css), as adjudicated in DECISIONS.md",
+    "token_version": "2.0.0",
+    "source_of_truth": "morethan Pure Zinc + Cobalt light system (Round 9 signed off), adjudicated in DECISIONS.md",
     "css_var_names_are_public_api": "Consumers write var(--fg-1) in their own CSS, so every CSS variable name here is a published contract. The emitter therefore maps name to value explicitly rather than deriving names from the JSON path — a category-nested schema would silently rename --fg-1 to --color-fg-1 and break every consumer.",
     "deviations_from_source": {
-      "--mt-ink-4": "Reference #717684 measures 4.25:1 on cream and fails WCAG AA for body text. Held at #6B707D (4.64:1), hue and saturation preserved. See DECISIONS.md D-A2. Do not restore #717684.",
-      "--scrim": "Derived, not adopted — the reference defines no backdrop token. Cold ink at 0.33 alpha, matching the host platform's overlay_backdrop. See DECISIONS.md D-A3.",
-      "--bg-tint / --bg-float / --bg-field-quiet": "Kit inventions with no reference counterpart, derived via color-mix() from token bases so they track repairs automatically. See DECISIONS.md D-A4.",
+      "--mt-ink-4 / --mt-ink-5": "Upgraded to Pure Zinc #5C5C66 (>=5.81:1) and #767680 to satisfy WCAG 2.1 AA across neutral zinc surfaces.",
+      "--mt-success / --mt-warning / --mt-danger": "Upgraded to dual-layer AA+ semantic system (>=5.9:1 text contrast on tinted semantic surfaces) with separate vivid dot tokens.",
+      "--bg-nav / --bg-mid / --bg-canvas": "Three-step Pure Zinc surface ladder (#F4F4F5 / #F9F9FA / #FCFCFC) with pure white #FFFFFF elevated L1/L2 cards.",
+      "--scrim": "Zinc ink backdrop rgba(24, 24, 27, 0.20).",
       "--wb-reveal-duration / --wb-reveal-shift": "Kit inventions for the Scene reveal-on-mount; host-tunable. See DECISIONS.md D-A4."
     }
   },
@@ -18,51 +19,64 @@
       "tokens": [
         {
           "var": "--mt-navy",
-          "value": "#283E68",
-          "comment": "Primary — reliability"
+          "value": "#2F75C3",
+          "comment": "Primary Cobalt — crisp interactive primary"
         },
         {
           "var": "--mt-navy-700",
-          "value": "#1F3354"
+          "value": "#2B66AB",
+          "comment": "Primary Cobalt hover / deep"
         },
         {
           "var": "--mt-navy-600",
-          "value": "#324A78"
+          "value": "#2564AE"
         },
         {
           "var": "--mt-navy-500",
-          "value": "#4761A0",
-          "comment": "Hover/links"
+          "value": "#2564AE",
+          "comment": "Cobalt ink / links (AA+ on white & mist)"
         },
         {
           "var": "--mt-navy-300",
-          "value": "#8FA0C2"
+          "value": "#7AAAE0"
         },
         {
           "var": "--mt-navy-100",
-          "value": "#DCE2EE"
+          "value": "#D4E4F7"
         },
         {
           "var": "--mt-navy-50",
-          "value": "#EEF1F7"
+          "value": "#EDF4FD",
+          "comment": "Cobalt mist tint"
+        },
+        {
+          "var": "--mt-cobalt-top",
+          "value": "#347CC9",
+          "comment": "L3 primary button top gradient stop"
+        },
+        {
+          "var": "--mt-cobalt-bot",
+          "value": "#2D71BE",
+          "comment": "L3 primary button bottom gradient stop"
         },
         {
           "var": "--mt-orange",
-          "value": "#E1703C",
-          "comment": "Accent — CTA"
+          "value": "#D9602B",
+          "comment": "Brand mark warm accent"
         },
         {
           "var": "--mt-orange-700",
-          "value": "#C75D2C"
+          "value": "#9A4600",
+          "comment": "AA+ warm emphasis ink"
         },
         {
           "var": "--mt-orange-600",
-          "value": "#D26735",
+          "value": "#C75D2C",
           "comment": "press"
         },
         {
           "var": "--mt-orange-500",
-          "value": "#E68559",
+          "value": "#E1703C",
           "comment": "hover"
         },
         {
@@ -75,61 +89,61 @@
         },
         {
           "var": "--mt-orange-50",
-          "value": "#FDF1E9"
+          "value": "#FFF7E8"
         },
         {
           "var": "--mt-ink",
-          "value": "#111827",
-          "note": "Cold ink foreground on warm surfaces — the reference's single contrast system (the shadow scale below is authored against this same cold ink). Values follow morethan colors_and_type.css; the one intentional deviation is --mt-ink-4 — see DECISIONS.md."
+          "value": "#18181B",
+          "note": "Pure Zinc ink ladder — crisp high-readability contrast on neutral zinc surfaces (17.72:1 primary, >=5.81:1 tertiary)."
         },
         {
           "var": "--mt-ink-2",
-          "value": "#2A3142"
+          "value": "#27272A"
         },
         {
           "var": "--mt-ink-3",
-          "value": "#4B5363"
+          "value": "#3F3F46"
         },
         {
           "var": "--mt-ink-4",
-          "value": "#6B707D",
-          "comment": "muted text — AA-corrected; reference #717684 fails 4.5:1 on cream (DECISIONS.md D-A2)"
+          "value": "#5C5C66",
+          "comment": "tertiary / hint text — AA+ (>=5.81:1 on zinc surfaces)"
         },
         {
           "var": "--mt-ink-5",
-          "value": "#A2A6B2",
-          "comment": "placeholder"
+          "value": "#767680",
+          "comment": "placeholder / input border — AA UI contrast"
         }
       ]
     },
     {
-      "title": "Warm neutrals (Mac-like, earthy)",
+      "title": "Neutral surfaces (Pure Zinc)",
       "note": null,
       "tokens": [
         {
           "var": "--mt-cream",
-          "value": "#FBF7F1",
-          "comment": "App canvas"
+          "value": "#FCFCFC",
+          "comment": "App canvas (Pure Zinc)"
         },
         {
           "var": "--mt-sand",
-          "value": "#F5EFE6",
-          "comment": "Card / panel"
+          "value": "#F0F0F3",
+          "comment": "Sunken surface (Pure Zinc)"
         },
         {
           "var": "--mt-sand-2",
-          "value": "#ECE4D6",
-          "comment": "Hover surface"
+          "value": "#E8E8EC",
+          "comment": "Stronger neutral surface"
         },
         {
           "var": "--mt-stone",
-          "value": "#DDD3C0",
-          "comment": "Divider on warm"
+          "value": "#D4D4D8",
+          "comment": "Divider on neutral"
         },
         {
           "var": "--mt-paper",
           "value": "#FFFFFF",
-          "comment": "Pure surface (white card on cream)"
+          "comment": "Pure elevated card surface"
         }
       ]
     },
@@ -139,31 +153,59 @@
       "tokens": [
         {
           "var": "--mt-success",
-          "value": "#2E8B6B"
+          "value": "#0F6E4B",
+          "comment": "AA+ 5.95:1 on success-bg"
+        },
+        {
+          "var": "--mt-success-dot",
+          "value": "#10B981"
         },
         {
           "var": "--mt-success-bg",
-          "value": "#E4F2EC"
+          "value": "#ECFDF5"
+        },
+        {
+          "var": "--mt-success-bd",
+          "value": "rgba(15, 110, 75, 0.18)"
         },
         {
           "var": "--mt-warning",
-          "value": "#C98A2B"
+          "value": "#9A4600",
+          "comment": "AA+ 6.07:1 on warning-bg"
+        },
+        {
+          "var": "--mt-warning-dot",
+          "value": "#D97706"
         },
         {
           "var": "--mt-warning-bg",
-          "value": "#FBEFD8"
+          "value": "#FFF7E8"
+        },
+        {
+          "var": "--mt-warning-bd",
+          "value": "rgba(154, 70, 0, 0.20)"
         },
         {
           "var": "--mt-danger",
-          "value": "#B5402F"
+          "value": "#B91C1C",
+          "comment": "AA+ 5.91:1 on danger-bg"
+        },
+        {
+          "var": "--mt-danger-dot",
+          "value": "#E53935"
         },
         {
           "var": "--mt-danger-bg",
-          "value": "#FBE3DD"
+          "value": "#FEF2F2"
+        },
+        {
+          "var": "--mt-danger-bd",
+          "value": "rgba(185, 28, 28, 0.22)"
         },
         {
           "var": "--mt-info",
-          "value": "var(--mt-navy-500)"
+          "value": "var(--mt-navy-500)",
+          "comment": "AA+ 5.40:1 on info-bg"
         },
         {
           "var": "--mt-info-bg",
@@ -203,8 +245,19 @@
           "value": "var(--mt-navy-500)"
         },
         {
+          "var": "--bg-nav",
+          "value": "#F4F4F5",
+          "comment": "Left navigation rail / tree"
+        },
+        {
+          "var": "--bg-mid",
+          "value": "#F9F9FA",
+          "comment": "Middle selection rail"
+        },
+        {
           "var": "--bg-canvas",
-          "value": "var(--mt-cream)"
+          "value": "var(--mt-cream)",
+          "comment": "Main workspace canvas (#FCFCFC)"
         },
         {
           "var": "--bg-surface",
@@ -220,42 +273,52 @@
         },
         {
           "var": "--bg-hover",
-          "value": "var(--mt-sand-2)"
+          "value": "rgba(24, 24, 27, 0.048)"
         },
         {
           "var": "--bg-tint",
-          "value": "color-mix(in oklab, var(--mt-navy) 3%, transparent)",
-          "comment": "subtle navy row hover"
+          "value": "rgba(47, 117, 195, 0.06)",
+          "comment": "subtle cobalt row hover"
         },
         {
           "var": "--bg-float",
-          "value": "color-mix(in oklab, var(--mt-paper) 40%, var(--mt-cream))",
-          "comment": "floating panel — warm off-white, not stark white"
+          "value": "var(--mt-paper)",
+          "comment": "floating panel — crisp white surface"
         },
         {
           "var": "--bg-field-quiet",
-          "value": "color-mix(in oklab, var(--bg-surface) 50%, var(--bg-canvas))",
-          "comment": "quiet filter-toolbar field — softer than a white data-entry field"
+          "value": "var(--bg-mid)",
+          "comment": "quiet filter-toolbar field"
         },
         {
           "var": "--scrim",
-          "value": "rgba(17, 24, 39, 0.33)",
-          "comment": "overlay / drawer backdrop — cold ink @ .33 (DECISIONS.md D-A3)"
+          "value": "rgba(24, 24, 27, 0.20)",
+          "comment": "overlay / drawer backdrop"
         },
         {
           "var": "--border-1",
-          "value": "rgba(40, 62, 104, 0.10)",
-          "comment": "hairline on warm bg"
+          "value": "rgba(24, 24, 27, 0.08)",
+          "comment": "L1 card hairline"
         },
         {
           "var": "--border-2",
-          "value": "rgba(40, 62, 104, 0.18)",
-          "comment": "control border"
+          "value": "rgba(24, 24, 27, 0.13)",
+          "comment": "L2 control / active card border"
         },
         {
           "var": "--border-3",
-          "value": "rgba(40, 62, 104, 0.28)",
+          "value": "rgba(24, 24, 27, 0.24)",
           "comment": "focused / strong"
+        },
+        {
+          "var": "--border-grid",
+          "value": "rgba(24, 24, 27, 0.085)",
+          "comment": "table / week grid hairline"
+        },
+        {
+          "var": "--border-input",
+          "value": "#767680",
+          "comment": "AA non-text input boundary"
         }
       ]
     },
@@ -322,11 +385,11 @@
         },
         {
           "var": "--h2-size",
-          "value": "28px"
+          "value": "21px"
         },
         {
           "var": "--h2-lh",
-          "value": "1.2"
+          "value": "1.25"
         },
         {
           "var": "--h2-tracking",
@@ -334,15 +397,15 @@
         },
         {
           "var": "--h2-weight",
-          "value": "700"
+          "value": "600"
         },
         {
           "var": "--h3-size",
-          "value": "20px"
+          "value": "16px"
         },
         {
           "var": "--h3-lh",
-          "value": "1.3"
+          "value": "1.35"
         },
         {
           "var": "--h3-tracking",
@@ -354,11 +417,11 @@
         },
         {
           "var": "--h4-size",
-          "value": "16px"
+          "value": "14px"
         },
         {
           "var": "--h4-lh",
-          "value": "1.35"
+          "value": "1.4"
         },
         {
           "var": "--h4-weight",
@@ -366,11 +429,11 @@
         },
         {
           "var": "--body-size",
-          "value": "15px"
+          "value": "14px"
         },
         {
           "var": "--body-lh",
-          "value": "1.55"
+          "value": "1.6"
         },
         {
           "var": "--body-weight",
@@ -378,12 +441,12 @@
         },
         {
           "var": "--label-size",
-          "value": "14px",
-          "note": "Control text — button faces, field text, nav rows. Ratio is 20/14; see DECISIONS.md D-A11."
+          "value": "13px",
+          "note": "Control text — button faces, field text, nav rows (clean CJK integer scale)."
         },
         {
           "var": "--label-lh",
-          "value": "1.43"
+          "value": "1.45"
         },
         {
           "var": "--small-size",
@@ -403,7 +466,7 @@
         },
         {
           "var": "--caption-tracking",
-          "value": "0.01em"
+          "value": "0"
         },
         {
           "var": "--code-size",
@@ -491,28 +554,41 @@
       ]
     },
     {
-      "title": "Shadows (Mac-like, soft, layered)",
+      "title": "Shadows (5-layer Pure Zinc elevation)",
       "note": null,
       "tokens": [
         {
           "var": "--shadow-xs",
-          "value": "0 1px 1px rgba(17, 24, 39, 0.04)"
+          "value": "0 1px 2px rgba(24, 24, 27, 0.04)",
+          "comment": "L1 card elevation"
         },
         {
           "var": "--shadow-sm",
-          "value": "0 1px 2px rgba(17, 24, 39, 0.06), 0 1px 1px rgba(17, 24, 39, 0.04)"
+          "value": "inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(24, 24, 27, 0.07)",
+          "comment": "L2 active card / secondary control"
+        },
+        {
+          "var": "--shadow-primary",
+          "value": "inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(24, 52, 92, 0.16), 0 2px 4px rgba(24, 52, 92, 0.08)",
+          "comment": "L3 Cobalt primary button"
+        },
+        {
+          "var": "--shadow-primary-press",
+          "value": "inset 0 1px 1px rgba(18, 42, 72, 0.18), 0 1px 1px rgba(24, 52, 92, 0.12)"
         },
         {
           "var": "--shadow-md",
-          "value": "0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.05)"
+          "value": "0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px rgba(24, 24, 27, 0.10)",
+          "comment": "L4 popover / floating menu"
         },
         {
           "var": "--shadow-lg",
-          "value": "0 12px 32px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.06)"
+          "value": "-6px 0 24px rgba(24, 24, 27, 0.09)",
+          "comment": "L4 drawer"
         },
         {
           "var": "--shadow-xl",
-          "value": "0 24px 56px rgba(17, 24, 39, 0.16), 0 4px 12px rgba(17, 24, 39, 0.08)"
+          "value": "0 16px 40px rgba(24, 24, 27, 0.14), 0 4px 12px rgba(24, 24, 27, 0.06)"
         },
         {
           "var": "--shadow-inset",
@@ -520,7 +596,7 @@
         },
         {
           "var": "--shadow-focus",
-          "value": "0 0 0 3px rgba(225, 112, 60, 0.28)"
+          "value": "0 0 0 3px rgba(47, 117, 195, 0.18)"
         }
       ]
     },

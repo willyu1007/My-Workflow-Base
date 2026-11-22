@@ -55,3 +55,26 @@ it("BA-34 子 Dialog 的 Escape 不关闭父 Drawer", async () => {
     else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   }
 });
+
+it("嵌套 Drawer 按 Escape 仅关闭最上层 Drawer，不关闭父 Drawer", async () => {
+  const user = userEvent.setup();
+  const outerClose = vi.fn();
+  function Stacked() {
+    const [innerOpen, setInnerOpen] = useState(false);
+    return (
+      <Drawer open title="父抽屉" onClose={outerClose}>
+        <button type="button" onClick={() => setInnerOpen(true)}>打开子抽屉</button>
+        <Drawer open={innerOpen} title="子抽屉" onClose={() => setInnerOpen(false)}>
+          <input aria-label="子抽屉输入" />
+        </Drawer>
+      </Drawer>
+    );
+  }
+  render(<Stacked />);
+  await user.click(screen.getByRole("button", { name: "打开子抽屉" }));
+  expect(screen.getByRole("dialog", { name: "子抽屉" })).toBeTruthy();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog", { name: "子抽屉" })).toBeNull();
+  expect(screen.getByRole("dialog", { name: "父抽屉" })).toBeTruthy();
+  expect(outerClose).not.toHaveBeenCalled();
+});

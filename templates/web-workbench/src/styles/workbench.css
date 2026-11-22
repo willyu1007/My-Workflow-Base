@@ -38,7 +38,7 @@
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px;
   border-radius: var(--r-pill);
-  font-size: 13.5px; font-weight: 500;
+  font-size: 13px; font-weight: 500;
   color: var(--fg-2);
   background: transparent; border: 0; cursor: pointer;
   white-space: nowrap;
@@ -61,64 +61,284 @@
 .wb-segmented--navy .wb-segmented__item--active .wb-segmented__count { color: inherit; }
 
 /* ============================================================
-   App shell — sidebar + topbar + content
+   App shell — unified 60px/208px left nav + optional 228px mid rail + pure workspace
    ============================================================ */
 .wb-shell {
   display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
-  height: 100vh;
+  grid-template-columns: 60px minmax(0, 1fr);
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-canvas);
-  transition: grid-template-columns 0.22s var(--ease-out);
+  transition: grid-template-columns var(--t-base) var(--ease-out);
+  position: relative;
+}
+.wb-shell--expanded { grid-template-columns: 208px minmax(0, 1fr); }
+.wb-shell--with-mid { grid-template-columns: 60px 228px minmax(0, 1fr); }
+.wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 208px 228px minmax(0, 1fr); }
+.wb-shell--with-mid.wb-shell--mid-collapsed { grid-template-columns: 60px 0px minmax(0, 1fr); }
+.wb-shell--with-mid.wb-shell--expanded.wb-shell--mid-collapsed { grid-template-columns: 208px 0px minmax(0, 1fr); }
+@media (max-width: 1220px) {
+  .wb-shell--expanded { grid-template-columns: 60px minmax(0, 1fr); }
+  .wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 60px 228px minmax(0, 1fr); }
+  .wb-shell--with-mid.wb-shell--expanded.wb-shell--mid-collapsed { grid-template-columns: 60px 0px minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
-  .wb-shell { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  .wb-shell,
+  .wb-shell--expanded,
+  .wb-shell--with-mid,
+  .wb-shell--with-mid.wb-shell--expanded {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
 }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Sidebar (Pure Zinc #F4F4F5 · pure Logo toggle · 60px rail <-> 208px tree) ---------- */
 .wb-sidebar {
-  position: sticky;
-  top: 12px;
-  align-self: start;
-  height: calc(100vh - 24px);
-  margin: 12px;
+  position: relative;
+  z-index: 50;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-float);
-  border-radius: var(--r-xl);
+  background: var(--bg-nav);
+  padding: 0 0 12px;
+  overflow: visible;
+  transition: width var(--t-base) var(--ease-out);
+}
+@media (max-width: 1220px) and (min-width: 921px) {
+  .wb-sidebar--expanded {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 208px;
+    box-shadow: var(--shadow-lg);
+    border-right: 1px solid var(--border-2);
+  }
+}
+
+.wb-sidebar__head {
+  height: 48px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-bottom: 6px;
+}
+
+/* Pure Logo button doubles as expand/collapse toggle: no corner badge; hover swaps to 2-stroke sidebar glyph. */
+.wb-logo-toggle {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+.wb-logo-toggle:hover,
+.wb-logo-toggle:focus-visible {
+  background: var(--bg-surface);
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-sm);
+}
+.wb-logo-toggle:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
+.wb-logo-toggle__mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-xs);
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.wb-logo__glyph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--mt-orange);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+.wb-logo-toggle__swap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mt-navy-500);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.wb-logo-toggle:hover .wb-logo-toggle__mark,
+.wb-logo-toggle:focus-visible .wb-logo-toggle__mark { opacity: 0; transform: scale(0.92); }
+.wb-logo-toggle:hover .wb-logo-toggle__swap,
+.wb-logo-toggle:focus-visible .wb-logo-toggle__swap { opacity: 1; }
+
+.wb-sidebar__org {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  width: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.wb-sidebar--expanded .wb-sidebar__org { opacity: 1; width: auto; pointer-events: auto; }
+
+.wb-iconbtn--active { background: var(--mt-sand-2); color: var(--mt-navy-500); }
+
+/* Collapsed 60px icon rail: spacious rhythm (gap 8px, item height 44px) + L4 hover flyout. */
+.wb-rail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 0;
+  overflow: visible;
+}
+.wb-rail__div {
+  width: 28px;
+  height: 1px;
+  background: var(--border-2);
+  margin: 6px auto;
+  flex: none;
+}
+.wb-rail__item { position: relative; width: 48px; display: flex; justify-content: center; }
+.wb-rail__create .wb-nav__item {
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.wb-rail__create .wb-nav__icon { width: 17px; height: 17px; }
+.wb-rail__create .wb-nav__label { flex: none; }
+.wb-rail__create .wb-create__pop { left: calc(100% + 8px); right: auto; top: 0; min-width: 200px; }
+.wb-rail__btn {
+  width: 46px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+  position: relative;
+  cursor: pointer;
+  border-bottom: 0 !important;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.wb-rail__btn:hover { background: var(--bg-hover); color: var(--fg-1); }
+.wb-rail__btn--active {
+  background: var(--bg-surface);
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-sm);
+  color: var(--mt-navy-500);
+  font-weight: 600;
+}
+.wb-rail__dot {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mt-danger-dot);
+}
+.wb-rail__fly {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: -4px;
+  z-index: 130;
+  min-width: 192px;
+  padding: 7px;
+  border-radius: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-2);
   box-shadow: var(--shadow-md);
-  padding: 4px 12px 8px;
-  overflow: hidden auto;
-  scrollbar-width: thin;
-  /* 0.18s was exactly --t-base, so it is now the token. The 0.22s siblings here
-     and on the grid column are genuinely off-scale; see DECISIONS.md D-A5. */
-  transition: opacity var(--t-base) var(--ease-out), margin 0.22s var(--ease-out);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), visibility var(--t-fast);
+}
+.wb-rail__fly::before { content: ""; position: absolute; inset: 0 auto 0 -14px; width: 14px; }
+.wb-rail__item:hover > .wb-rail__fly,
+.wb-rail__item:focus-within > .wb-rail__fly,
+.wb-rail__item--open > .wb-rail__fly {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.wb-rail__fly-head {
+  padding: 4px 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-3);
 }
 
-/* Sidebar top bar — 主页 / 搜索 / 折叠 icon buttons */
-.wb-sidebar__top {
-  display: flex; align-items: center; gap: 2px;
-  padding: 0 2px 8px;
+/* Optional 228px middle selection column (#F9F9FA). */
+.wb-mid {
+  background: var(--bg-mid);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  border-left: 1px solid rgba(24, 24, 27, 0.04);
+  border-right: 1px solid rgba(24, 24, 27, 0.06);
+  overflow: hidden;
+  transition: opacity var(--t-fast) var(--ease-out);
+  position: relative;
 }
-.wb-iconbtn--active { background: var(--mt-sand-2); color: var(--mt-navy); }
+.wb-shell--mid-collapsed .wb-mid { opacity: 0; pointer-events: none; overflow: hidden; }
+.wb-mid-edge-open {
+  position: fixed;
+  left: 60px;
+  top: 12px;
+  z-index: 60;
+  width: 18px;
+  height: 36px;
+  border-radius: 0 8px 8px 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-2);
+  border-left: 0;
+  box-shadow: var(--shadow-sm);
+  color: var(--fg-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: left var(--t-base) var(--ease-out), background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), width var(--t-fast) var(--ease-out);
+}
+.wb-mid-edge-open:hover { background: var(--bg-mid); color: var(--mt-navy-500); width: 22px; }
+.wb-shell--expanded .wb-mid-edge-open { left: 208px; }
+@media (max-width: 1220px) { .wb-shell--expanded .wb-mid-edge-open { left: 60px; } }
+@media (max-width: 920px) { .wb-mid, .wb-mid-edge-open { display: none; } }
 
-/* Collapsed sidebar (desktop): hide the floating panel, content spans full width. */
-@media (min-width: 921px) {
-  .wb-shell--collapsed { grid-template-columns: 0px minmax(0, 1fr); }
-  .wb-shell--collapsed .wb-sidebar { margin-inline: 0; opacity: 0; pointer-events: none; }
-}
-.wb-expand {
-  width: 34px; height: 34px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: transparent; border: 0; cursor: pointer;
-  border-radius: var(--r-md); color: var(--fg-2);
-  flex-shrink: 0;
-}
-.wb-expand:hover { background: var(--mt-sand); color: var(--fg-1); }
-@media (max-width: 920px) { .wb-expand { display: none; } }
-
-/* `.wb-sidebar__brand-*` below are reused by the onboarding / channel
-   centered headers (`.wb-centered__brand`); the sidebar itself has no brand. */
+/* `.wb-sidebar__brand-*` reused by onboarding / centered headers (`.wb-centered__brand`). */
 .wb-sidebar__brand-mark {
   width: 32px; height: 32px;
   border-radius: 9px;
@@ -126,8 +346,8 @@
   color: #fff;
   display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--font-display);
-  font-weight: 800; font-size: 16px;
-  box-shadow: var(--shadow-sm), var(--shadow-inset);
+  font-weight: 700; font-size: 16px;
+  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
 }
 .wb-sidebar__brand-text {
@@ -135,95 +355,101 @@
 }
 .wb-sidebar__brand-name {
   font-family: var(--font-display);
-  font-weight: 700; font-size: 15px;
+  font-weight: 600; font-size: 15px;
   letter-spacing: -0.01em;
   color: var(--fg-1);
 }
 .wb-sidebar__brand-sub {
-  font-size: 11px; color: var(--fg-3);
+  font-size: 12px; color: var(--fg-3);
   font-weight: 500;
 }
 
-/* Nav rhythm is fixed by three tokens (scoped to the nav so a host can override):
-   --nav-gap-item  : between items in a group   (default 0 — backgrounds adjacent)
-   --nav-gap-group : between groups (top → workflow → resources)
-   --nav-gap-label : group label → its first item
-   Adding items/groups preserves the rhythm automatically (flex gap, no per-item margin). */
+/* Expanded 208px tree: spacious row height (34px) and 16px group spacing. */
 .wb-nav {
-  --nav-gap-item: 0px;
-  --nav-gap-group: 11px;
-  --nav-gap-label: 3px;
-  display: flex; flex-direction: column;
-  gap: var(--nav-gap-group);
   flex: 1;
-  min-height: 0;          /* allow the nav to shrink so it (not the page) scrolls */
-  overflow-y: auto;       /* single scroll region for all groups */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 6px 10px 10px;
+  overflow-y: auto;
   overscroll-behavior: contain;
 }
+.wb-nav__top { display: flex; flex-direction: column; gap: 4px; flex: none; }
+.wb-nav__div { height: 1px; background: var(--border-2); margin: 10px 8px; flex: none; }
+.wb-nav__groups { display: flex; flex-direction: column; gap: 16px; }
 .wb-nav__sep { height: 6px; }
-.wb-nav__group { display: flex; flex-direction: column; gap: var(--nav-gap-item); }
+.wb-nav__group { display: flex; flex-direction: column; gap: 3px; }
+.wb-nav__list { display: flex; flex-direction: column; gap: 3px; }
 .wb-nav__group-label {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--fg-3);
-  margin: 0 0 var(--nav-gap-label, 3px); padding: 0 10px;
+  font-size: 11px; font-weight: 600;
+  color: var(--fg-3);
+  margin: 0; padding: 2px 8px 4px;
 }
-/* Collapsible group header — the label doubles as the expand/collapse toggle. */
 .wb-nav__group-toggle {
   display: flex; align-items: center; gap: 5px;
   width: 100%; border: 0; background: transparent;
   font-family: inherit; text-align: left; cursor: pointer;
+  border-radius: 6px;
 }
 .wb-nav__group-toggle:hover { color: var(--fg-2); }
 .wb-nav__group-caret {
-  flex-shrink: 0; color: var(--fg-3);
+  flex-shrink: 0; color: var(--fg-3); opacity: 0.75;
   transition: transform var(--t-fast) var(--ease-out);
 }
 .wb-nav__group--collapsed .wb-nav__group-caret { transform: rotate(-90deg); }
 .wb-nav__item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 10px;
+  display: flex; align-items: center; gap: 9px;
+  min-height: 34px;
+  padding: 0 10px 0 13px;
   border-radius: var(--r-md);
+  border: 1px solid transparent;
   font-size: var(--label-size); font-weight: 500;
   color: var(--fg-2);
   cursor: pointer;
   border-bottom: 0 !important;
   position: relative;
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
-/* Text-only items (groups without icons) align with iconed items' labels:
-   10px item padding + 18px icon + 10px gap = 38px. */
-.wb-nav__item--noicon { padding-left: 38px; }
-.wb-nav__item:hover { background: var(--mt-sand); color: var(--fg-1); }
+.wb-nav__item--noicon { padding-left: 13px; }
+.wb-nav__item:hover { background: var(--bg-hover); color: var(--fg-1); }
+/* Plan 1: L2 pure-white elevated active card + sleek 2px cobalt left bar aligned to card padding. */
 .wb-nav__item--active {
-  background: var(--mt-sand-2);
-  color: var(--mt-navy);
+  background: var(--bg-surface);
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-sm);
+  color: var(--mt-navy-500);
   font-weight: 600;
 }
+.wb-nav__item--active::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--mt-navy);
+}
+.wb-nav__item--active:hover { background: var(--bg-surface); color: var(--mt-navy-500); }
 .wb-nav__icon {
-  width: 18px; height: 18px; flex-shrink: 0;
+  width: 16px; height: 16px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
   color: currentColor;
 }
-.wb-nav__icon svg { width: 18px; height: 18px; display: block; }
-.wb-nav__label { flex: 1; min-width: 0; }
+.wb-nav__icon svg { width: 16px; height: 16px; display: block; }
+.wb-nav__label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb-nav__count {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 22px; /* = .wb-nav__add width → the number centres under the + */
+  min-width: 20px;
   font-size: 11px; font-family: var(--font-mono);
   color: var(--fg-3);
 }
-/* Count items share the add button's right rail (4px) so the number sits under
-   the +; an equal-width centred box keeps it aligned regardless of digit count. */
-.wb-nav__item:has(.wb-nav__count) { padding-right: 4px; }
-.wb-nav__item--active .wb-nav__count {
-  color: var(--mt-orange-700);
-}
+.wb-nav__item--active .wb-nav__count { color: var(--mt-navy-500); }
 .wb-nav__soon {
-  font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+  font-size: 11px; font-weight: 500;
   color: var(--fg-3);
-  background: transparent;
-  border: 1px dashed var(--border-2);
-  padding: 1px 7px; border-radius: 999px;
+  background: rgba(24, 24, 27, 0.06);
+  padding: 1px 6px; border-radius: 999px;
   white-space: nowrap;
 }
 
@@ -332,14 +558,14 @@
   .wb-burger { display: inline-flex; }
 }
 
-/* ---------- Topbar ---------- */
-.wb-main { display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
+/* ---------- Topbar (48px pure workspace topbar) ---------- */
+.wb-main { display: flex; flex-direction: column; min-width: 0; height: 100dvh; overflow: hidden; }
 .wb-topbar {
   flex-shrink: 0;
-  display: flex; align-items: center; gap: 14px;
-  height: 60px;
-  padding: 0 clamp(16px, 3vw, 32px);
-  background: transparent;
+  display: flex; align-items: center; gap: 10px;
+  height: 48px;
+  padding: 0 28px;
+  background: var(--bg-canvas);
 }
 @media (max-width: 920px) {
   .wb-main { height: auto; overflow: visible; }
@@ -380,7 +606,7 @@
 }
 /* Ancestor (clickable) crumbs — the path: smaller, lighter, muted. */
 .wb-topbar__crumb--link {
-  font-weight: 500; font-size: 13.5px;
+  font-weight: 500; font-size: 13px;
   color: var(--fg-3); border-bottom: 0 !important;
   transition: color var(--t-fast) var(--ease-out);
 }
@@ -411,7 +637,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 .wb-scenario__btn:hover .wb-scenario__name { color: var(--fg-1); }
 /* Leading breadcrumb item (scenario root) — same muted path tier as ancestors. */
 .wb-scenario__name {
-  font-family: var(--font-display); font-weight: 500; font-size: 13.5px;
+  font-family: var(--font-display); font-weight: 500; font-size: 13px;
   letter-spacing: -0.01em; color: var(--fg-3);
   transition: color var(--t-fast) var(--ease-out);
 }
@@ -463,8 +689,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 
 /* Menu helpers */
 .wb-menu-label {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--fg-3);
+  font-size: 11px; font-weight: 700; color: var(--fg-3);
   padding: 4px 10px 6px; margin: 0;
 }
 button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inherit; text-align: left; }
@@ -475,7 +700,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   min-height: 0;
   overflow-y: auto;
   width: 100%;
-  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px) 72px;
+  padding: clamp(16px, 2.5vw, 28px) clamp(12px, 2.5vw, 24px) 64px clamp(16px, 2.5vw, 28px);
 }
 .wb-content > * {
   width: 100%;
@@ -506,7 +731,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 }
 /* One-line scene context / description. */
 .wb-scene__intro {
-  color: var(--fg-2); font-size: 14.5px; line-height: 1.55;
+  color: var(--fg-2); font-size: 14px; line-height: 1.55;
   max-width: 72ch;
 }
 /* Filters / search / view toggles row. */
@@ -528,8 +753,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   margin-bottom: 28px;
 }
 .wb-pageheader__eyebrow {
-  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
-  text-transform: uppercase; color: var(--mt-orange-700);
+  font-size: 12px; font-weight: 600; color: var(--mt-navy-500);
   margin: 0 0 8px;
 }
 .wb-pageheader__title {
@@ -630,7 +854,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-stats--compact .wb-stat__label { font-weight: 700; }
 .wb-stat__label {
   font-size: 12px; color: var(--fg-3); font-weight: 600;
-  letter-spacing: 0.03em; text-transform: uppercase;
+  letter-spacing: 0;
 }
 .wb-stat__icon {
   width: 28px; height: 28px; border-radius: 8px;
@@ -716,7 +940,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-list__row:hover .wb-list__title { color: var(--mt-navy); }
 .wb-list__meta {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  font-size: 12.5px; color: var(--fg-3);
+  font-size: 12px; color: var(--fg-3);
 }
 .wb-list__meta .wb-dot { background: var(--mt-stone); }
 .wb-insight__src { color: var(--fg-2); font-weight: 500; transition: color 0.15s; }
@@ -725,7 +949,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-due--err { color: var(--mt-danger); }
 .wb-list__sub { margin-left: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--fg-3); }
 .wb-list__note { margin: 2px 0 0; font-size: 13px; color: var(--fg-3); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.wb-list__metric { font-size: 12.5px; color: var(--fg-3); white-space: nowrap; }
+.wb-list__metric { font-size: 12px; color: var(--fg-3); white-space: nowrap; }
 .wb-list__metric b { color: var(--fg-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 .wb-list__aside { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 /* Fixed right-side columns so counts and status badges line up down the list. */
@@ -793,7 +1017,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .wb-card:hover .wb-card__title { color: var(--mt-navy); }
-.wb-card__aside { font-size: 12.5px; color: var(--fg-3); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+.wb-card__aside { font-size: 12px; color: var(--fg-3); white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
 /* Status as a quiet semantic dot; color via `color`, ring via the hollow modifier. */
 .wb-card__status { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; margin-top: 7px; background: currentColor; color: var(--mt-stone); }
 .wb-card__status--accent { color: var(--mt-orange); }
@@ -826,15 +1050,15 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   letter-spacing: -0.02em; color: var(--fg-1); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.wb-card__stat-label { font-size: 12.5px; color: var(--fg-3); }
+.wb-card__stat-label { font-size: 12px; color: var(--fg-3); }
 /* Secondary metrics */
-.wb-card__metrics { display: flex; gap: 16px; font-size: 12.5px; color: var(--fg-3); }
+.wb-card__metrics { display: flex; gap: 16px; font-size: 12px; color: var(--fg-3); }
 .wb-card__metrics b { color: var(--fg-1); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Foot meta + entry */
 .wb-card__foot {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-1);
-  font-size: 11.5px; color: var(--fg-3);
+  font-size: 12px; color: var(--fg-3);
 }
 .wb-card__meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .wb-card__meta .wb-dot { background: var(--mt-stone); }
@@ -844,7 +1068,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-feed { display: flex; flex-direction: column; gap: 14px; }
 .wb-feed__item { display: flex; gap: 10px; align-items: flex-start; }
 .wb-feed__icon { flex-shrink: 0; margin-top: 1px; }
-.wb-feed__title { font-size: 13.5px; color: var(--fg-1); line-height: 1.4; }
+.wb-feed__title { font-size: 13px; color: var(--fg-1); line-height: 1.4; }
 .wb-feed__meta { margin-top: 1px; }
 
 /* Controlled variant — emphasis: a palette-tone attention accent on the left
@@ -880,10 +1104,10 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
    EntityTable (List paradigm, table presentation, domain-agnostic)
    ============================================================ */
 .wb-table-wrap { width: 100%; overflow-x: auto; }
-.wb-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; }
+.wb-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
 .wb-table__th {
   text-align: left; padding: 0 14px 10px; white-space: nowrap;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: 12px; font-weight: 600;
   color: var(--fg-3); border-bottom: 1px solid var(--border-2);
 }
 /* Sortable header is a real button (keyboard reachable). */
@@ -912,7 +1136,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-tcell-id__main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .wb-tcell-id__name { font-weight: 600; color: var(--fg-1); }
 .wb-tcell-progress { display: inline-flex; align-items: center; gap: 8px; }
-.wb-tcell-progress__label { font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wb-tcell-progress__label { font-family: var(--font-mono); font-size: 12px; color: var(--fg-1); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wb-tcell-progress__track { width: 56px; height: 4px; border-radius: 999px; background: var(--mt-navy-100); overflow: hidden; }
 .wb-tcell-progress__fill { height: 100%; border-radius: 999px; background: var(--mt-navy-500); }
 .wb-tcell-progress__fill--accent { background: var(--mt-orange-300); }
@@ -934,7 +1158,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   color: var(--mt-navy-300);
 }
 .wb-empty__title { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--fg-1); margin: 0; }
-.wb-empty__desc { font-size: 13.5px; color: var(--fg-3); margin: 0; max-width: 42ch; line-height: 1.55; }
+.wb-empty__desc { font-size: 13px; color: var(--fg-3); margin: 0; max-width: 42ch; line-height: 1.55; }
 
 /* ============================================================
    Drawer + modal
@@ -1113,8 +1337,8 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 .wb-toast--busy { border-left-color: var(--mt-warning); }
 .wb-toast__icon { flex-shrink: 0; margin-top: 1px; }
 .wb-toast__body { min-width: 0; flex: 1; }
-.wb-toast__title { font-size: 13.5px; font-weight: 600; color: var(--fg-1); }
-.wb-toast__msg { font-size: 12.5px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
+.wb-toast__title { font-size: 13px; font-weight: 600; color: var(--fg-1); }
+.wb-toast__msg { font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
 
 /* ============================================================
    Inline meter / bar (insights)
@@ -1122,7 +1346,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 .wb-meter { display: flex; flex-direction: column; gap: 6px; }
 .wb-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
 .wb-meter__label { color: var(--fg-2); font-weight: 500; }
-.wb-meter__value { font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-1); font-variant-numeric: tabular-nums; }
+.wb-meter__value { font-family: var(--font-mono); font-size: 12px; color: var(--fg-1); font-variant-numeric: tabular-nums; }
 .wb-meter__track { height: 6px; border-radius: 999px; background: var(--mt-sand-2); overflow: hidden; }
 .wb-meter__fill { height: 100%; border-radius: 999px; background: var(--mt-navy); }
 .wb-meter__fill--accent { background: var(--mt-orange); }
@@ -1134,7 +1358,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 .wb-insight__lede { display: flex; flex-direction: column; gap: 8px; }
 .wb-insight__eyebrow {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .wb-insight__time { color: var(--fg-3); flex-shrink: 0; }
 .wb-insight__headline {
@@ -1175,7 +1399,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 .wb-chipset { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Dashboard workflow-scope chips: a quiet "range" control below the pulse row. */
 .wb-dash-scope { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: -12px; }
-.wb-chip-toggle--sm { padding: 4px 11px; font-size: 12.5px; }
+.wb-chip-toggle--sm { padding: 4px 11px; font-size: 12px; }
 .wb-chip-toggle {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 12px; border-radius: 999px;
@@ -1204,7 +1428,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 }
 .wb-copy__text {
   flex: 1; min-width: 0;
-  font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-2);
+  font-family: var(--font-mono); font-size: 12px; color: var(--fg-2);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
@@ -1245,7 +1469,7 @@ body:has(.wb-float:not(.wb-float--placed)) .wb-toasts { right: 440px; }
 /* Title used in flat lists (attention / quick links) */
 .wb-item-title { font-weight: 600; font-size: 15px; color: var(--fg-1); }
 /* Lead paragraph (assignment description, etc.) */
-.wb-lead { margin: 0; font-size: 15.5px; line-height: 1.75; color: var(--fg-2); max-width: 70ch; }
+.wb-lead { margin: 0; font-size: 15px; line-height: 1.75; color: var(--fg-2); max-width: 70ch; }
 
 /* ============================================================
    Utilities

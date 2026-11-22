@@ -14,43 +14,51 @@
 
 :root {
   /* ---------- Brand core ---------- */
-  --mt-navy:        #283E68;   /* Primary — reliability */
-  --mt-navy-700:    #1F3354;
-  --mt-navy-600:    #324A78;
-  --mt-navy-500:    #4761A0;   /* Hover/links */
-  --mt-navy-300:    #8FA0C2;
-  --mt-navy-100:    #DCE2EE;
-  --mt-navy-50:     #EEF1F7;
-  --mt-orange:      #E1703C;   /* Accent — CTA */
-  --mt-orange-700:  #C75D2C;
-  --mt-orange-600:  #D26735;   /* press */
-  --mt-orange-500:  #E68559;   /* hover */
+  --mt-navy:        #2F75C3;   /* Primary Cobalt — crisp interactive primary */
+  --mt-navy-700:    #2B66AB;   /* Primary Cobalt hover / deep */
+  --mt-navy-600:    #2564AE;
+  --mt-navy-500:    #2564AE;   /* Cobalt ink / links (AA+ on white & mist) */
+  --mt-navy-300:    #7AAAE0;
+  --mt-navy-100:    #D4E4F7;
+  --mt-navy-50:     #EDF4FD;   /* Cobalt mist tint */
+  --mt-cobalt-top:  #347CC9;   /* L3 primary button top gradient stop */
+  --mt-cobalt-bot:  #2D71BE;   /* L3 primary button bottom gradient stop */
+  --mt-orange:      #D9602B;   /* Brand mark warm accent */
+  --mt-orange-700:  #9A4600;   /* AA+ warm emphasis ink */
+  --mt-orange-600:  #C75D2C;   /* press */
+  --mt-orange-500:  #E1703C;   /* hover */
   --mt-orange-300:  #F0A989;
   --mt-orange-100:  #FAE2D5;
-  --mt-orange-50:   #FDF1E9;
-  /* Cold ink foreground on warm surfaces — the reference's single contrast system (the shadow scale below is authored against this same cold ink). Values follow morethan colors_and_type.css; the one intentional deviation is --mt-ink-4 — see DECISIONS.md. */
-  --mt-ink:         #111827;
-  --mt-ink-2:       #2A3142;
-  --mt-ink-3:       #4B5363;
-  --mt-ink-4:       #6B707D;   /* muted text — AA-corrected; reference #717684 fails 4.5:1 on cream (DECISIONS.md D-A2) */
-  --mt-ink-5:       #A2A6B2;   /* placeholder */
+  --mt-orange-50:   #FFF7E8;
+  /* Pure Zinc ink ladder — crisp high-readability contrast on neutral zinc surfaces (17.72:1 primary, >=5.81:1 tertiary). */
+  --mt-ink:         #18181B;
+  --mt-ink-2:       #27272A;
+  --mt-ink-3:       #3F3F46;
+  --mt-ink-4:       #5C5C66;   /* tertiary / hint text — AA+ (>=5.81:1 on zinc surfaces) */
+  --mt-ink-5:       #767680;   /* placeholder / input border — AA UI contrast */
 
-  /* ---------- Warm neutrals (Mac-like, earthy) ---------- */
-  --mt-cream:   #FBF7F1;   /* App canvas */
-  --mt-sand:    #F5EFE6;   /* Card / panel */
-  --mt-sand-2:  #ECE4D6;   /* Hover surface */
-  --mt-stone:   #DDD3C0;   /* Divider on warm */
-  --mt-paper:   #FFFFFF;   /* Pure surface (white card on cream) */
+  /* ---------- Neutral surfaces (Pure Zinc) ---------- */
+  --mt-cream:   #FCFCFC;   /* App canvas (Pure Zinc) */
+  --mt-sand:    #F0F0F3;   /* Sunken surface (Pure Zinc) */
+  --mt-sand-2:  #E8E8EC;   /* Stronger neutral surface */
+  --mt-stone:   #D4D4D8;   /* Divider on neutral */
+  --mt-paper:   #FFFFFF;   /* Pure elevated card surface */
 
   /* ---------- Semantic ---------- */
-  --mt-success:     #2E8B6B;
-  --mt-success-bg:  #E4F2EC;
-  --mt-warning:     #C98A2B;
-  --mt-warning-bg:  #FBEFD8;
-  --mt-danger:      #B5402F;
-  --mt-danger-bg:   #FBE3DD;
-  --mt-info:        var(--mt-navy-500);
-  --mt-info-bg:     var(--mt-navy-50);
+  --mt-success:      #0F6E4B;   /* AA+ 5.95:1 on success-bg */
+  --mt-success-dot:  #10B981;
+  --mt-success-bg:   #ECFDF5;
+  --mt-success-bd:   rgba(15, 110, 75, 0.18);
+  --mt-warning:      #9A4600;   /* AA+ 6.07:1 on warning-bg */
+  --mt-warning-dot:  #D97706;
+  --mt-warning-bg:   #FFF7E8;
+  --mt-warning-bd:   rgba(154, 70, 0, 0.20);
+  --mt-danger:       #B91C1C;   /* AA+ 5.91:1 on danger-bg */
+  --mt-danger-dot:   #E53935;
+  --mt-danger-bg:    #FEF2F2;
+  --mt-danger-bd:    rgba(185, 28, 28, 0.22);
+  --mt-info:         var(--mt-navy-500);   /* AA+ 5.40:1 on info-bg */
+  --mt-info-bg:      var(--mt-navy-50);
 
   /* ---------- Foreground / Background tokens ---------- */
   --fg-1:            var(--mt-ink);   /* primary text */
@@ -59,18 +67,22 @@
   --fg-on-navy:      #FFFFFF;
   --fg-on-orange:    #FFFFFF;
   --fg-link:         var(--mt-navy-500);
-  --bg-canvas:       var(--mt-cream);
+  --bg-nav:          #F4F4F5;   /* Left navigation rail / tree */
+  --bg-mid:          #F9F9FA;   /* Middle selection rail */
+  --bg-canvas:       var(--mt-cream);   /* Main workspace canvas (#FCFCFC) */
   --bg-surface:      var(--mt-paper);
   --bg-sunken:       var(--mt-sand);
   --bg-raised:       #FFFFFF;
-  --bg-hover:        var(--mt-sand-2);
-  --bg-tint:         color-mix(in oklab, var(--mt-navy) 3%, transparent);   /* subtle navy row hover */
-  --bg-float:        color-mix(in oklab, var(--mt-paper) 40%, var(--mt-cream));   /* floating panel — warm off-white, not stark white */
-  --bg-field-quiet:  color-mix(in oklab, var(--bg-surface) 50%, var(--bg-canvas));   /* quiet filter-toolbar field — softer than a white data-entry field */
-  --scrim:           rgba(17, 24, 39, 0.33);   /* overlay / drawer backdrop — cold ink @ .33 (DECISIONS.md D-A3) */
-  --border-1:        rgba(40, 62, 104, 0.10);   /* hairline on warm bg */
-  --border-2:        rgba(40, 62, 104, 0.18);   /* control border */
-  --border-3:        rgba(40, 62, 104, 0.28);   /* focused / strong */
+  --bg-hover:        rgba(24, 24, 27, 0.048);
+  --bg-tint:         rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
+  --bg-float:        var(--mt-paper);   /* floating panel — crisp white surface */
+  --bg-field-quiet:  var(--bg-mid);   /* quiet filter-toolbar field */
+  --scrim:           rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
+  --border-1:        rgba(24, 24, 27, 0.08);   /* L1 card hairline */
+  --border-2:        rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
+  --border-3:        rgba(24, 24, 27, 0.24);   /* focused / strong */
+  --border-grid:     rgba(24, 24, 27, 0.085);   /* table / week grid hairline */
+  --border-input:    #767680;   /* AA non-text input boundary */
 
   /* ---------- Type ----------
      - --font-sans:    UI / body / small text (Manrope grotesque + Noto Sans SC)
@@ -93,28 +105,28 @@
   --h1-lh:             1.1;
   --h1-tracking:       -0.02em;
   --h1-weight:         700;
-  --h2-size:           28px;
-  --h2-lh:             1.2;
+  --h2-size:           21px;
+  --h2-lh:             1.25;
   --h2-tracking:       -0.01em;
-  --h2-weight:         700;
-  --h3-size:           20px;
-  --h3-lh:             1.3;
+  --h2-weight:         600;
+  --h3-size:           16px;
+  --h3-lh:             1.35;
   --h3-tracking:       -0.005em;
   --h3-weight:         600;
-  --h4-size:           16px;
-  --h4-lh:             1.35;
+  --h4-size:           14px;
+  --h4-lh:             1.4;
   --h4-weight:         600;
-  --body-size:         15px;
-  --body-lh:           1.55;
+  --body-size:         14px;
+  --body-lh:           1.6;
   --body-weight:       400;
-  /* Control text — button faces, field text, nav rows. Ratio is 20/14; see DECISIONS.md D-A11. */
-  --label-size:        14px;
-  --label-lh:          1.43;
+  /* Control text — button faces, field text, nav rows (clean CJK integer scale). */
+  --label-size:        13px;
+  --label-lh:          1.45;
   --small-size:        13px;
   --small-lh:          1.5;
   --caption-size:      12px;
   --caption-lh:        1.4;
-  --caption-tracking:  0.01em;
+  --caption-tracking:  0;
   --code-size:         13px;
 
   /* ---------- Spacing (8pt grid) ---------- */
@@ -137,14 +149,16 @@
   --r-2xl:   20px;
   --r-pill:  999px;
 
-  /* ---------- Shadows (Mac-like, soft, layered) ---------- */
-  --shadow-xs:     0 1px 1px rgba(17, 24, 39, 0.04);
-  --shadow-sm:     0 1px 2px rgba(17, 24, 39, 0.06), 0 1px 1px rgba(17, 24, 39, 0.04);
-  --shadow-md:     0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.05);
-  --shadow-lg:     0 12px 32px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.06);
-  --shadow-xl:     0 24px 56px rgba(17, 24, 39, 0.16), 0 4px 12px rgba(17, 24, 39, 0.08);
-  --shadow-inset:  inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --shadow-focus:  0 0 0 3px rgba(225, 112, 60, 0.28);
+  /* ---------- Shadows (5-layer Pure Zinc elevation) ---------- */
+  --shadow-xs:             0 1px 2px rgba(24, 24, 27, 0.04);   /* L1 card elevation */
+  --shadow-sm:             inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(24, 24, 27, 0.07);   /* L2 active card / secondary control */
+  --shadow-primary:        inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(24, 52, 92, 0.16), 0 2px 4px rgba(24, 52, 92, 0.08);   /* L3 Cobalt primary button */
+  --shadow-primary-press:  inset 0 1px 1px rgba(18, 42, 72, 0.18), 0 1px 1px rgba(24, 52, 92, 0.12);
+  --shadow-md:             0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px rgba(24, 24, 27, 0.10);   /* L4 popover / floating menu */
+  --shadow-lg:             -6px 0 24px rgba(24, 24, 27, 0.09);   /* L4 drawer */
+  --shadow-xl:             0 16px 40px rgba(24, 24, 27, 0.14), 0 4px 12px rgba(24, 24, 27, 0.06);
+  --shadow-inset:          inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-focus:          0 0 0 3px rgba(47, 117, 195, 0.18);
 
   /* ---------- Motion ---------- */
   --ease-out:            cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -170,9 +184,26 @@ html, body {
   font-family: var(--font-sans);
   font-size: var(--body-size);
   line-height: var(--body-lh);
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Hidden-until-hover 4px scrollbar with zero horizontal squeeze.
+   Isolate `scrollbar-width` to Firefox so Chrome 121+ / Safari honor 4px webkit thumbs. */
+.wb-calm-scroll { scrollbar-gutter: stable; }
+@supports not selector(::-webkit-scrollbar) {
+  .wb-calm-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .wb-calm-scroll:hover,
+  .wb-calm-scroll:focus-within { scrollbar-color: rgba(24, 24, 27, 0.18) transparent; }
+}
+.wb-calm-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.wb-calm-scroll::-webkit-scrollbar-track { background: transparent; }
+.wb-calm-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.wb-calm-scroll:hover::-webkit-scrollbar-thumb,
+.wb-calm-scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
+@media (forced-colors: active) { .wb-calm-scroll { scrollbar-color: auto; } }
 
 /* ---------- Semantic typography (drop-in) ---------- */
 .mt-display, h1.mt-display {
@@ -204,7 +235,7 @@ html, body {
 .mt-caption {
   font-size: var(--caption-size); line-height: var(--caption-lh);
   letter-spacing: var(--caption-tracking);
-  text-transform: uppercase; color: var(--fg-3); font-weight: 600;
+  color: var(--fg-3); font-weight: 600;
 }
 .mt-code {
   font-family: var(--font-mono);

@@ -5,16 +5,16 @@
 .mt-btn {
   --bg: var(--mt-navy);
   --fg: #fff;
-  --bd: transparent;
-  display: inline-flex; align-items: center; gap: 8px;
+  --bd: var(--mt-navy-700);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font-family: var(--font-sans);
   font-weight: 600; font-size: var(--label-size);
-  padding: 9px 16px;
+  padding: 8px 15px;
   border-radius: var(--r-md);
   border: 1px solid var(--bd);
-  background: var(--bg);
+  background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
   color: var(--fg);
-  box-shadow: var(--shadow-sm), var(--shadow-inset);
+  box-shadow: var(--shadow-primary);
   cursor: pointer;
   transition: transform var(--t-fast) var(--ease-out),
               background var(--t-fast) var(--ease-out),
@@ -22,73 +22,83 @@
   user-select: none;
   white-space: nowrap;
 }
-.mt-btn:hover { background: color-mix(in oklab, var(--bg) 92%, white); }
-.mt-btn:active { transform: translateY(0.5px) scale(0.99); box-shadow: var(--shadow-xs); }
+.mt-btn:hover { background: var(--mt-navy-700); border-color: var(--mt-navy-700); }
+.mt-btn:active { transform: translateY(0.5px); box-shadow: var(--shadow-primary-press); }
 .mt-btn:focus-visible { outline: none; box-shadow: var(--shadow-sm), var(--shadow-focus); }
 
-.mt-btn--primary { --bg: var(--mt-orange); }
-.mt-btn--primary:hover { background: var(--mt-orange-500); }
-.mt-btn--primary:active { background: var(--mt-orange-600); }
+.mt-btn--primary {
+  background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
+  border-color: var(--mt-navy-700);
+  color: #fff;
+  box-shadow: var(--shadow-primary);
+}
+.mt-btn--primary:hover { background: var(--mt-navy-700); border-color: var(--mt-navy-700); }
+.mt-btn--primary:active { background: var(--mt-navy-700); box-shadow: var(--shadow-primary-press); }
 
 .mt-btn--secondary {
-  --bg: #fff; --fg: var(--mt-navy); --bd: var(--border-2);
+  background: var(--bg-surface);
+  color: var(--fg-1);
+  border-color: var(--border-2);
   box-shadow: var(--shadow-sm);
 }
-.mt-btn--secondary:hover { background: var(--mt-sand); }
+.mt-btn--secondary:hover { background: var(--bg-mid); border-color: var(--border-3); }
 
 .mt-btn--ghost {
-  --bg: transparent; --fg: var(--mt-navy); --bd: transparent;
+  background: transparent;
+  color: var(--fg-2);
+  border-color: transparent;
   box-shadow: none;
 }
-.mt-btn--ghost:hover { background: var(--mt-sand-2); }
+.mt-btn--ghost:hover { background: var(--bg-hover); color: var(--fg-1); }
 
-.mt-btn--danger { --bg: var(--mt-danger); }
+.mt-btn--danger { background: var(--mt-danger); border-color: var(--mt-danger); color: #fff; }
+.mt-btn--danger:hover { background: color-mix(in oklab, var(--mt-danger) 90%, black); border-color: var(--mt-danger); }
 
-.mt-btn--sm { padding: 6px 12px; font-size: 13px; border-radius: var(--r-sm); }
-.mt-btn--lg { padding: 12px 22px; font-size: 15px; border-radius: var(--r-md); }
+.mt-btn--sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+.mt-btn--lg { padding: 11px 20px; font-size: 14px; border-radius: var(--r-md); }
 
 .mt-btn[disabled], .mt-btn--disabled {
   opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none;
 }
 
-/* ---------- Action pill ----------
-   The quiet toolbar / row action. One `--primary` (solid navy) per scene; the
-   rest ghost. Lighter than .mt-btn (smaller, pill, muted) so the content stays
-   the visual focus. */
+/* ---------- Action button (L2 white secondary & L3 Cobalt gradient primary · 7-8px radius) ---------- */
 .wb-action {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-sans);
-  font-size: 12.5px; font-weight: 500;
+  font-size: 13px; font-weight: 500;
+  min-height: 30px;
   padding: 5px 12px;
-  border-radius: var(--r-pill);
-  border: 0.5px solid var(--border-1);
-  background: transparent; color: var(--fg-3);
+  border-radius: 7px;
+  border: 1px solid var(--border-2);
+  background: var(--bg-surface);
+  color: var(--fg-1);
+  box-shadow: var(--shadow-sm);
   cursor: pointer; white-space: nowrap;
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
-.wb-action:hover { background: var(--mt-sand); color: var(--fg-2); }
-.wb-action:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.wb-action:hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
+.wb-action:focus-visible { outline: none; box-shadow: var(--shadow-sm), var(--shadow-focus); }
 .wb-action--primary {
-  background: var(--mt-navy); border-color: transparent; color: #fff;
-  font-weight: 600; padding: 6px 14px;
+  background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
+  border-color: var(--mt-navy-700);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--shadow-primary);
 }
-.wb-action--primary:hover { background: var(--mt-navy-700); color: #fff; }
+.wb-action--primary:hover { background: var(--mt-navy-700); border-color: var(--mt-navy-700); color: #fff; }
+.wb-action--primary:active { background: var(--mt-navy-700); box-shadow: var(--shadow-primary-press); }
 .wb-action--primary:focus,
 .wb-action--primary:focus-visible,
 .wb-action--primary:active {
   color: #fff;
 }
-/* A scene's actions hold at most one primary; the others are secondaries at
- * the primary's size, outlined so they read as buttons beside it rather than
- * as captions. This holds in the scene bar and wherever a consumer places the
- * scene's actions (an intro header). Card and row actions keep the quiet
- * default above. */
 .wb-scene__bar .wb-action,
 .wb-scene__actions .wb-action {
-  --wb-action-control-font-size: 13.5px;
+  --wb-action-control-font-size: 13px;
 
-  min-height: 36px;
-  padding: 6px 16px;
+  min-height: 33px;
+  padding: 0 13px;
+  border-radius: var(--r-md);
   font-size: var(--wb-action-control-font-size);
   font-weight: var(--h3-weight);
   line-height: 1.4;
@@ -98,9 +108,10 @@
   border: 1px solid var(--border-2);
   background: var(--bg-surface);
   color: var(--fg-1);
+  font-weight: 500;
 }
 .wb-scene__bar .wb-action:not(.wb-action--primary):hover,
-.wb-scene__actions .wb-action:not(.wb-action--primary):hover { background: var(--mt-sand); color: var(--fg-1); }
+.wb-scene__actions .wb-action:not(.wb-action--primary):hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
 .wb-action__icon { display: inline-flex; }
 .wb-action[disabled] { opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none; }
 
@@ -151,7 +162,7 @@
 .mt-input:hover, .mt-textarea:hover, .mt-select:hover { border-color: var(--border-3); }
 .mt-input:focus, .mt-textarea:focus, .mt-select:focus {
   outline: none;
-  border-color: var(--mt-orange);
+  border-color: var(--mt-navy-500);
   box-shadow: var(--shadow-focus);
 }
 .mt-input--error { border-color: var(--mt-danger); }
@@ -576,21 +587,27 @@
   background: var(--bg-canvas);
 }
 .wb-settings__navhead {
-  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
+  font-size: 12px; font-weight: 600;
   color: var(--fg-3); padding: 0 10px 8px;
 }
 .wb-settings__navitem {
   display: block; width: 100%; text-align: left;
   font-family: var(--font-sans); font-size: var(--label-size); color: var(--fg-2);
-  padding: 8px 10px; border: 0; background: transparent;
-  border-radius: var(--r-sm); cursor: pointer; position: relative;
+  padding: 8px 10px 8px 13px; border: 1px solid transparent; background: transparent;
+  border-radius: var(--r-md); cursor: pointer; position: relative;
   transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
-.wb-settings__navitem:hover { background: var(--bg-tint); color: var(--fg-1); }
-.wb-settings__navitem--active { color: var(--mt-navy); font-weight: 600; }
+.wb-settings__navitem:hover { background: var(--bg-hover); color: var(--fg-1); }
+.wb-settings__navitem--active {
+  background: var(--bg-surface);
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-sm);
+  color: var(--mt-navy-500);
+  font-weight: 600;
+}
 .wb-settings__navitem--active::before {
-  content: ""; position: absolute; left: 0; top: 6px; bottom: 6px;
-  width: 3px; border-radius: 0 3px 3px 0; background: var(--mt-navy);
+  content: ""; position: absolute; left: 3px; top: 6px; bottom: 6px;
+  width: 2px; border-radius: 999px; background: var(--mt-navy);
 }
 .wb-settings__content {
   flex: 1; min-width: 0;
@@ -601,7 +618,7 @@
 .wb-settings__group + .wb-settings__slotgroup,
 .wb-settings__slotgroup + .wb-settings__group { margin-top: 6px; }
 .wb-settings__grouplabel {
-  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
+  font-size: 12px; font-weight: 600;
   color: var(--fg-3); padding-bottom: 2px;
 }
 .wb-settings__slotgroup .wb-settings__grouplabel { padding: 18px 0 8px; }
@@ -649,32 +666,38 @@
   gap: 8px; text-align: left; cursor: pointer;
 }
 .mt-select--action {
-  --wb-action-control-font-size: 13.5px;
+  --wb-action-control-font-size: 13px;
 
   width: auto;
-  min-height: 36px;
+  min-height: 33px;
   gap: 6px;
-  border-color: transparent;
-  border-radius: var(--r-pill);
-  padding: 6px 16px;
-  background: var(--mt-navy);
+  border-color: var(--mt-navy-700);
+  border-radius: var(--r-md);
+  padding: 0 13px;
+  background: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
   color: #fff;
-  box-shadow: none;
+  box-shadow: var(--shadow-primary);
   font-size: var(--wb-action-control-font-size);
   font-weight: var(--h3-weight);
   line-height: 1.4;
 }
 .mt-select--action:hover {
-  border-color: transparent;
+  border-color: var(--mt-navy-700);
   background: var(--mt-navy-700);
 }
 .mt-select--action:focus,
-.mt-select--action:focus-visible,
 .mt-select--action:active {
-  border-color: transparent;
+  border-color: var(--mt-navy-700);
   color: #fff;
   outline: none;
-  box-shadow: none;
+  box-shadow: var(--shadow-primary-press);
+}
+.mt-select--action:focus-visible {
+  border-color: var(--mt-navy-700);
+  color: #fff;
+  outline: 2px solid var(--mt-navy-500);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-primary), var(--shadow-focus);
 }
 .mt-select--action .mt-select__value,
 .mt-select--action .mt-select__caret {

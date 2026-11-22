@@ -7,15 +7,15 @@
  */
 export const brand = {
   /** --mt-cream */
-  canvas: "#FBF7F1",
+  canvas: "#FCFCFC",
   /** --mt-paper */
   surface: "#FFFFFF",
   /** --mt-ink */
-  ink: "#111827",
+  ink: "#18181B",
   /** --mt-navy */
-  navy: "#283E68",
+  navy: "#2F75C3",
   /** --mt-orange */
-  orange: "#E1703C",
+  orange: "#D9602B",
 } as const;
 
 export type BrandColor = keyof typeof brand;

@@ -91,6 +91,10 @@ export interface NavGroupAddDef {
 
 export interface NavGroupDef {
   readonly label?: string;
+  /** Short 2-char label for the collapsed 60px icon rail (defaults to first 2 chars of `label`). */
+  readonly shortLabel?: string;
+  /** Minimal 24x24 icon rendered in the collapsed 60px icon rail. */
+  readonly icon?: ReactNode;
   readonly showIcons?: boolean;
   readonly items: readonly NavItemDef[];
   readonly add?: NavGroupAddDef;
@@ -118,7 +122,16 @@ export interface SectionDef {
   readonly href: string;
 }
 
+export interface ShellBrandDef {
+  /** Workspace / institution title shown beside the logo when the left tree is expanded. */
+  readonly name: string;
+  /** Pure visual logo mark (renders inside the 44x44 expand/collapse toggle). */
+  readonly mark?: ReactNode;
+}
+
 export interface ShellNav {
+  /** Optional brand mark + name for the unified collapsible 60px/208px left navigation. */
+  readonly brand?: ShellBrandDef;
   /** Topbar root — the always-present scenario switcher. */
   readonly scenario: ScenarioConfig;
   /** Topbar right — the session's bound role. Omit for single-role surfaces. */

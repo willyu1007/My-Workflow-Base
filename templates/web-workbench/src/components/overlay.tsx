@@ -5,26 +5,50 @@
  */
 "use client";
 
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { IconX } from "./icons.js";
 
-function useEscape(open: boolean, onClose: () => void): void {
+/** LIFO stack of currently open Drawers so nested Drawers never fight over Escape or Tab. */
+const openDrawerStack: string[] = [];
+
+function useDrawerStack(open: boolean, id: string): void {
+  useEffect(() => {
+    if (!open) return;
+    openDrawerStack.push(id);
+    return () => {
+      const idx = openDrawerStack.lastIndexOf(id);
+      if (idx !== -1) openDrawerStack.splice(idx, 1);
+    };
+  }, [open, id]);
+}
+
+function isTopDrawer(id: string): boolean {
+  return openDrawerStack.length === 0 || openDrawerStack[openDrawerStack.length - 1] === id;
+}
+
+function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent): void => {
       // An inner transient surface (an open Select popup) consumes Escape by
       // preventing default — the drawer must survive that press and close on
-      // the next one. stopPropagation alone cannot express this: under Next's
-      // App Router React delegates from `document`, the same node this listens
-      // on, and sibling listeners on one node still run.
-      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector('.wb-dialog[open]')) onClose();
+      // the next one. Under nested Drawers, only the topmost Drawer consumes Escape.
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !document.querySelector(".wb-dialog[open]") &&
+        isTopDrawer(drawerId)
+      ) {
+        e.preventDefault();
+        onClose();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, drawerId]);
 }
 
-function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>): void {
+function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawerId?: string): void {
   useEffect(() => {
     const panel = ref.current;
     if (!open || !panel) return;
@@ -46,6 +70,7 @@ function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>): void 
       if (event.key !== "Tab" || event.defaultPrevented) return;
       const topDialog = Array.from(document.querySelectorAll('.wb-dialog[open]')).at(-1);
       if (topDialog && topDialog !== panel) return;
+      if (drawerId && !isTopDrawer(drawerId)) return;
       const active = document.activeElement;
       // A FloatingPanel above the scrim keeps its own Tab order.
       if (active instanceof Element && active.closest("[data-wb-float]")) return;
@@ -61,7 +86,7 @@ function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>): void 
       document.removeEventListener("keydown", onKey);
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, [open, ref]);
+  }, [open, ref, drawerId]);
 }
 
 interface PanelProps {
@@ -88,7 +113,7 @@ function PanelInner({ title, desc, children, footer, onClose, headingLayout = "s
           <IconX size={18} />
         </button>}
       </div>
-      <div className="wb-panel__body">{children}</div>
+      <div className="wb-panel__body wb-calm-scroll">{children}</div>
       {footer && <div className="wb-panel__foot">{footer}</div>}
     </>
   );
@@ -96,8 +121,10 @@ function PanelInner({ title, desc, children, footer, onClose, headingLayout = "s
 
 export function Drawer(props: PanelProps): React.ReactElement | null {
   const panel = useRef<HTMLDivElement>(null);
-  useEscape(props.open, props.onClose);
-  usePanelFocus(props.open, panel);
+  const drawerId = useId();
+  useDrawerStack(props.open, drawerId);
+  useEscape(props.open, props.onClose, drawerId);
+  usePanelFocus(props.open, panel, drawerId);
   if (!props.open) return null;
   return (
     <div
