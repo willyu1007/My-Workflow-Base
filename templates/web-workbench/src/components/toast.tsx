@@ -73,6 +73,8 @@ export function ToastProvider({ children, durationMs }: {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const [compactFloat, setCompactFloat] = useState(false);
+  const compactFloatRef = useRef(false);
+  compactFloatRef.current = compactFloat;
   const [overflowExpanded, setOverflowExpanded] = useState(false);
   const idRef = useRef(0);
 
@@ -83,12 +85,29 @@ export function ToastProvider({ children, durationMs }: {
     return subscribeOpenDialogs(update);
   }, []);
 
+  const updateCompactFloat = useCallback((nextCompact: boolean) => {
+    if (compactFloatRef.current && !nextCompact) {
+      // Leaving compact mode removes reading-pane tabIndex; hand off focus to a surviving button
+      // inside the same toast before React commits so focus never falls to document.body (R14-2).
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active.matches(".wb-toast__title, .wb-toast__msg, .wb-toast__body")
+      ) {
+        const card = active.closest<HTMLElement>(".wb-toast");
+        if (card) handoffToastFocus(card, active, false);
+      }
+    }
+    compactFloatRef.current = nextCompact;
+    setCompactFloat(nextCompact);
+  }, []);
+
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     const mqNarrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
     const check = () => {
       const floatPresent = hasOpenFloat() || document.querySelector(".wb-float") !== null;
-      setCompactFloat(Boolean(mqNarrow?.matches) && floatPresent);
+      updateCompactFloat(Boolean(mqNarrow?.matches) && floatPresent);
     };
     check();
     const unsubFloat = subscribeOpenFloats(check);
@@ -97,7 +116,7 @@ export function ToastProvider({ children, durationMs }: {
       unsubFloat();
       mqNarrow?.removeEventListener?.("change", check);
     };
-  }, []);
+  }, [updateCompactFloat]);
 
   const dismiss = useCallback((id: number) => {
     setToasts((prev) => {
@@ -113,7 +132,7 @@ export function ToastProvider({ children, durationMs }: {
       setDialog(currentToastDialog());
       if (typeof window !== "undefined") {
         const mqNarrow = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 920px)") : null;
-        setCompactFloat(Boolean(mqNarrow?.matches) && (hasOpenFloat() || document.querySelector(".wb-float") !== null));
+        updateCompactFloat(Boolean(mqNarrow?.matches) && (hasOpenFloat() || document.querySelector(".wb-float") !== null));
       }
       const autoCloseMs = autoClose ? (durationMs ?? (tone === "error" || action ? 6000 : 3800)) : undefined;
       const entry: Toast = {
@@ -135,7 +154,7 @@ export function ToastProvider({ children, durationMs }: {
       });
       return id;
     },
-    [durationMs],
+    [durationMs, updateCompactFloat],
   );
 
   const notify = useCallback(
@@ -374,6 +393,24 @@ function restoreViableFocus(previous: HTMLElement | null): void {
   activeDialog?.focus();
 }
 
+function handoffToastFocus(
+  container: HTMLElement,
+  exclude: HTMLElement | null,
+  allowCompactMessage = true,
+): void {
+  const candidates: Array<HTMLElement | null> = [
+    allowCompactMessage ? container.querySelector<HTMLElement>(".wb-toast__msg[tabindex='0']") : null,
+    container.querySelector<HTMLElement>(".wb-toast__action"),
+    container.querySelector<HTMLElement>("button[aria-label='关闭']"),
+  ];
+  for (const target of candidates) {
+    if (target && target !== exclude && target.isConnected) {
+      target.focus();
+      return;
+    }
+  }
+}
+
 function ToastView({
   toast,
   compact = false,
@@ -384,11 +421,14 @@ function ToastView({
   readonly onClose: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  const titleInnerRef = useRef<HTMLSpanElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const [titleOverflows, setTitleOverflows] = useState(false);
+  const [bodyOverflows, setBodyOverflows] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   useLayoutEffect(() => {
@@ -397,20 +437,61 @@ function ToastView({
     return () => clearTimeout(timer);
   }, [toast.autoCloseMs, paused]);
   useLayoutEffect(() => {
-    const el = titleRef.current;
-    if (!compact || !toast.msg || !el) {
+    const titleEl = titleRef.current;
+    const titleInner = titleInnerRef.current;
+    const bodyEl = bodyRef.current;
+    if (!compact) {
+      if (titleEl) titleEl.scrollTop = 0;
+      if (bodyEl) bodyEl.scrollTop = 0;
       setTitleOverflows(false);
+      setBodyOverflows(false);
       return;
     }
     const measure = () => {
-      setTitleOverflows(el.scrollHeight > el.clientHeight + 1);
+      const stillCompact =
+        typeof window !== "undefined" && typeof window.matchMedia === "function"
+          ? window.matchMedia("(max-width: 920px)").matches &&
+            (hasOpenFloat() || document.querySelector(".wb-float") !== null)
+          : compact;
+      if (toast.msg && titleEl) {
+        // Compare inner content height against the 1-line cap with a >2px threshold so sub-pixel
+        // glyph ascenders never create phantom scrollers or implicit Chromium Tab stops (R14-2).
+        const contentHeight = Math.max(titleEl.scrollHeight, titleInner?.getBoundingClientRect().height ?? 0);
+        const nextTitleOverflow = contentHeight > titleEl.clientHeight + 2;
+        if (!nextTitleOverflow) {
+          titleEl.scrollTop = 0;
+          if (document.activeElement === titleEl && containerRef.current) {
+            handoffToastFocus(containerRef.current, titleEl, stillCompact);
+          }
+        }
+        setTitleOverflows(nextTitleOverflow);
+        setBodyOverflows(false);
+      } else if (!toast.msg && bodyEl) {
+        // Only turn title-only bodies into scroll containers when they meaningfully overflow (>2px),
+        // keeping short titles non-scrollable so the first wheel/touch gesture scrolls the list (R14-1).
+        const contentHeight = Math.max(bodyEl.scrollHeight, titleInner?.getBoundingClientRect().height ?? 0);
+        const nextBodyOverflow = contentHeight > bodyEl.clientHeight + 2;
+        if (!nextBodyOverflow) {
+          bodyEl.scrollTop = 0;
+          if (document.activeElement === bodyEl && containerRef.current) {
+            handoffToastFocus(containerRef.current, bodyEl, false);
+          }
+        }
+        setBodyOverflows(nextBodyOverflow);
+        setTitleOverflows(false);
+      }
     };
     measure();
     window.addEventListener("resize", measure);
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+    fonts?.addEventListener?.("loadingdone", measure);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    observer?.observe(el);
+    if (titleEl) observer?.observe(titleEl);
+    if (titleInner) observer?.observe(titleInner);
+    if (bodyEl) observer?.observe(bodyEl);
     return () => {
       window.removeEventListener("resize", measure);
+      fonts?.removeEventListener?.("loadingdone", measure);
       observer?.disconnect();
     };
   }, [compact, toast.msg, toast.title]);
@@ -453,15 +534,16 @@ function ToastView({
         )}
       </span>
       <div
-        className="wb-toast__body"
-        tabIndex={compact && !toast.msg ? 0 : undefined}
+        ref={bodyRef}
+        className={`wb-toast__body${compact && !toast.msg && bodyOverflows ? " wb-toast__body--scroll" : ""}`}
+        tabIndex={compact && !toast.msg && bodyOverflows ? 0 : undefined}
       >
         <div
           ref={titleRef}
-          className="wb-toast__title"
+          className={`wb-toast__title${compact && toast.msg && titleOverflows ? " wb-toast__title--scroll" : ""}`}
           tabIndex={compact && toast.msg && titleOverflows ? 0 : undefined}
         >
-          {toast.title}
+          <span ref={titleInnerRef} className="wb-toast__title-text">{toast.title}</span>
         </div>
         {toast.msg && (
           <div

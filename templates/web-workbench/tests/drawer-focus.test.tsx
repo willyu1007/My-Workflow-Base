@@ -1,4 +1,4 @@
-import { fireEvent,render,screen } from "@testing-library/react";
+import { act, fireEvent,render,screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
@@ -374,6 +374,88 @@ it("ToastProvider 保持折叠披露按钮稳定不丢焦，并在推入新提�
     list.scrollTop = 140;
     fireEvent.click(screen.getByRole("button", { name: "移除最新" }));
     expect(list.scrollTop).toBe(140);
+    unmount();
+  } finally {
+    floatEl.remove();
+    window.matchMedia = origMatchMedia;
+  }
+});
+
+it("紧凑浮窗下仅在真实溢出（>2px）时启用内滚与 Tab 停靠，且收敛或退出紧凑态时交接焦点不跌落到 body（R14-1/R14-2）", async () => {
+  const user = userEvent.setup();
+  const origMatchMedia = window.matchMedia;
+  let narrowMatches = true;
+  const mqListeners = new Set<() => void>();
+  window.matchMedia = vi.fn((query: string) => ({
+    get matches() { return query.includes("max-width: 920px") ? narrowMatches : false; },
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: (_type: string, cb: () => void) => { mqListeners.add(cb); },
+    removeEventListener: (_type: string, cb: () => void) => { mqListeners.delete(cb); },
+    dispatchEvent: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+  const floatEl = document.createElement("div");
+  floatEl.className = "wb-float";
+  document.body.appendChild(floatEl);
+  try {
+    function Trigger() {
+      const toast = useToast();
+      return (
+        <>
+          <button type="button" onClick={() => {
+            toast.notify("error", "退费申请未通过审核", "请先核对凭证", { action: { label: "重试提交", onClick: vi.fn() } });
+          }}>推入混合提示</button>
+          <button type="button" onClick={() => {
+            toast.notify("error", "提醒未送达");
+          }}>推入纯标题提示</button>
+        </>
+      );
+    }
+    const { container, unmount } = render(<ToastProvider durationMs={60000}><Trigger /></ToastProvider>);
+    await user.click(screen.getByRole("button", { name: "推入纯标题提示" }));
+    const titleOnlyBody = container.querySelector(".wb-toast__body") as HTMLDivElement;
+    // 1px phantom glyph delta (17 vs 16) MUST NOT turn title-only body into an inner scroll container (R14-1).
+    Object.defineProperty(titleOnlyBody, "clientHeight", { configurable: true, value: 16 });
+    Object.defineProperty(titleOnlyBody, "scrollHeight", { configurable: true, value: 17 });
+    fireEvent(window, new Event("resize"));
+    expect(titleOnlyBody.classList.contains("wb-toast__body--scroll")).toBe(false);
+    expect(titleOnlyBody.hasAttribute("tabindex")).toBe(false);
+
+    // Real overflow (>2px) enables keyboard-focusable scroll on title-only body.
+    Object.defineProperty(titleOnlyBody, "scrollHeight", { configurable: true, value: 52 });
+    fireEvent(window, new Event("resize"));
+    expect(titleOnlyBody.classList.contains("wb-toast__body--scroll")).toBe(true);
+    expect(titleOnlyBody.getAttribute("tabindex")).toBe("0");
+
+    // Mixed alert: wrapped title gets --scroll + tabIndex=0; when it stops wrapping while compact, focus hands off to msg (R14-2).
+    await user.click(screen.getByRole("button", { name: "推入混合提示" }));
+    const titles = container.querySelectorAll<HTMLDivElement>(".wb-toast__title");
+    const mixedTitle = titles[titles.length - 1]!;
+    const mixedMsg = container.querySelector(".wb-toast__msg") as HTMLDivElement;
+    Object.defineProperty(mixedTitle, "clientHeight", { configurable: true, value: 17 });
+    let mixedScrollHeight = 34;
+    Object.defineProperty(mixedTitle, "scrollHeight", { configurable: true, get: () => mixedScrollHeight });
+    fireEvent(window, new Event("resize"));
+    expect(mixedTitle.classList.contains("wb-toast__title--scroll")).toBe(true);
+    expect(mixedTitle.getAttribute("tabindex")).toBe("0");
+    mixedTitle.focus();
+    expect(document.activeElement).toBe(mixedTitle);
+
+    // Resize wider while still compact: title fits (17px) -> focus hands off to .wb-toast__msg, never BODY.
+    mixedScrollHeight = 17;
+    fireEvent(window, new Event("resize"));
+    expect(mixedTitle.classList.contains("wb-toast__title--scroll")).toBe(false);
+    expect(mixedTitle.hasAttribute("tabindex")).toBe(false);
+    expect(document.activeElement).toBe(mixedMsg);
+
+    // Leave compact mode (>920px) while .wb-toast__msg holds focus -> hands off to Retry action button, never BODY.
+    narrowMatches = false;
+    act(() => {
+      for (const cb of mqListeners) cb();
+    });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "重试提交" }));
     unmount();
   } finally {
     floatEl.remove();
