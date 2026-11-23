@@ -244,8 +244,8 @@ it("移动端抽屉展开时才挂载关闭导航按钮，桌面端不渲染死�
     expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "打开导航" }));
     const closeButtons = screen.getAllByRole("button", { name: "关闭导航" });
-    expect(closeButtons.length).toBeGreaterThanOrEqual(1);
-    await user.click(closeButtons[closeButtons.length - 1]!);
+    expect(closeButtons).toHaveLength(1);
+    await user.click(closeButtons[0]!);
     expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
   } finally {
     window.matchMedia = origMatchMedia;

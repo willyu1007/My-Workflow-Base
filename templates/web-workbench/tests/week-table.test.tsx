@@ -120,3 +120,10 @@ it("marks only cells reaching column 7 with data-last-col when Sunday spans vert
   expect(screen.getByRole("cell", { name: "周日合并" }).hasAttribute("data-last-col")).toBe(true);
   expect(screen.getByRole("cell", { name: "周六独立" }).hasAttribute("data-last-col")).toBe(false);
 });
+
+it("renders plain week range without prev/next arrows when navigation is omitted", () => {
+  render(<WeekTable label="单周核对" rowHeading="餐次" days={days} rows={[]} />);
+  expect(screen.getByText("2026年12月28日–2027年1月3日")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "上一周" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "下一周" })).toBeNull();
+});

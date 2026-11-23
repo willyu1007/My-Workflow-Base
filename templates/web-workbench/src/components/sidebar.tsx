@@ -350,21 +350,27 @@ export function Sidebar({
         {...(mobile && !open ? { inert: true } : {})}
       >
         <div className="wb-sidebar__head">
-          <button
-            type="button"
-            className="wb-logo-toggle"
-            aria-expanded={effectiveExpanded}
-            aria-label={mobile ? "关闭导航" : effectiveExpanded ? "收起导航栏" : "展开导航栏"}
-            title={mobile ? "关闭导航" : effectiveExpanded ? "收起导航栏" : "展开导航栏"}
-            onClick={mobile ? onClose : onToggleExpand}
-          >
-            <span className="wb-logo-toggle__mark" aria-hidden="true">
-              {brandMark}
+          {mobile ? (
+            <span className="wb-logo-toggle wb-logo-toggle--static" aria-hidden="true">
+              <span className="wb-logo-toggle__mark">{brandMark}</span>
             </span>
-            <span className="wb-logo-toggle__swap" aria-hidden="true">
-              <IconSidebar size={17} />
-            </span>
-          </button>
+          ) : (
+            <button
+              type="button"
+              className="wb-logo-toggle"
+              aria-expanded={effectiveExpanded}
+              aria-label={effectiveExpanded ? "收起导航栏" : "展开导航栏"}
+              title={effectiveExpanded ? "收起导航栏" : "展开导航栏"}
+              onClick={onToggleExpand}
+            >
+              <span className="wb-logo-toggle__mark" aria-hidden="true">
+                {brandMark}
+              </span>
+              <span className="wb-logo-toggle__swap" aria-hidden="true">
+                <IconSidebar size={17} />
+              </span>
+            </button>
+          )}
           <span className="wb-sidebar__org">{brandName}</span>
           {mobile && open ? (
             <button

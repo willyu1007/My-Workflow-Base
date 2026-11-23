@@ -29,6 +29,7 @@ export type SelectVariant = "field" | "action";
 interface PopPlacement {
   readonly left: number;
   readonly minWidth: number;
+  readonly maxWidth: number;
   readonly maxHeight: number;
   readonly top?: number;
   readonly bottom?: number;
@@ -91,28 +92,42 @@ export function Select({
     const place = (): void => {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
-      const below = window.innerHeight - rect.bottom - POP_GAP;
-      const above = rect.top - POP_GAP;
+      const below = Math.max(0, window.innerHeight - rect.bottom - POP_GAP - VIEWPORT_MARGIN);
+      const above = Math.max(0, rect.top - POP_GAP - VIEWPORT_MARGIN);
       const openUp = below < POP_MIN_SPACE && above > below;
+      const maxWidth = Math.max(0, window.innerWidth - VIEWPORT_MARGIN * 2);
       const measuredWidth = listRef.current?.getBoundingClientRect().width ?? 0;
-      const popWidth = Math.max(rect.width, measuredWidth);
+      const popWidth = Math.min(maxWidth, Math.max(rect.width, measuredWidth));
       const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - popWidth - VIEWPORT_MARGIN);
       const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, maxLeft));
+      const availableHeight = openUp ? above : below;
       setPlacement({
         left,
-        minWidth: Math.min(rect.width, Math.max(0, window.innerWidth - VIEWPORT_MARGIN * 2)),
-        maxHeight: Math.min(POP_MAX_HEIGHT, Math.max(96, openUp ? above : below)),
+        minWidth: Math.min(rect.width, maxWidth),
+        maxWidth,
+        maxHeight: Math.min(POP_MAX_HEIGHT, availableHeight),
         ...(openUp
           ? { bottom: window.innerHeight - rect.top + POP_GAP }
           : { top: rect.bottom + POP_GAP }),
       });
     };
     place();
-    const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame(place) : 0;
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
+    const attachObserver = (): void => {
+      if (observer && listRef.current) observer.observe(listRef.current);
+    };
+    const frame = typeof requestAnimationFrame === "function"
+      ? requestAnimationFrame(() => {
+          attachObserver();
+          place();
+        })
+      : 0;
+    if (!frame) attachObserver();
     window.addEventListener("scroll", place, true);
     window.addEventListener("resize", place);
     return () => {
       if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+      observer?.disconnect();
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
@@ -220,6 +235,7 @@ export function Select({
             style={{
               left: placement.left,
               minWidth: placement.minWidth,
+              maxWidth: placement.maxWidth,
               maxHeight: placement.maxHeight,
               ...(placement.top !== undefined
                 ? { top: placement.top }

@@ -428,7 +428,9 @@ function ToastView({
   const msgInnerRef = useRef<HTMLSpanElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const [titleOverflows, setTitleOverflows] = useState(false);
   const [msgOverflows, setMsgOverflows] = useState(false);
   const [bodyOverflows, setBodyOverflows] = useState(false);
@@ -530,10 +532,10 @@ function ToastView({
       className={`wb-toast wb-toast--${toast.tone}`}
       role={toast.tone === "error" ? "alert" : "status"}
       aria-live={toast.tone === "error" ? "assertive" : "polite"}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onFocusCapture={(event) => {
-        setPaused(true);
+        setFocused(true);
         if (
           event.relatedTarget instanceof HTMLElement &&
           !containerRef.current?.contains(event.relatedTarget)
@@ -541,7 +543,7 @@ function ToastView({
           previousFocus.current = event.relatedTarget;
         }
       }}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}
     >
       <span className="wb-toast__icon">
         {toast.tone === "success" ? (

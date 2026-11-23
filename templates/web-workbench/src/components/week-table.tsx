@@ -16,7 +16,7 @@ export type WeekTableProps = Readonly<{
   rowHeading: ReactNode;
   showDayNumbers?: boolean;
   days: readonly WeekTableDay[];
-  navigation: Readonly<{ previous: WeekAction; next: WeekAction; current?: WeekAction; range?: WeekAction }>;
+  navigation?: Readonly<{ previous: WeekAction; next: WeekAction; current?: WeekAction; range?: WeekAction }>;
   context?: ReactNode;
   actions?: ReactNode;
   rows: readonly Readonly<{
@@ -91,16 +91,22 @@ export function WeekTable({ label, rowHeading, days, navigation, context, action
 
   return <div className={`wb-week wb-week--${density}`}>
     <div className="wb-week__toolbar">
-      <div className="wb-week__navigation" role="group" aria-label={`${label}周导航`}>
-        <button type="button" className="wb-iconbtn wb-week__previous" aria-label="上一周"
-          disabled={navigation.previous.disabled} onClick={navigation.previous.onPress}><IconChevronRight size={18} /></button>
-        {navigation.range ? <button type="button" className="wb-week__range" aria-label={`选择周 · ${range}`}
-          disabled={navigation.range.disabled} onClick={navigation.range.onPress}>{range}</button> : <strong className="wb-week__range">{range}</strong>}
-        <button type="button" className="wb-iconbtn" aria-label="下一周"
-          disabled={navigation.next.disabled} onClick={navigation.next.onPress}><IconChevronRight size={18} /></button>
-        {navigation.current && <button type="button" className="wb-action"
-          disabled={navigation.current.disabled} onClick={navigation.current.onPress}>本周</button>}
-      </div>
+      {navigation ? (
+        <div className="wb-week__navigation" role="group" aria-label={`${label}周导航`}>
+          <button type="button" className="wb-iconbtn wb-week__previous" aria-label="上一周"
+            disabled={navigation.previous.disabled} onClick={navigation.previous.onPress}><IconChevronRight size={18} /></button>
+          {navigation.range ? <button type="button" className="wb-week__range" aria-label={`选择周 · ${range}`}
+            disabled={navigation.range.disabled} onClick={navigation.range.onPress}>{range}</button> : <strong className="wb-week__range">{range}</strong>}
+          <button type="button" className="wb-iconbtn" aria-label="下一周"
+            disabled={navigation.next.disabled} onClick={navigation.next.onPress}><IconChevronRight size={18} /></button>
+          {navigation.current && <button type="button" className="wb-action"
+            disabled={navigation.current.disabled} onClick={navigation.current.onPress}>本周</button>}
+        </div>
+      ) : (
+        <div className="wb-week__navigation">
+          <strong className="wb-week__range">{range}</strong>
+        </div>
+      )}
       {context}
       {actions && <div className="wb-week__actions">{actions}</div>}
     </div>

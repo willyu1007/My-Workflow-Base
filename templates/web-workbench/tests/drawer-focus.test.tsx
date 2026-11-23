@@ -612,3 +612,62 @@ it("Dialog 在中文 IME 组合输入期间忽略 Escape，SegmentedControl 忙�
   expect(document.activeElement).toBe(radioC);
   unmountSeg();
 });
+
+it("SegmentedControl 支持 count 数字徽标且动态更新计数时保持焦点，Toast 聚焦期间指针离开不提前恢复自动关闭", async () => {
+  const user = userEvent.setup();
+  function CountHarness() {
+    const [val, setVal] = useState<"all" | "open" | "stuck">("all");
+    const [counts, setCounts] = useState({ all: 4, open: 2, stuck: 0 });
+    return (
+      <>
+        <SegmentedControl
+          label="筛选状态"
+          value={val}
+          options={[
+            { value: "all", label: "全部", count: counts.all },
+            { value: "open", label: "待处理", count: counts.open },
+            { value: "stuck", label: "卡住", count: counts.stuck },
+          ]}
+          onChange={setVal}
+        />
+        <button type="button" onClick={() => setCounts({ all: 5, open: 3, stuck: 1 })}>更新计数</button>
+      </>
+    );
+  }
+  const { unmount: unmountCounts } = render(<CountHarness />);
+  const radios = screen.getAllByRole("radio");
+  expect(radios.map((r) => r.tabIndex)).toEqual([0, -1, -1]);
+  expect(radios[2]!.querySelector(".wb-segmented__count--zero")?.textContent).toBe("0");
+  radios[0]!.focus();
+  await user.keyboard("{ArrowRight}");
+  expect(document.activeElement).toBe(radios[1]);
+  await user.click(screen.getByRole("button", { name: "更新计数" }));
+  radios[1]!.focus();
+  expect(radios[1]!.textContent).toContain("3");
+  expect(document.activeElement).toBe(radios[1]);
+  unmountCounts();
+
+  vi.useFakeTimers();
+  try {
+    function FocusToastHarness() {
+      const { notify } = useToast();
+      return <button type="button" onClick={() => notify("info", "已保存", "提示内容")}>触发提示</button>;
+    }
+    const { unmount: unmountToast } = render(<ToastProvider durationMs={1000}><FocusToastHarness /></ToastProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "触发提示" }));
+    const status = screen.getByRole("status");
+    const closeBtn = screen.getByRole("button", { name: "关闭" });
+    fireEvent.mouseEnter(status);
+    fireEvent.focus(closeBtn);
+    fireEvent.mouseLeave(status);
+    // Focus is still inside the toast, so auto-close must stay paused after mouseLeave!
+    act(() => { vi.advanceTimersByTime(1500); });
+    expect(screen.queryByRole("status")).not.toBeNull();
+    fireEvent.blur(closeBtn);
+    act(() => { vi.advanceTimersByTime(1100); });
+    expect(screen.queryByRole("status")).toBeNull();
+    unmountToast();
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -92,4 +92,30 @@ describe("keyboard", () => {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
     }
   });
+
+  it("caps popup maxHeight to actual available viewport space on short viewports", async () => {
+    const origHeight = window.innerHeight;
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 140 });
+    try {
+      render(
+        <Select
+          ariaLabel="短视口选择"
+          value="a"
+          options={[{ value: "a", label: "选项甲" }, { value: "b", label: "选项乙" }]}
+          onChange={() => {}}
+        />,
+      );
+      const trigger = screen.getByRole("combobox", { name: "短视口选择" });
+      trigger.getBoundingClientRect = () => ({
+        left: 16, right: 160, top: 60, bottom: 92, width: 144, height: 32, x: 16, y: 60, toJSON() {},
+      });
+      fireEvent.click(trigger);
+      const listbox = screen.getByRole("listbox", { name: "短视口选择" });
+      const maxHeightPx = parseFloat(listbox.style.maxHeight);
+      // Available above = 60 - 4 - 8 = 48; available below = 140 - 92 - 4 - 8 = 36 -> opens up capped at 48 (< 96).
+      expect(maxHeightPx).toBeLessThanOrEqual(48);
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+    }
+  });
 });

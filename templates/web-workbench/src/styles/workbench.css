@@ -52,8 +52,10 @@
   color: var(--fg-1); font-weight: 600;
   box-shadow: var(--shadow-xs);
 }
-.wb-segmented__count { font-size: var(--caption-size); font-family: var(--font-mono); color: var(--fg-3); }
+.wb-segmented__count { font-size: var(--caption-size); font-family: var(--font-mono); color: var(--fg-2); font-weight: 500; }
+.wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; }
 .wb-segmented__item--active .wb-segmented__count { color: var(--mt-navy-500); }
+.wb-segmented__item--active .wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; }
 .wb-segmented--navy .wb-segmented__item--active {
   background: var(--mt-navy);
   color: var(--fg-on-navy);
@@ -145,6 +147,10 @@
   cursor: pointer;
   transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
+.wb-logo-toggle--static { cursor: default; }
+.wb-logo-toggle--static:hover,
+.wb-logo-toggle--static:focus-visible { background: transparent; border-color: transparent; box-shadow: none; }
+.wb-logo-toggle--static:hover .wb-logo-toggle__mark { opacity: 1; transform: none; }
 .wb-logo-toggle:hover,
 .wb-logo-toggle:focus-visible {
   background: var(--bg-surface);

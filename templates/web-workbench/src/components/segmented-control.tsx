@@ -4,6 +4,7 @@ import { useRef } from "react";
 export interface SegmentedOption<T extends string> {
   readonly value: T;
   readonly label: string;
+  readonly count?: number;
   readonly disabled?: boolean;
 }
 
@@ -106,6 +107,11 @@ export function SegmentedControl<T extends string>({
             }}
           >
             {option.label}
+            {option.count !== undefined ? (
+              <span className={option.count === 0 ? "wb-segmented__count wb-segmented__count--zero" : "wb-segmented__count"}>
+                {option.count}
+              </span>
+            ) : null}
           </button>
         );
       })}
