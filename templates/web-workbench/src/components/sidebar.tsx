@@ -366,14 +366,16 @@ export function Sidebar({
             </span>
           </button>
           <span className="wb-sidebar__org">{brandName}</span>
-          <button
-            type="button"
-            className="wb-iconbtn wb-sidebar__close"
-            aria-label="关闭导航"
-            onClick={onClose}
-          >
-            <IconX size={18} />
-          </button>
+          {mobile && open ? (
+            <button
+              type="button"
+              className="wb-iconbtn wb-sidebar__close"
+              aria-label="关闭导航"
+              onClick={onClose}
+            >
+              <IconX size={18} />
+            </button>
+          ) : null}
         </div>
 
         {effectiveExpanded ? (

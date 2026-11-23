@@ -80,22 +80,27 @@ export function Select({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  // Place the popup from the trigger's viewport rect, and follow it while any
-  // ancestor scrolls or the window resizes (capture catches inner scrollers).
+  // Place the popup from the trigger's viewport rect, clamp horizontally so right-aligned
+  // narrow-viewport triggers never clip off-screen, and follow ancestor scroll or resize.
   useLayoutEffect(() => {
     if (!open) {
       setPlacement(null);
       return;
     }
+    const VIEWPORT_MARGIN = 8;
     const place = (): void => {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
       const below = window.innerHeight - rect.bottom - POP_GAP;
       const above = rect.top - POP_GAP;
       const openUp = below < POP_MIN_SPACE && above > below;
+      const measuredWidth = listRef.current?.getBoundingClientRect().width ?? 0;
+      const popWidth = Math.max(rect.width, measuredWidth);
+      const maxLeft = Math.max(VIEWPORT_MARGIN, window.innerWidth - popWidth - VIEWPORT_MARGIN);
+      const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, maxLeft));
       setPlacement({
-        left: rect.left,
-        minWidth: rect.width,
+        left,
+        minWidth: Math.min(rect.width, Math.max(0, window.innerWidth - VIEWPORT_MARGIN * 2)),
         maxHeight: Math.min(POP_MAX_HEIGHT, Math.max(96, openUp ? above : below)),
         ...(openUp
           ? { bottom: window.innerHeight - rect.top + POP_GAP }
@@ -103,13 +108,15 @@ export function Select({
       });
     };
     place();
+    const frame = typeof requestAnimationFrame === "function" ? requestAnimationFrame(place) : 0;
     window.addEventListener("scroll", place, true);
     window.addEventListener("resize", place);
     return () => {
+      if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
       window.removeEventListener("scroll", place, true);
       window.removeEventListener("resize", place);
     };
-  }, [open]);
+  }, [open, options.length]);
 
   useEffect(() => {
     if (!open) return;

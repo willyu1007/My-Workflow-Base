@@ -53,4 +53,43 @@ describe("keyboard", () => {
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+
+  it("窄屏靠右触发器展开时将 Select 弹层水平夹紧在视口安全边界内", () => {
+    const origWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    try {
+      renderSelect();
+      const btn = trigger();
+      vi.spyOn(btn, "getBoundingClientRect").mockReturnValue({
+        left: 310,
+        right: 382,
+        top: 80,
+        bottom: 112,
+        width: 72,
+        height: 32,
+        x: 310,
+        y: 80,
+        toJSON: () => ({}),
+      });
+      openByClick();
+      const listbox = screen.getByRole("listbox", { name: "选项" });
+      vi.spyOn(listbox, "getBoundingClientRect").mockReturnValue({
+        left: 310,
+        right: 510,
+        top: 118,
+        bottom: 240,
+        width: 200,
+        height: 122,
+        x: 310,
+        y: 118,
+        toJSON: () => ({}),
+      });
+      fireEvent(window, new Event("resize"));
+      const leftPx = Number.parseFloat(listbox.style.left);
+      expect(leftPx).toBeGreaterThanOrEqual(8);
+      expect(leftPx + 200).toBeLessThanOrEqual(390 - 8);
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
+    }
+  });
 });

@@ -431,7 +431,8 @@ it("紧凑浮窗下仅在真实溢出（>2px）时启用内滚与 Tab 停靠，�
     expect(titleOnlyBody.classList.contains("wb-toast__body--scroll")).toBe(true);
     expect(titleOnlyBody.getAttribute("tabindex")).toBe("0");
 
-    // Mixed alert: wrapped title gets --scroll + tabIndex=0; when it stops wrapping while compact, focus hands off to msg (R14-2).
+    // Mixed alert: wrapped title gets --scroll + tabIndex=0; non-overflowing msg stays out of Tab order,
+    // while overflowing msg gets --scroll + tabIndex=0 and receives focus handoff from title (R14-2 / Carbon D6).
     await user.click(screen.getByRole("button", { name: "推入混合提示" }));
     const titles = container.querySelectorAll<HTMLDivElement>(".wb-toast__title");
     const mixedTitle = titles[titles.length - 1]!;
@@ -439,20 +440,38 @@ it("紧凑浮窗下仅在真实溢出（>2px）时启用内滚与 Tab 停靠，�
     Object.defineProperty(mixedTitle, "clientHeight", { configurable: true, value: 17 });
     let mixedScrollHeight = 34;
     Object.defineProperty(mixedTitle, "scrollHeight", { configurable: true, get: () => mixedScrollHeight });
+    Object.defineProperty(mixedMsg, "clientHeight", { configurable: true, value: 18 });
+    let msgScrollHeight = 18;
+    Object.defineProperty(mixedMsg, "scrollHeight", { configurable: true, get: () => msgScrollHeight });
     fireEvent(window, new Event("resize"));
     expect(mixedTitle.classList.contains("wb-toast__title--scroll")).toBe(true);
     expect(mixedTitle.getAttribute("tabindex")).toBe("0");
+    // Single-line non-overflowing msg must NOT introduce an unnecessary Tab stop.
+    expect(mixedMsg.classList.contains("wb-toast__msg--scroll")).toBe(false);
+    expect(mixedMsg.hasAttribute("tabindex")).toBe(false);
+
+    // Overflowing msg (>2px) upgrades to focusable scroller and receives handoff when title stops wrapping.
+    msgScrollHeight = 54;
+    fireEvent(window, new Event("resize"));
+    expect(mixedMsg.classList.contains("wb-toast__msg--scroll")).toBe(true);
+    expect(mixedMsg.getAttribute("tabindex")).toBe("0");
     mixedTitle.focus();
     expect(document.activeElement).toBe(mixedTitle);
 
-    // Resize wider while still compact: title fits (17px) -> focus hands off to .wb-toast__msg, never BODY.
     mixedScrollHeight = 17;
     fireEvent(window, new Event("resize"));
     expect(mixedTitle.classList.contains("wb-toast__title--scroll")).toBe(false);
     expect(mixedTitle.hasAttribute("tabindex")).toBe(false);
     expect(document.activeElement).toBe(mixedMsg);
 
-    // Leave compact mode (>920px) while .wb-toast__msg holds focus -> hands off to Retry action button, never BODY.
+    // When overflowing msg stops overflowing while still focused -> hands off to Retry action button, never BODY.
+    msgScrollHeight = 18;
+    fireEvent(window, new Event("resize"));
+    expect(mixedMsg.classList.contains("wb-toast__msg--scroll")).toBe(false);
+    expect(mixedMsg.hasAttribute("tabindex")).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "重试提交" }));
+
+    // Leave compact mode (>920px) cleanly preserves action focus.
     narrowMatches = false;
     act(() => {
       for (const cb of mqListeners) cb();

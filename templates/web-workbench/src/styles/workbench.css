@@ -126,7 +126,7 @@
   flex: none;
   margin-bottom: 6px;
 }
-.wb-sidebar__close {
+.wb-iconbtn.wb-sidebar__close {
   display: none;
   margin-left: auto;
 }
@@ -666,7 +666,7 @@
     transition: transform var(--t-base) var(--ease-out), visibility 0s linear 0s;
   }
   .wb-sidebar--open .wb-sidebar__org { opacity: 1; width: auto; pointer-events: auto; }
-  .wb-sidebar--open .wb-sidebar__close { display: inline-flex; }
+  .wb-sidebar--open .wb-iconbtn.wb-sidebar__close { display: inline-flex; }
   .wb-sidebar__backdrop {
     display: block;
     position: fixed; inset: 0;
@@ -861,9 +861,12 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
   .wb-topbar__crumbs > .wb-topbar__crumb--link { font-size: 12px; max-width: 6.5em; flex-shrink: 1; }
   .wb-topbar__crumbs > a.wb-topbar__crumb--link:not(:last-of-type),
   .wb-topbar__crumbs > a.wb-topbar__crumb--link:not(:last-of-type) + .wb-topbar__sep { display: none; }
-  .wb-topbar__crumb:not(.wb-topbar__crumb--link) { font-size: 13.5px; flex-shrink: 0.4; }
-  .wb-identity__btn { height: 28px; padding: 0 5px 0 8px; font-size: 11.5px; gap: 3px; }
+  .wb-topbar__crumb:not(.wb-topbar__crumb--link) { font-size: 14px; flex-shrink: 0.4; }
+  .wb-identity__btn { height: 28px; padding: 0 5px 0 8px; font-size: 12px; gap: 3px; }
   .wb-identity__name { max-width: 6.5em; }
+}
+@media (max-width: 380px) {
+  .wb-topbar:has(.wb-mid-burger) .wb-identity__name { max-width: 4.5em; }
 }
 
 /* Menu helpers */
@@ -1211,7 +1214,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-card__baseline { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--mt-navy-100); }
 /* The fill is a <span>; without display:block its inline width is ignored and
    the progress reads as empty for every card. */
-.wb-card__baseline-fill { display: block; height: 100%; background: var(--mt-navy-500); }
+.wb-card__baseline-fill { display: block; height: 100%; background: var(--mt-navy-500); border-radius: 0 2px 2px 0; }
 .wb-card__baseline--accent .wb-card__baseline-fill { background: var(--mt-navy-300); }
 .wb-card__baseline--success .wb-card__baseline-fill { background: var(--mt-success); }
 .wb-card__baseline--warning .wb-card__baseline-fill { background: var(--mt-warning); }
@@ -1586,11 +1589,16 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   body:has(.wb-float) .wb-toast__msg,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg {
     flex: 0 1 auto;
-    overflow-y: auto;
+    overflow: hidden;
     min-height: 18px;
     line-height: 18px;
     max-height: max(18px, calc(26dvh - 52px));
     max-height: max(18px, round(down, calc(26dvh - 52px), 18px));
+  }
+  body:has(.wb-float) .wb-toast__msg--scroll,
+  body:has(.wb-float:not(.wb-float--placed)) .wb-toast__msg--scroll {
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
   body:has(.wb-float) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast,
   body:has(.wb-float:not(.wb-float--placed)) .wb-toasts:has(> .wb-toasts__overflow) .wb-toast {
@@ -1753,7 +1761,8 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 .wb-toast__icon { flex-shrink: 0; margin-top: 1px; }
 .wb-toast__body { min-width: 0; flex: 1; }
 .wb-toast__title { font-size: 13px; font-weight: 600; color: var(--fg-1); }
-.wb-toast__title-text { display: block; }
+.wb-toast__title-text,
+.wb-toast__msg-text { display: block; }
 .wb-toast__msg { font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
 .wb-toast__action {
   flex-shrink: 0;

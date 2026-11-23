@@ -424,10 +424,13 @@ function ToastView({
   const bodyRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const titleInnerRef = useRef<HTMLSpanElement>(null);
+  const msgRef = useRef<HTMLDivElement>(null);
+  const msgInnerRef = useRef<HTMLSpanElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const focusHandledRef = useRef(false);
   const [paused, setPaused] = useState(false);
   const [titleOverflows, setTitleOverflows] = useState(false);
+  const [msgOverflows, setMsgOverflows] = useState(false);
   const [bodyOverflows, setBodyOverflows] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -439,11 +442,15 @@ function ToastView({
   useLayoutEffect(() => {
     const titleEl = titleRef.current;
     const titleInner = titleInnerRef.current;
+    const msgEl = msgRef.current;
+    const msgInner = msgInnerRef.current;
     const bodyEl = bodyRef.current;
     if (!compact) {
       if (titleEl) titleEl.scrollTop = 0;
+      if (msgEl) msgEl.scrollTop = 0;
       if (bodyEl) bodyEl.scrollTop = 0;
       setTitleOverflows(false);
+      setMsgOverflows(false);
       setBodyOverflows(false);
       return;
     }
@@ -454,17 +461,26 @@ function ToastView({
             (hasOpenFloat() || document.querySelector(".wb-float") !== null)
           : compact;
       if (toast.msg && titleEl) {
-        // Compare inner content height against the 1-line cap with a >2px threshold so sub-pixel
+        // Compare inner content height against the cap with a >2px threshold so sub-pixel
         // glyph ascenders never create phantom scrollers or implicit Chromium Tab stops (R14-2).
         const contentHeight = Math.max(titleEl.scrollHeight, titleInner?.getBoundingClientRect().height ?? 0);
         const nextTitleOverflow = contentHeight > titleEl.clientHeight + 2;
+        const msgHeight = msgEl ? Math.max(msgEl.scrollHeight, msgInner?.getBoundingClientRect().height ?? 0) : 0;
+        const nextMsgOverflow = Boolean(msgEl && msgHeight > msgEl.clientHeight + 2);
+        if (!nextMsgOverflow && msgEl) {
+          msgEl.scrollTop = 0;
+          if (document.activeElement === msgEl && containerRef.current) {
+            handoffToastFocus(containerRef.current, msgEl, false);
+          }
+        }
         if (!nextTitleOverflow) {
           titleEl.scrollTop = 0;
           if (document.activeElement === titleEl && containerRef.current) {
-            handoffToastFocus(containerRef.current, titleEl, stillCompact);
+            handoffToastFocus(containerRef.current, titleEl, stillCompact && nextMsgOverflow);
           }
         }
         setTitleOverflows(nextTitleOverflow);
+        setMsgOverflows(nextMsgOverflow);
         setBodyOverflows(false);
       } else if (!toast.msg && bodyEl) {
         // Only turn title-only bodies into scroll containers when they meaningfully overflow (>2px),
@@ -479,6 +495,7 @@ function ToastView({
         }
         setBodyOverflows(nextBodyOverflow);
         setTitleOverflows(false);
+        setMsgOverflows(false);
       }
     };
     measure();
@@ -488,6 +505,8 @@ function ToastView({
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
     if (titleEl) observer?.observe(titleEl);
     if (titleInner) observer?.observe(titleInner);
+    if (msgEl) observer?.observe(msgEl);
+    if (msgInner) observer?.observe(msgInner);
     if (bodyEl) observer?.observe(bodyEl);
     return () => {
       window.removeEventListener("resize", measure);
@@ -547,10 +566,11 @@ function ToastView({
         </div>
         {toast.msg && (
           <div
-            className="wb-toast__msg"
-            tabIndex={compact ? 0 : undefined}
+            ref={msgRef}
+            className={`wb-toast__msg${compact && msgOverflows ? " wb-toast__msg--scroll" : ""}`}
+            tabIndex={compact && msgOverflows ? 0 : undefined}
           >
-            {toast.msg}
+            <span ref={msgInnerRef} className="wb-toast__msg-text">{toast.msg}</span>
           </div>
         )}
       </div>

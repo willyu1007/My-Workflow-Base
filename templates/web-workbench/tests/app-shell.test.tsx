@@ -216,6 +216,38 @@ it("expandedFromServer=true 时沿用服务端 Cookie 初始态，切换时同�
   // Server-supplied defaultExpanded=false must not snap to localStorage="1" during hydration.
   const toggle = screen.getByRole("button", { name: "展开导航栏" });
   expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
   await user.click(toggle);
   expect(document.cookie).toContain("wb-shell-nav-expanded=1");
+  expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
+});
+
+it("移动端抽屉展开时才挂载关闭导航按钮，桌面端不渲染死关闭按钮", async () => {
+  const user = userEvent.setup();
+  const origMatchMedia = window.matchMedia;
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query.includes("920px"),
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+  try {
+    render(
+      <AppShell nav={nav} accountName="周慧">
+        <div>内容</div>
+      </AppShell>,
+    );
+    expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "打开导航" }));
+    const closeButtons = screen.getAllByRole("button", { name: "关闭导航" });
+    expect(closeButtons.length).toBeGreaterThanOrEqual(1);
+    await user.click(closeButtons[closeButtons.length - 1]!);
+    expect(screen.queryByRole("button", { name: "关闭导航" })).toBeNull();
+  } finally {
+    window.matchMedia = origMatchMedia;
+  }
 });
