@@ -82,7 +82,7 @@
   --border-1:        rgba(24, 24, 27, 0.08);   /* L1 card hairline */
   --border-2:        rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
   --border-3:        rgba(24, 24, 27, 0.24);   /* focused / strong */
-  --border-grid:     rgba(24, 24, 27, 0.085);   /* table / week grid hairline */
+  --border-grid:     rgba(24, 24, 27, 0.11);   /* table / week grid hairline */
   --border-input:    #767680;   /* AA non-text input boundary */
 
   /* ---------- Type ----------

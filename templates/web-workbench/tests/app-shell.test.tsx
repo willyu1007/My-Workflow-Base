@@ -251,3 +251,18 @@ it("移动端抽屉展开时才挂载关闭导航按钮，桌面端不渲染死�
     window.matchMedia = origMatchMedia;
   }
 });
+
+it("顶栏搜索按钮只展示清晰文字与图标，不暴露快捷键角标", async () => {
+  const user = userEvent.setup();
+  const onSearch = vi.fn();
+  const { container } = render(
+    <AppShell nav={nav} accountName="周慧" onSearch={onSearch}>
+      <div>内容</div>
+    </AppShell>,
+  );
+  const trigger = screen.getByRole("button", { name: "搜索或跳转" });
+  expect(trigger.textContent).toBe("搜索或跳转");
+  expect(container.querySelector("kbd")).toBeNull();
+  await user.click(trigger);
+  expect(onSearch).toHaveBeenCalledOnce();
+});

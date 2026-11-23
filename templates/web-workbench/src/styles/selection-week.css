@@ -96,12 +96,21 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
 .wb-week__scroll {
   overflow: auto;
   max-height: calc(100dvh - 180px);
-  border: 1px solid var(--border-1);
+  border: 1px solid var(--border-2);
   border-radius: 11px;
   background: var(--bg-surface);
   box-shadow: var(--shadow-xs);
-  scrollbar-gutter: stable;
 }
+@supports not selector(::-webkit-scrollbar) {
+  .wb-week__scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .wb-week__scroll:hover,
+  .wb-week__scroll:focus-within { scrollbar-color: rgba(24, 24, 27, 0.18) transparent; }
+}
+.wb-week__scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.wb-week__scroll::-webkit-scrollbar-track { background: transparent; }
+.wb-week__scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.wb-week__scroll:hover::-webkit-scrollbar-thumb,
+.wb-week__scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
 .wb-week__table {
   width: 100%;
   min-width: 640px;
@@ -131,10 +140,11 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
   text-align: center;
   font-weight: 500;
   color: var(--fg-2);
-  background: var(--bg-sunken);
+  background: var(--bg-mid);
+  border-bottom-color: var(--border-2);
   vertical-align: middle;
 }
-.wb-week__table thead th:first-child { left: 0; z-index: 3; }
+.wb-week__table thead th:first-child { left: 0; z-index: 3; border-right-color: var(--border-2); }
 .wb-week__table thead th[aria-current="date"] {
   background: var(--mt-navy-50);
   color: var(--mt-navy-500);
@@ -154,12 +164,23 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
   font-size: var(--caption-size);
   font-weight: 600;
   color: var(--fg-1);
-  background: var(--bg-sunken);
+  background: var(--bg-surface);
+  border-right-color: var(--border-2);
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
 .wb-week__table tbody td { height: var(--wb-week-row-height); vertical-align: middle; background: var(--bg-surface); }
-.wb-week__row--accent > th { border-left: 2px solid var(--mt-navy); }
+.wb-week__row--accent > th { padding-left: 14px; }
+.wb-week__row--accent > th::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--mt-navy-300);
+}
 .wb-week__content { padding: var(--wb-week-content-padding); min-width: 0; overflow-wrap: anywhere; }
 /* Definite height lets 100% editors stretch seamlessly to full row height. */
 .wb-week__table .wb-week__cell--fill { height: 1px; vertical-align: top; }
@@ -172,7 +193,7 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
   padding: var(--wb-week-content-padding);
   font: inherit;
 }
-.wb-week__table .wb-week__cell--subtle { background: var(--bg-sunken); color: var(--fg-3); }
+.wb-week__table .wb-week__cell--subtle { background: color-mix(in srgb, var(--bg-sunken) 48%, var(--bg-surface)); color: var(--fg-3); }
 .wb-week__table .wb-week__cell--changed { background: var(--mt-warning-bg); }
 .wb-week__cell--selected { box-shadow: inset 0 0 0 1.5px var(--mt-navy); background: var(--mt-navy-50); }
 .wb-week__table .wb-week__cell--selected[data-selection-edges] { background: var(--mt-navy-50); box-shadow: none; }
@@ -180,11 +201,25 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
 .wb-week__table .wb-week__cell--selected[data-selection-edges~="right"] { border-right: 1.5px solid var(--mt-navy); }
 .wb-week__table .wb-week__cell--selected[data-selection-edges~="bottom"] { border-bottom: 1.5px solid var(--mt-navy); }
 .wb-week__table .wb-week__cell--selected[data-selection-edges~="left"] { border-left: 1.5px solid var(--mt-navy); }
-.wb-week__table tfoot td { height: 42px; padding: var(--sp-2) var(--sp-3); text-align: center; background: var(--bg-surface); border-bottom: 0; }
-.wb-week__table:not(:has(tfoot)) tbody tr:last-child > * { border-bottom: 0; }
+.wb-week__table tbody tr:last-child > * { border-bottom: 0; }
+.wb-week__table tfoot td { height: 42px; padding: 0; text-align: center; background: var(--bg-surface); border-top: 1px solid var(--border-grid); border-bottom: 0; }
+.wb-week__table tfoot td > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 42px;
+  padding: var(--sp-2) var(--sp-3);
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.wb-week__table tfoot td > button:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg-1); }
 .wb-week--compact .wb-week__heading-column { width: 108px; }
 .wb-week--compact .wb-week__narrow-column { width: 48px; }
 .wb-week--compact { --wb-week-row-height: 50px; --wb-week-content-padding: var(--sp-2); }
 .wb-week--compact .wb-week__scroll { max-height: 288px; }
 .wb-week--compact .wb-week__table tbody th { padding: var(--sp-2); line-height: 16px; }
-.wb-week--compact .wb-week__table tfoot td { position: sticky; bottom: 0; z-index: 2; height: 32px; padding: var(--sp-1) var(--sp-3); }
+.wb-week--compact .wb-week__row--accent > th { padding-left: 13px; }
+.wb-week--compact .wb-week__row--accent > th::before { top: 9px; bottom: 9px; }
+.wb-week--compact .wb-week__table tfoot td { position: sticky; bottom: 0; z-index: 2; height: 32px; padding: 0; }
+.wb-week--compact .wb-week__table tfoot td > button { min-height: 32px; padding: var(--sp-1) var(--sp-3); }

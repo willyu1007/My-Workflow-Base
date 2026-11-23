@@ -719,7 +719,7 @@
 .wb-topbar__spacer { flex: 1; }
 .wb-search-trigger {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 30px; padding: 0 8px 0 10px;
+  height: 30px; padding: 0 12px 0 10px;
   border: 1px solid var(--border-2); border-radius: var(--r-pill);
   background: var(--bg-surface); color: var(--fg-3);
   font-family: inherit; font-size: 12px; line-height: 1;
@@ -728,14 +728,9 @@
 }
 .wb-search-trigger:hover { border-color: var(--border-3); background: var(--bg-hover); color: var(--fg-1); }
 .wb-search-trigger:focus-visible { outline: 2px solid var(--mt-navy); outline-offset: 2px; }
-.wb-search-trigger__kbd {
-  padding: 2px 5px; border: 1px solid var(--border-1); border-radius: var(--r-sm);
-  background: var(--bg-sunken); color: var(--fg-3);
-  font-family: var(--font-mono); font-size: 11px; line-height: 1;
-}
 @media (max-width: 920px) {
   .wb-search-trigger { width: 30px; height: 30px; padding: 0; justify-content: center; border-color: transparent; background: transparent; border-radius: var(--r-md); }
-  .wb-search-trigger__label, .wb-search-trigger__kbd { display: none; }
+  .wb-search-trigger__label { display: none; }
 }
 /* Topbar dropdown (Menu) */
 .wb-menu2 { position: relative; }
@@ -1291,13 +1286,30 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 /* ============================================================
    EntityTable (List paradigm, table presentation, domain-agnostic)
    ============================================================ */
-.wb-table-wrap { width: 100%; overflow-x: auto; }
-.wb-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
-.wb-table__th {
-  text-align: left; padding: 0 14px 10px; white-space: nowrap;
-  font-size: 12px; font-weight: 600;
-  color: var(--fg-3); border-bottom: 1px solid var(--border-2);
+.wb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
 }
+.wb-card .wb-table-wrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.wb-table { width: 100%; min-width: 560px; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.wb-table__th {
+  text-align: left; padding: 10px 14px; white-space: nowrap;
+  font-size: 12px; font-weight: 600;
+  color: var(--fg-2); background: var(--bg-mid); border-bottom: 1px solid var(--border-2);
+}
+.wb-table thead th:first-child { border-top-left-radius: calc(var(--r-lg) - 1px); }
+.wb-table thead th:last-child { border-top-right-radius: calc(var(--r-lg) - 1px); }
+.wb-card .wb-table thead th:first-child,
+.wb-card .wb-table thead th:last-child { border-radius: 0; }
 /* Sortable header is a real button (keyboard reachable). */
 .wb-table__sortbtn {
   display: inline-flex; align-items: center; gap: 4px;
@@ -1308,11 +1320,11 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 .wb-table__sortbtn:hover { color: var(--fg-1); }
 .wb-table__sortbtn:focus-visible { outline: 2px solid var(--mt-navy-300); outline-offset: 2px; border-radius: 3px; }
 .wb-table__sort { display: inline-flex; vertical-align: middle; color: var(--mt-navy); }
-.wb-table__row { border-bottom: 1px solid var(--border-1); transition: background var(--t-fast) var(--ease-out); }
-.wb-table__row:last-child { border-bottom: 0; }
+.wb-table__row td { border-bottom: 1px solid var(--border-1); transition: background var(--t-fast) var(--ease-out); }
+.wb-table__row:last-child td { border-bottom: 0; }
 /* Hover + keyboard affordance only when the row actually navigates. */
 .wb-table__row--link { cursor: pointer; }
-.wb-table__row--link:hover { background: color-mix(in oklab, var(--mt-navy) 4%, transparent); }
+.wb-table__row--link:hover td { background: color-mix(in oklab, var(--mt-navy) 4%, transparent); }
 .wb-table__row--link:focus-visible { outline: 2px solid var(--mt-navy-300); outline-offset: -2px; }
 .wb-table td { padding: 11px 14px; color: var(--fg-1); vertical-align: middle; }
 .wb-table__cell--end { text-align: right; }

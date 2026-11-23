@@ -317,7 +317,7 @@
         },
         {
           "var": "--border-grid",
-          "value": "rgba(24, 24, 27, 0.085)",
+          "value": "rgba(24, 24, 27, 0.11)",
           "comment": "table / week grid hairline"
         },
         {
