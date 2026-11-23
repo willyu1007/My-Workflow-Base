@@ -3,7 +3,7 @@
 import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from "react";
 import {createPortal} from "react-dom";
 
-type MenuProps = Readonly<{label: string; children: ReactNode}> & (
+type MenuProps = Readonly<{label: string; children: ReactNode; popClassName?: string}> & (
   Readonly<{mode?: "trigger"; trigger: ReactNode; align?: "start" | "end"; compact?: boolean; portal?: boolean}>
   | Readonly<{mode: "context"; point: {x: number; y: number}; open: boolean; onOpenChange(open: boolean): void}>
 );
@@ -18,7 +18,7 @@ export function Menu(props: MenuProps): React.ReactElement {
   const [triggerOpen, setTriggerOpen] = useState(false);
   const [host, setHost] = useState<HTMLElement | null>(null);
   const context = props.mode === "context";
-  const portalled = context || props.portal === true;
+  const portalled = context || props.portal !== false;
   const open = context ? props.open : triggerOpen;
   const root = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null);
   const initiator = useRef<HTMLElement | null>(null);
@@ -101,7 +101,7 @@ export function Menu(props: MenuProps): React.ReactElement {
     return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey);};
   }, [open, context, setOpen]);
 
-  const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${portalled ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}`}
+  const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${portalled ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}
     role="menu" aria-label={props.label} onClick={() => {
       setOpen(false);
       // A selected item unmounts before a consumer dialog captures its return focus.

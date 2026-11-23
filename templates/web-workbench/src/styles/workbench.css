@@ -22,12 +22,13 @@
 }
 .wb-quiet--sm { padding: 16px; border-radius: var(--r-lg); }
 
-/* Segmented pill toggle — replaces underline tabs / dividers. */
+/* Segmented pill toggle — sunken neutral track + raised bordered white keycap. */
 .wb-segmented {
   display: inline-flex;
   gap: 2px;
   padding: 3px;
   background: var(--bg-sunken);
+  border: 1px solid var(--border-1);
   border-radius: var(--r-pill);
   max-width: 100%;
   overflow-x: auto;
@@ -36,22 +37,25 @@
 .wb-segmented::-webkit-scrollbar { display: none; }
 .wb-segmented__item {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 13px;
   border-radius: var(--r-pill);
   font-size: 13px; font-weight: 500;
   color: var(--fg-2);
-  background: transparent; border: 0; cursor: pointer;
+  background: transparent; border: 1px solid transparent; cursor: pointer;
   white-space: nowrap;
-  border-bottom: 0 !important;
-  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  border-bottom: 1px solid transparent !important;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
 .wb-segmented__item:hover { color: var(--fg-1); }
 .wb-segmented__item[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
 .wb-segmented__item--active {
   background: var(--bg-surface);
+  border-color: var(--border-2);
+  border-bottom-color: var(--border-2) !important;
   color: var(--fg-1); font-weight: 600;
   box-shadow: var(--shadow-xs);
 }
+.wb-segmented__item--active > svg { color: var(--mt-navy-500); }
 .wb-segmented__count { font-size: var(--caption-size); font-family: var(--font-mono); color: var(--fg-2); font-weight: 500; }
 .wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; }
 .wb-segmented__item--active .wb-segmented__count { color: var(--mt-navy-500); }
@@ -303,10 +307,17 @@
   box-shadow: var(--shadow-md);
 }
 .wb-rail__fly-head {
-  padding: 4px 10px 6px;
-  font-size: var(--caption-size);
+  padding: 6px 12px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-1);
+  font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
+}
+.wb-rail__fly .wb-nav__item {
+  padding: 0 12px;
+  min-height: 32px;
 }
 
 /* Optional 228px middle selection column (#F9F9FA). */
@@ -464,11 +475,17 @@
 .wb-nav__groups { display: flex; flex-direction: column; gap: 16px; }
 .wb-nav__sep { height: 6px; }
 .wb-nav__group { display: flex; flex-direction: column; gap: 3px; }
-.wb-nav__list { display: flex; flex-direction: column; gap: 3px; }
+.wb-nav__list {
+  display: flex; flex-direction: column; gap: 2px;
+  margin-left: 13px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-1);
+}
 .wb-nav__group-label {
-  font-size: var(--caption-size); font-weight: 600;
+  font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
-  margin: 0; padding: 2px 8px 4px;
+  margin: 0; padding: 4px 8px;
 }
 .wb-nav__group-toggle {
   display: flex; align-items: center; gap: 5px;
@@ -495,7 +512,7 @@
   position: relative;
   transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
 }
-.wb-nav__item--noicon { padding-left: 13px; }
+.wb-nav__item--noicon { padding-left: 10px; min-height: 32px; }
 .wb-nav__item:hover { background: var(--bg-hover); color: var(--fg-1); }
 /* Plan 1: L2 pure-white elevated active card + sleek 2px cobalt left bar aligned to card padding. */
 .wb-nav__item--active {
@@ -735,15 +752,16 @@
 /* Topbar dropdown (Menu) */
 .wb-menu2 { position: relative; }
 .wb-menu2__btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  height: 30px; min-width: 30px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; min-width: 32px; padding: 4px 10px;
   border: 0; background: transparent; border-radius: var(--r-md);
   color: var(--fg-2); font-size: 13px; font-weight: 500; cursor: pointer;
   transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
-.wb-menu2__btn:hover { background: var(--mt-sand); color: var(--fg-1); }
+.wb-menu2__btn:hover { background: var(--bg-hover); color: var(--fg-1); }
 .wb-menu2__btn--on { background: var(--mt-sand); color: var(--fg-1); }
-.wb-menu2__btn--compact { height: 24px; min-width: 24px; padding: 0 4px; }
+.wb-menu2__btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
+.wb-menu2__btn--compact { min-height: 24px; height: 24px; min-width: 24px; padding: 0 6px; }
 .wb-menu2__pop { position: absolute; top: calc(100% + 6px); z-index: 60; }
 .wb-menu2__pop--end { right: 0; }
 .wb-menu2__pop--start { left: 0; }
@@ -1348,17 +1366,21 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
    ============================================================ */
 .wb-empty {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; gap: 6px;
-  padding: 32px 24px;
+  text-align: center; gap: 8px;
+  padding: 56px 24px;
   color: var(--fg-3);
 }
 .wb-empty__icon {
-  width: 32px; height: 32px; border-radius: var(--r-md);
+  width: 44px; height: 44px; border-radius: 12px;
   display: inline-flex; align-items: center; justify-content: center;
-  color: var(--mt-navy-300);
+  background: var(--bg-mid);
+  border: 1px solid var(--border-1);
+  color: var(--fg-3);
+  margin-bottom: 4px;
 }
-.wb-empty__title { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--fg-1); margin: 0; }
-.wb-empty__desc { font-size: 13px; color: var(--fg-3); margin: 0; max-width: 42ch; line-height: 1.55; }
+.wb-empty__title { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--fg-1); margin: 0; }
+.wb-empty__desc { font-size: 13px; color: var(--fg-3); margin: 0; max-width: 36ch; line-height: 1.55; }
+.wb-empty__action { margin-top: 8px; }
 
 /* ============================================================
    Drawer + modal
@@ -1437,13 +1459,17 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   padding: 16px 22px;
   background: var(--bg-sunken);
 }
+.wb-drawer:focus, .wb-dialog:focus { outline: none; }
 .wb-iconbtn {
   width: 32px; height: 32px; border-radius: var(--r-sm);
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: 0; cursor: pointer; color: var(--fg-3);
   flex-shrink: 0;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
-.wb-iconbtn:hover { background: var(--mt-sand); color: var(--fg-1); }
+.wb-iconbtn > svg { flex-shrink: 0; display: block; }
+.wb-iconbtn:hover { background: var(--bg-hover); color: var(--fg-1); }
+.wb-iconbtn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 
 /* ============================================================
    Floating companion (FloatingPanel)

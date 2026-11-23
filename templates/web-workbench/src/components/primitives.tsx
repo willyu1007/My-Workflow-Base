@@ -107,7 +107,7 @@ export function EmptyState({
       {icon && <span className="wb-empty__icon">{icon}</span>}
       <h3 className="wb-empty__title">{title}</h3>
       {desc && <p className="wb-empty__desc">{desc}</p>}
-      {action && <div style={{ marginTop: 4 }}>{action}</div>}
+      {action && <div className="wb-empty__action">{action}</div>}
     </div>
   );
 }

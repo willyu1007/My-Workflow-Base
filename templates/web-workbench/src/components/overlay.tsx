@@ -169,13 +169,25 @@ export function getVisibleTabbables(container: HTMLElement): HTMLElement[] {
   });
 }
 
-function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawerId?: string): void {
+function usePanelFocus(
+  open: boolean,
+  ref: RefObject<HTMLElement | null>,
+  drawerId?: string,
+  previousOverride?: RefObject<Element | null>,
+): void {
   useEffect(() => {
     const panel = ref.current;
     if (!open || !panel) return;
-    const previous = document.activeElement;
+    const previous = previousOverride?.current ?? document.activeElement;
     const controls = () => getVisibleTabbables(panel);
-    controls()[0]?.focus();
+    // Honor an explicit autofocus control (e.g. CommandPalette search); otherwise land on the
+    // dialog/drawer container itself so Safari never paints a blurry focus halo on a header button.
+    const autoTarget = panel.querySelector<HTMLElement>("[autofocus]:not([disabled])");
+    if (autoTarget && controls().includes(autoTarget)) {
+      autoTarget.focus();
+    } else {
+      panel.focus({ preventScroll: true });
+    }
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || event.defaultPrevented) return;
       const topDialog = Array.from(document.querySelectorAll('.wb-dialog[open]')).at(-1);
@@ -186,7 +198,7 @@ function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawer
       if (active instanceof Element && active.closest("[data-wb-float]")) return;
       const candidates = controls(), first = candidates[0], last = candidates.at(-1);
       if (!first || !last) return;
-      if (!panel.contains(active) || (event.shiftKey ? active === first : active === last)) {
+      if (active === panel || !panel.contains(active) || (event.shiftKey ? active === first : active === last)) {
         event.preventDefault();
         (event.shiftKey ? last : first).focus();
       }
@@ -196,7 +208,7 @@ function usePanelFocus(open: boolean, ref: RefObject<HTMLElement | null>, drawer
       document.removeEventListener("keydown", onKey);
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, [open, ref, drawerId]);
+  }, [open, ref, drawerId, previousOverride]);
 }
 
 export interface DirtyClosePrompt {
@@ -301,6 +313,7 @@ export function Drawer(props: PanelProps): React.ReactElement | null {
     >
       <div
         ref={panel}
+        tabIndex={-1}
         className={`wb-drawer${props.width === "wide" ? " wb-drawer--wide" : ""}`}
         role="dialog"
         aria-modal="true"
@@ -354,6 +367,7 @@ export interface DialogProps extends Pick<PanelProps, "open" | "title" | "onClos
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
 export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, variant = "default" }: DialogProps): React.ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
+  const openerFocus = useRef<Element | null>(null);
   const continueBtn = useRef<HTMLButtonElement>(null);
   const preGuardFocus = useRef<HTMLElement | null>(null);
   const prevConfirming = useRef(false);
@@ -399,10 +413,11 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
     onClose();
   };
 
-  usePanelFocus(open, dialog);
   useEffect(() => {
     const element = dialog.current;
     if (!open || !element) return;
+    // Capture focus BEFORE showModal(), because native showModal() moves focus into the dialog.
+    openerFocus.current = document.activeElement;
     element.showModal();
     openDialogStack.push(element);
     notifyDialogListeners();
@@ -413,6 +428,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
       notifyDialogListeners();
     };
   }, [open]);
+  usePanelFocus(open, dialog, undefined, openerFocus);
   if (!open) return null;
   const usesDirtyGuard = dirty !== undefined;
   const dialogClass = variant === "command"
@@ -420,7 +436,7 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
     : variant === "form"
       ? "wb-dialog wb-dialog--form"
       : "wb-dialog";
-  return <dialog ref={dialog} className={dialogClass} aria-label={title}
+  return <dialog ref={dialog} tabIndex={-1} className={dialogClass} aria-label={title}
     onCompositionStart={() => { composing.current = true; }}
     onCompositionEnd={() => { composing.current = false; }}
     onCancel={event => {

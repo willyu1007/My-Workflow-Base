@@ -32,7 +32,7 @@ it("keeps a portalled trigger menu outside scrolling content and restores focus 
   const user = userEvent.setup();
   const selected=vi.fn();
   render(<div data-testid="scroll" style={{overflow:"auto",width:116}}>
-    <Menu label="普通菜单" trigger="…"><button role="menuitem">普通编辑</button></Menu><Menu portal label="更多" trigger="…">
+    <Menu portal={false} label="普通菜单" trigger="…"><button role="menuitem">普通编辑</button></Menu><Menu label="更多" trigger="…">
     <button role="menuitem" onClick={selected}>编辑</button></Menu></div>);
   await user.click(screen.getByRole("button",{name:"普通菜单"}));
   expect(screen.getByTestId("scroll").contains(screen.getByRole("menu"))).toBe(true);

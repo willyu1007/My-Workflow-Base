@@ -20,6 +20,9 @@ it("BA-33 Drawer 正确接收焦点，并在关闭后恢复焦点", async () => 
   const user = userEvent.setup(); render(<Example />);
   const opener = screen.getByRole("button", { name: "打开资料" });
   await user.click(opener);
+  // Initial focus lands on the dialog panel itself (avoiding Safari header focus halo); Tab enters first control.
+  expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "资料" }));
+  await user.keyboard("{Tab}");
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "关闭" }));
   expect(opener.hasAttribute("inert")).toBe(true);
   await user.keyboard("{Escape}");
