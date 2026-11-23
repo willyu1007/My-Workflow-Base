@@ -57,3 +57,30 @@ it("supports controlled multiple selection without selecting on focus", async ()
   expect(screen.getByRole("option", {name: "撕纸", selected: true})).toBeTruthy();
   expect(screen.getAllByRole("option", {selected: false})).toHaveLength(2);
 });
+
+it("lets modified Enter (Ctrl/Meta+Enter) bubble to enclosing commit shortcuts without toggling the focused option", async () => {
+  const user = userEvent.setup();
+  const select = vi.fn();
+  const onParentSubmit = vi.fn();
+  render(
+    <div onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) onParentSubmit(); }}>
+      <SelectionList
+        label="候选活动"
+        selectedId={null}
+        selectedIds={["a"]}
+        onSelect={select}
+        empty="暂无活动"
+        items={[{ id: "a", title: "画画" }, { id: "b", title: "撕纸" }]}
+      />
+    </div>,
+  );
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole("option", { name: "画画" }));
+  await user.keyboard("{Control>}{Enter}{/Control}");
+  await user.keyboard("{Meta>}{Enter}{/Meta}");
+  expect(select).not.toHaveBeenCalled();
+  expect(onParentSubmit).toHaveBeenCalledTimes(2);
+  // Plain Enter still toggles the focused option cleanly.
+  await user.keyboard("{Enter}");
+  expect(select).toHaveBeenCalledExactlyOnceWith("a");
+});

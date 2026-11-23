@@ -49,6 +49,12 @@ export function SelectionList({ label, items, selectedId, selectedIds, maxVisibl
       case "Home": next = 0; break;
       case "End": next = enabled.length - 1; break;
       case "Enter":
+        // Modified Enter (⌘/Ctrl+Enter) belongs to enclosing dialog/popover commit shortcuts.
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onSelect(id);
+        return;
       case " ":
         event.preventDefault();
         event.stopPropagation();
