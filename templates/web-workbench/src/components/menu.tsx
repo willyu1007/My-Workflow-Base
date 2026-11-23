@@ -16,7 +16,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 export function Menu(props: MenuProps): React.ReactElement {
   const [triggerOpen, setTriggerOpen] = useState(false);
-  const [host, setHost] = useState<HTMLElement | null>(null);
+  const [host, setHost] = useState<HTMLElement | "inline" | null>(null);
   const context = props.mode === "context";
   const portalled = context || props.portal !== false;
   const open = context ? props.open : triggerOpen;
@@ -25,8 +25,12 @@ export function Menu(props: MenuProps): React.ReactElement {
   const setOpen = context ? props.onOpenChange : setTriggerOpen;
 
   useLayoutEffect(() => {
+    if (!portalled || !open) { setHost(null); return; }
     // A body portal is inert outside a native modal; use this menu's own dialog.
-    setHost(portalled && open ? root.current?.closest("dialog") ?? document.body : null);
+    // Fall back inline only when mounted in a headless tree (e.g. react-test-renderer) without a real DOM node.
+    const el = root.current;
+    const mounted = typeof Element !== "undefined" && el instanceof Element && el.isConnected;
+    setHost(mounted ? el.closest("dialog") ?? document.body : "inline");
   }, [portalled, open]);
 
   useLayoutEffect(() => {
@@ -37,7 +41,7 @@ export function Menu(props: MenuProps): React.ReactElement {
   }, [open, context, host]);
 
   useLayoutEffect(() => {
-    if (!portalled || !open || !host) return;
+    if (!portalled || !open || !host || host === "inline") return;
     const position = () => {
       const element = pop.current; if (!element) return;
       const {width, height} = element.getBoundingClientRect();
@@ -54,11 +58,12 @@ export function Menu(props: MenuProps): React.ReactElement {
       element.style.top = `${Math.max(8, Math.min(y + height > window.innerHeight - 8 ? above : y, window.innerHeight - height - 8))}px`;
     };
     position();
-    const observer = new ResizeObserver(position); if (pop.current) observer.observe(pop.current);
-    if (!context && root.current) observer.observe(root.current);
-    window.addEventListener("resize", position);
-    if (!context) window.addEventListener("scroll", position, true);
-    return () => {observer.disconnect(); window.removeEventListener("resize", position); window.removeEventListener("scroll", position, true);};
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(position) : null;
+    if (observer && pop.current) observer.observe(pop.current);
+    if (observer && !context && root.current) observer.observe(root.current);
+    window.addEventListener?.("resize", position);
+    if (!context) window.addEventListener?.("scroll", position, true);
+    return () => {observer?.disconnect(); window.removeEventListener?.("resize", position); window.removeEventListener?.("scroll", position, true);};
   }, [portalled, context, open, host, context ? props.point.x : 0, context ? props.point.y : 0, context ? null : props.align]);
 
   useEffect(() => {
@@ -101,15 +106,16 @@ export function Menu(props: MenuProps): React.ReactElement {
     return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey);};
   }, [open, context, setOpen]);
 
-  const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${portalled ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}
+  const floating = portalled && host !== "inline";
+  const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${floating ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}
     role="menu" aria-label={props.label} onClick={() => {
       setOpen(false);
       // A selected item unmounts before a consumer dialog captures its return focus.
-      if (portalled && !context && pop.current?.contains(document.activeElement)) root.current?.querySelector("button")?.focus();
+      if (floating && !context && pop.current?.contains(document.activeElement)) root.current?.querySelector("button")?.focus();
     }}>{props.children}</div> : null;
   return <div className="wb-menu2" ref={root}>
     {!context && <button type="button" className={`wb-menu2__btn${props.compact ? " wb-menu2__btn--compact" : ""}${open ? " wb-menu2__btn--on" : ""}`}
       aria-haspopup="menu" aria-expanded={open} aria-label={props.label} onClick={() => setOpen(!open)}>{props.trigger}</button>}
-    {portalled && popup ? host && createPortal(popup, host) : popup}
+    {!portalled ? popup : popup && host === "inline" ? popup : popup && host !== null && host !== "inline" ? createPortal(popup, host) : null}
   </div>;
 }
