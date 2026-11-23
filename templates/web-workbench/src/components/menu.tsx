@@ -4,7 +4,7 @@ import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from "reac
 import {createPortal} from "react-dom";
 
 type MenuProps = Readonly<{label: string; children: ReactNode; popClassName?: string}> & (
-  Readonly<{mode?: "trigger"; trigger: ReactNode; align?: "start" | "end"; compact?: boolean; portal?: boolean}>
+  Readonly<{mode?: "trigger"; trigger: ReactNode; align?: "start" | "end"; compact?: boolean; variant?: "ghost" | "button"; portal?: boolean}>
   | Readonly<{mode: "context"; point: {x: number; y: number}; open: boolean; onOpenChange(open: boolean): void}>
 );
 
@@ -114,7 +114,7 @@ export function Menu(props: MenuProps): React.ReactElement {
       if (floating && !context && pop.current?.contains(document.activeElement)) root.current?.querySelector("button")?.focus();
     }}>{props.children}</div> : null;
   return <div className="wb-menu2" ref={root}>
-    {!context && <button type="button" className={`wb-menu2__btn${props.compact ? " wb-menu2__btn--compact" : ""}${open ? " wb-menu2__btn--on" : ""}`}
+    {!context && <button type="button" className={`wb-menu2__btn${props.variant === "button" ? " wb-menu2__btn--button" : ""}${props.compact ? " wb-menu2__btn--compact" : ""}${open ? " wb-menu2__btn--on" : ""}`}
       aria-haspopup="menu" aria-expanded={open} aria-label={props.label} onClick={() => setOpen(!open)}>{props.trigger}</button>}
     {!portalled ? popup : popup && host === "inline" ? popup : popup && host !== null && host !== "inline" ? createPortal(popup, host) : null}
   </div>;
