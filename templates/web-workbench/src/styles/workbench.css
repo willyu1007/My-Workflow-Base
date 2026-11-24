@@ -725,9 +725,8 @@
   .wb-shell--with-mid > .wb-main { grid-column: 1; height: auto; overflow: visible; }
   .wb-topbar {
     position: sticky; top: 0; z-index: 40;
-    background: color-mix(in oklab, var(--bg-canvas) 88%, transparent);
-    backdrop-filter: saturate(180%) blur(8px);
-    -webkit-backdrop-filter: saturate(180%) blur(8px);
+    background: var(--bg-canvas);
+    border-bottom: 1px solid var(--border-1);
   }
 }
 @media (max-width: 640px) {

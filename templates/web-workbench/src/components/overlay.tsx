@@ -226,7 +226,12 @@ function usePanelFocus(
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected && !previous.closest("[inert]")) {
+        previous.focus();
+      } else if (previous instanceof HTMLElement && previous.closest(".wb-mid")) {
+        const midOpener = document.querySelector<HTMLElement>(".wb-mid-burger:not([disabled])");
+        if (midOpener && !midOpener.closest("[inert]")) midOpener.focus();
+      }
     };
   }, [open, ref, drawerId, previousOverride]);
 }

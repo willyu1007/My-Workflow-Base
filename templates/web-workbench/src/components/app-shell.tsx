@@ -191,7 +191,7 @@ export function AppShell({
     const controls = () => getVisibleTabbables(aside);
     controls()[0]?.focus();
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".wb-menu2__pop")) {
+      if (e.key === "Escape" && !e.isComposing && !e.defaultPrevented && !document.querySelector(".wb-menu2__pop")) {
         e.preventDefault();
         closeMobileMid();
         return;

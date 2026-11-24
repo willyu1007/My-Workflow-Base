@@ -20,7 +20,7 @@ export function CellIdentity({
 }): React.ReactElement {
   return (
     <div className="wb-tcell-id">
-      {avatar != null && <span className="mt-avatar wb-avatar-row">{avatar}</span>}
+      {avatar != null && <span className="mt-avatar wb-avatar-row" aria-hidden="true">{avatar}</span>}
       <div className="wb-tcell-id__main">
         <span className="wb-tcell-id__name">{name}</span>
         {sub != null && <span className="wb-mono wb-hint">{sub}</span>}
