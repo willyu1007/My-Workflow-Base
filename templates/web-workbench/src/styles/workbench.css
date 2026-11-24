@@ -74,6 +74,7 @@
    App shell — unified 60px/208px left nav + optional mid rail (--wb-mid-width) + pure workspace
    ============================================================ */
 .wb-shell {
+  --wb-topbar-sticky-h: 0px;
   display: grid;
   grid-template-columns: 60px minmax(0, 1fr);
   height: 100dvh;
@@ -98,6 +99,7 @@
   .wb-shell--with-mid.wb-shell--expanded,
   .wb-shell--with-mid.wb-shell--mid-collapsed,
   .wb-shell--with-mid.wb-shell--expanded.wb-shell--mid-collapsed {
+    --wb-topbar-sticky-h: 48px;
     grid-template-columns: 1fr;
     height: auto;
     overflow: visible;
@@ -401,7 +403,8 @@
     transition: transform var(--t-base) var(--ease-out), visibility 0s linear var(--t-base);
   }
   .wb-shell--mid-collapsed .wb-mid { opacity: 1; pointer-events: none; }
-  .wb-mid--mobile-open {
+  .wb-mid--mobile-open,
+  .wb-shell--mid-collapsed .wb-mid.wb-mid--mobile-open {
     pointer-events: auto;
     visibility: visible;
     box-shadow: var(--shadow-xl);
