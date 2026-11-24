@@ -103,6 +103,7 @@ export function Sidebar({
   accountName,
   accountMenuItems,
   signOutHref,
+  onSignOut,
 }: {
   readonly open: boolean;
   readonly mobile?: boolean;
@@ -114,6 +115,7 @@ export function Sidebar({
   readonly accountName: string;
   readonly accountMenuItems?: readonly AccountMenuItem[];
   readonly signOutHref?: string;
+  readonly onSignOut?: () => void;
 }): React.ReactElement {
   const pathname = usePathname();
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
@@ -665,6 +667,7 @@ export function Sidebar({
             collapsed={!effectiveExpanded}
             {...(accountMenuItems ? { items: accountMenuItems } : {})}
             {...(signOutHref ? { signOutHref } : {})}
+            {...(onSignOut ? { onSignOut } : {})}
           />
         </div>
       </aside>

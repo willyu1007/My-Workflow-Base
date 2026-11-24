@@ -1,14 +1,21 @@
-import { useState } from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState, type ReactNode } from "react";
+import { act, fireEvent, render as rtlRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ShellNav } from "../src/contracts/shell-nav.js";
 import { AppShell } from "../src/components/app-shell.js";
 import { Menu } from "../src/components/menu.js";
+import { WorkbenchRouterProvider, type WorkbenchRouterAdapter } from "../src/components/nav.js";
 
-vi.mock("next/navigation", () => ({
+const testAdapter: WorkbenchRouterAdapter = {
+  Link: ({ href, ...rest }) => <a href={href} {...rest} />,
   usePathname: () => "/nurture/family-care",
-}));
+  navigate: () => {},
+};
+
+function render(ui: ReactNode) {
+  return rtlRender(<WorkbenchRouterProvider adapter={testAdapter}>{ui}</WorkbenchRouterProvider>);
+}
 
 const nav: ShellNav = {
   brand: { name: "晨光里托育园" },

@@ -1,10 +1,19 @@
-import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { render as rtlRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
+import { WorkbenchRouterProvider, type WorkbenchRouterAdapter } from "../src/components/nav.js";
 import { SceneNav } from "../src/components/scene.js";
 
-const route = vi.hoisted(() => ({ pathname: "/workspace" }));
-vi.mock("next/navigation.js", () => ({ usePathname: () => route.pathname }));
+const route = { pathname: "/workspace" };
+const testAdapter: WorkbenchRouterAdapter = {
+  Link: ({ href, ...rest }) => <a href={href} {...rest} />,
+  usePathname: () => route.pathname,
+  navigate: () => {},
+};
+function render(ui: ReactNode) {
+  return rtlRender(<WorkbenchRouterProvider adapter={testAdapter}>{ui}</WorkbenchRouterProvider>);
+}
 beforeEach(() => { route.pathname = "/workspace"; });
 
 const items = [
@@ -39,7 +48,7 @@ it("keeps link focus and native keyboard activation while the controlled view ch
   await user.tab();
   await user.tab();
   expect(document.activeElement).toBe(records);
-  rerender(<SceneNav items={items} activeHref={items[1]!.href} appearance="navy" />);
+  rerender(<WorkbenchRouterProvider adapter={testAdapter}><SceneNav items={items} activeHref={items[1]!.href} appearance="navy" /></WorkbenchRouterProvider>);
   expect(document.activeElement).toBe(records);
   expect(screen.getByRole("link", { current: "page" })).toBe(records);
   await user.keyboard("{Enter}");
@@ -51,9 +60,9 @@ it("allows an explicit unmatched or empty href without falling back to the pathn
   const { rerender } = render(<SceneNav items={routeItems} activeHref="/missing" />);
   expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
 
-  rerender(<SceneNav items={routeItems} activeHref="" />);
+  rerender(<WorkbenchRouterProvider adapter={testAdapter}><SceneNav items={routeItems} activeHref="" /></WorkbenchRouterProvider>);
   expect(screen.queryAllByRole("link", { current: "page" })).toHaveLength(0);
 
-  rerender(<SceneNav items={routeItems} />);
+  rerender(<WorkbenchRouterProvider adapter={testAdapter}><SceneNav items={routeItems} /></WorkbenchRouterProvider>);
   expect(screen.getByRole("link", { current: "page" }).textContent).toBe("Workspace");
 });

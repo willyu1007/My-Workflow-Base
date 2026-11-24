@@ -1,18 +1,82 @@
 /**
- * nav.tsx — the ONLY framework touchpoint in this kit.
+ * nav.tsx — the ONLY router touchpoint in this kit.
  *
- * Every component routes through these three exports instead of importing a
- * router directly. To port the kit off Next.js (to Vite + react-router, Remix,
- * TanStack Router, …), reimplement just this file — the rest of the kit is
- * framework-agnostic.
+ * Framework-agnostic by default: components consume `Link`, `usePathname`,
+ * `useActiveRoute`, and `useNavigate` through `WorkbenchRouterContext`.
+ *
+ * - Without a provider, falls back to plain `<a href>`, `window.location.pathname`,
+ *   and `window.location.assign(href)` — works in static renders, unit tests, and
+ *   plain browser pages with zero Next.js dependency.
+ * - Next.js hosts wrap their root layout with `<NextWorkbenchRouterProvider>` from
+ *   `@willyu1007/web-workbench/next`.
+ * - Vite / SPA / Remix / TanStack Router hosts wrap their app root with
+ *   `<WorkbenchRouterProvider adapter={...}>`.
  */
 "use client";
 
-import NextLink from "next/link.js";
-import { usePathname, useRouter } from "next/navigation.js";
+import {
+  createContext,
+  useContext,
+  type AnchorHTMLAttributes,
+  type ComponentType,
+  type Context,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
-/** Client-side link. Swap to your router's link component when porting. */
-export const Link = NextLink;
+export type WorkbenchLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+  readonly href: string;
+};
+
+export interface WorkbenchRouterAdapter {
+  readonly Link: ComponentType<WorkbenchLinkProps>;
+  readonly usePathname: () => string;
+  readonly navigate: (href: string) => void;
+}
+
+function BrowserLink({ href, ...rest }: WorkbenchLinkProps): ReactElement {
+  return <a href={href} {...rest} />;
+}
+
+const DEFAULT_ADAPTER: WorkbenchRouterAdapter = {
+  Link: BrowserLink,
+  usePathname: () => (typeof window !== "undefined" ? window.location.pathname : "/"),
+  navigate: (href) => {
+    if (typeof window !== "undefined") window.location.assign(href);
+  },
+};
+
+const ROUTER_CONTEXT_KEY = Symbol.for("@willyu1007/web-workbench/RouterContext");
+type RouterContextGlobal = typeof globalThis & {
+  [ROUTER_CONTEXT_KEY]?: Context<WorkbenchRouterAdapter>;
+};
+const RouterContext: Context<WorkbenchRouterAdapter> =
+  (globalThis as RouterContextGlobal)[ROUTER_CONTEXT_KEY] ??
+  ((globalThis as RouterContextGlobal)[ROUTER_CONTEXT_KEY] =
+    createContext<WorkbenchRouterAdapter>(DEFAULT_ADAPTER));
+
+/** Inject a host router (Next.js, History API SPA, React Router, etc.) into all kit components. */
+export function WorkbenchRouterProvider({
+  adapter,
+  children,
+}: {
+  readonly adapter: WorkbenchRouterAdapter;
+  readonly children: ReactNode;
+}): ReactElement {
+  return <RouterContext.Provider value={adapter}>{children}</RouterContext.Provider>;
+}
+
+/** Client-side link delegated to the active `WorkbenchRouterProvider` (or plain `<a>` fallback). */
+export function Link(props: WorkbenchLinkProps): ReactElement {
+  const { Link: Impl } = useContext(RouterContext);
+  return <Impl {...props} />;
+}
+
+/** Raw current pathname — for shell active-route / breadcrumb derivation. */
+export function usePathname(): string {
+  const { usePathname: readPathname } = useContext(RouterContext);
+  return readPathname();
+}
 
 /** Active-route predicate for nav highlighting (exact or path-prefix match). */
 export function useActiveRoute(): (href: string) => boolean {
@@ -22,9 +86,6 @@ export function useActiveRoute(): (href: string) => boolean {
 
 /** Imperative navigate, e.g. whole-row click → detail. */
 export function useNavigate(): (href: string) => void {
-  const router = useRouter();
-  return (href) => router.push(href);
+  const { navigate } = useContext(RouterContext);
+  return navigate;
 }
-
-/** Raw current pathname — for shell active-route / breadcrumb derivation. */
-export { usePathname };

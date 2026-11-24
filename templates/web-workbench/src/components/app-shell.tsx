@@ -54,6 +54,7 @@ export function AppShell({
   badges = {},
   accountMenuItems,
   signOutHref,
+  onSignOut,
   onSearch,
   topbarActions,
   midRail,
@@ -72,6 +73,7 @@ export function AppShell({
   readonly badges?: Readonly<Record<string, number>>;
   readonly accountMenuItems?: readonly AccountMenuItem[];
   readonly signOutHref?: string;
+  readonly onSignOut?: () => void;
   readonly onSearch?: () => void;
   /** Optional right-aligned topbar utility controls (e.g. search field, assistant, notifications). */
   readonly topbarActions?: ReactNode;
@@ -279,6 +281,7 @@ export function AppShell({
           accountName={accountName}
           {...(accountMenuItems ? { accountMenuItems } : {})}
           {...(signOutHref ? { signOutHref } : {})}
+          {...(onSignOut ? { onSignOut } : {})}
         />
         {mobileMidActive && (
           <div className="wb-mid__backdrop" onClick={closeMobileMid} aria-hidden="true" />

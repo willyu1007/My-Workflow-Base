@@ -276,10 +276,42 @@ import "@willyu1007/web-workbench/styles/index.css";
    See [`examples/education-adapters`](./examples/education-adapters) for worked adapters
    (Insight readout, table status resolution).
 
-2. **The one framework touchpoint** is [`src/components/nav.tsx`](./src/components/nav.tsx) —
-   it wraps `next/link` + `next/navigation`. The kit targets **Next.js (App Router) +
-   React 19**. To port to another router (Vite + react-router, Remix, TanStack), reimplement
-   *only* `nav.tsx`; nothing else imports a router.
+2. **Framework-agnostic router adapter** ([`src/components/nav.tsx`](./src/components/nav.tsx)):
+   Every kit component consumes `Link`, `usePathname`, `useActiveRoute`, and `useNavigate`
+   through `WorkbenchRouterContext` — core entries carry **zero `next/*` imports** and mark
+   `next` as an optional peer dependency.
+
+   - **Next.js (App Router) hosts (`The-Education`, `The-Nurture`, …)** — wrap your root
+     `app/layout.tsx` once with `<NextWorkbenchRouterProvider>` from
+     `@willyu1007/web-workbench/next`:
+
+     ```tsx
+     // app/layout.tsx
+     import { NextWorkbenchRouterProvider } from "@willyu1007/web-workbench/next";
+
+     export default function RootLayout({ children }: { children: React.ReactNode }) {
+       return (
+         <html lang="zh-CN">
+           <body>
+             <NextWorkbenchRouterProvider>{children}</NextWorkbenchRouterProvider>
+           </body>
+         </html>
+       );
+     }
+     ```
+
+   - **Vite / SPA / Remix / TanStack Router hosts** — wrap your app root with
+     `<WorkbenchRouterProvider adapter={{ Link, usePathname, navigate }}>` from
+     `@willyu1007/web-workbench/shell` (or root). Without a provider, the kit falls back to
+     plain `<a href>`, `window.location.pathname`, and `window.location.assign(href)`.
+
+   > ⚠️ **Upgrading to `0.28.0-zinc.34+` in Next.js apps:** mount
+   > `<NextWorkbenchRouterProvider>` in root `app/layout.tsx`, otherwise kit links fall back
+   > to full-page `<a>` reloads and `usePathname()` stops tracking App Router transitions.
+   > In addition, the kit's exported `Link` now takes standard `WorkbenchLinkProps`
+   > (`href: string` + HTML anchor attributes) instead of re-exporting `next/link` directly;
+   > consumer code needing Next-specific props (`prefetch`, `replace`, URL objects) should
+   > import `Link` from `"next/link"` directly.
 
 ## Governance (carried from the source design system)
 

@@ -547,3 +547,28 @@ destinations and native keyboard focus remain unchanged.
 `appearance="navy"` reuses `--mt-navy` and `--fg-on-navy` for the active link and
 its count. The surface appearance remains the default; this adds no tab-panel
 state, alternative navigation owner, or new color token.
+
+## Framework-agnostic router adapter (`0.28.0-zinc.34`)
+
+Previously `src/components/nav.tsx` imported `next/link.js` and `next/navigation.js`
+directly, preventing Vite / SPA / non-Next.js hosts (such as `Fun-LittlePages`) from
+adopting the unified `morethan` workbench kit without pulling Next.js into their runtime
+graph.
+
+`nav.tsx` now resolves `Link`, `usePathname`, `useActiveRoute`, and `useNavigate` through
+a `Symbol.for`-backed `WorkbenchRouterContext` with a plain browser fallback (`<a>`,
+`window.location.pathname`, `window.location.assign`). `next` is marked optional in
+`peerDependenciesMeta`, and the dedicated `@willyu1007/web-workbench/next` subpath
+exports `<NextWorkbenchRouterProvider>` (kept strictly out of the neutral barrels).
+
+**Upgrade contract for Next.js consumers (`The-Education`, `The-Nurture`, etc.):**
+wrap `{children}` once in root `app/layout.tsx` with `<NextWorkbenchRouterProvider>`.
+Direct consumers of the kit's `Link` export now receive `WorkbenchLinkProps`
+(`href: string` + standard anchor attributes) rather than `NextLinkProps`; callers
+requiring Next-only props (`prefetch`, `replace`, object `href`) should import `next/link`
+directly.
+
+In the same release, `AppShell` / `Sidebar` / `AccountMenu` accept an optional
+`onSignOut?: () => void` callback alongside `signOutHref` so SPAs whose logout is an
+imperative `DELETE`/`POST` request can render a semantic `<button role="menuitem">`
+instead of inventing a fake navigation URL.

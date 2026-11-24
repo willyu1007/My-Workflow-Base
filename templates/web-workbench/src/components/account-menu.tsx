@@ -19,12 +19,14 @@ export function AccountMenu({
   accountName,
   items,
   signOutHref,
+  onSignOut,
   signOutLabel = "退出登录",
   collapsed = false,
 }: {
   readonly accountName: string;
   readonly items?: readonly AccountMenuItem[];
   readonly signOutHref?: string;
+  readonly onSignOut?: () => void;
   readonly signOutLabel?: string;
   readonly collapsed?: boolean;
 }): React.ReactElement {
@@ -72,7 +74,7 @@ export function AccountMenu({
         <span className="wb-account__name">{accountName}</span>
         <IconChevronDown size={13} className="wb-account__caret" style={{ color: "var(--fg-3)", flexShrink: 0 }} />
       </button>
-      {open && (items?.length || signOutHref) && (
+      {open && (items?.length || signOutHref || onSignOut) && (
         <div className="mt-menu wb-account__pop" role="menu">
           {items?.map((item) => (
             <Link
@@ -86,10 +88,23 @@ export function AccountMenu({
               <span className="wb-spacer">{item.label}</span>
             </Link>
           ))}
-          {items?.length && signOutHref ? (
+          {items?.length && (signOutHref || onSignOut) ? (
             <div className="mt-menu-sep" role="separator" />
           ) : null}
-          {signOutHref && (
+          {onSignOut ? (
+            <button
+              type="button"
+              className="mt-menu-item"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                onSignOut();
+              }}
+            >
+              <IconLogout size={16} />
+              <span className="wb-spacer">{signOutLabel}</span>
+            </button>
+          ) : signOutHref ? (
             <Link
               href={signOutHref}
               className="mt-menu-item"
@@ -99,7 +114,7 @@ export function AccountMenu({
               <IconLogout size={16} />
               <span className="wb-spacer">{signOutLabel}</span>
             </Link>
-          )}
+          ) : null}
         </div>
       )}
     </div>
