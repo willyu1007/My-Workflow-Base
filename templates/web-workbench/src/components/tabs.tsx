@@ -116,7 +116,7 @@ export function Tabs({
             >
               {item.label}
               {typeof item.count === "number" && (
-                <span className="wb-segmented__count">{item.count}</span>
+                <span className={item.count === 0 ? "wb-segmented__count wb-segmented__count--zero" : "wb-segmented__count"}>{item.count}</span>
               )}
             </button>
           );

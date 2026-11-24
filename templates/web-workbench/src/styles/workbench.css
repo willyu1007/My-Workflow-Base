@@ -22,12 +22,13 @@
 }
 .wb-quiet--sm { padding: 16px; border-radius: var(--r-lg); }
 
-/* Compact rounded-rect segmented control (34px height, aligned with toolbar inputs & buttons). */
+/* Compact rounded-rect segmented control (34px single-row height; grows cleanly when a caller wraps). */
 .wb-segmented {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: 34px;
+  min-height: 34px;
+  height: auto;
   padding: 2px;
   background: var(--bg-sunken);
   border: 0;
@@ -49,8 +50,8 @@
   border-bottom: 0 !important;
   transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
-.wb-segmented__item:hover { color: var(--fg-1); }
-.wb-segmented__item[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.wb-segmented__item:not(.wb-segmented__item--active):hover { color: var(--fg-1); }
+.wb-segmented__item[aria-disabled="true"] { opacity: 0.65; cursor: not-allowed; }
 .wb-segmented__item--active {
   background: var(--bg-surface);
   color: var(--mt-navy); font-weight: 600;
@@ -1532,7 +1533,6 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   overflow-y: auto;
 }
 .wb-dialog--form > .wb-panel__title { margin-bottom: 0; }
-.wb-segmented__item[aria-disabled="true"] { opacity: 0.65; cursor: not-allowed; }
 .wb-panel__head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
   padding: 20px 22px 12px;

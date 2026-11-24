@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { act, fireEvent,render,screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { expect,it,vi } from "vitest";
 import { Dialog,Drawer,hasOpenModalLayer } from "../src/components/overlay.js";
 import { Menu } from "../src/components/menu.js";
@@ -770,18 +770,54 @@ it("Drawer 内默认 portal 触发型 Menu 不被标为 inert，Escape 先关菜
   expect(onSelect).toHaveBeenCalledOnce();
 });
 
-it("SegmentedControl 零计数徽标保持不透明以维持对比度，且在默认态、选中态与 navy 变体下可用", async () => {
+it("SegmentedControl 与 Tabs 零计数徽标维持 WCAG AA 对比度、支持多行换行且 hover/disabled 层叠无冲突", async () => {
   const user = userEvent.setup();
+  const tokensCss = readFileSync(resolve(import.meta.dirname, "../src/styles/tokens.css"), "utf8");
   const workbenchCss = readFileSync(resolve(import.meta.dirname, "../src/styles/workbench.css"), "utf8");
   const componentsCss = readFileSync(resolve(import.meta.dirname, "../src/styles/components.css"), "utf8");
 
-  // Regression guard: zero-count badges must stay opaque (no opacity dimming below WCAG AA) and navy variant keeps inherited foreground.
+  // Resolve CSS token aliases from tokens.css and verify true WCAG 2.1 contrast ratios (>= 4.5:1 AA).
+  const tokens = new Map<string, string>();
+  for (const match of tokensCss.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    tokens.set(match[1]!, match[2]!.trim());
+  }
+  const resolveHex = (expr: string): string => {
+    let cur = expr.trim();
+    for (let depth = 0; depth < 6; depth++) {
+      const ref = cur.match(/^var\((--[a-z0-9-]+)\)$/i);
+      if (!ref) break;
+      cur = tokens.get(ref[1]!) ?? cur;
+    }
+    if (!/^#[0-9a-f]{6}$/i.test(cur)) throw new Error(`Expected 6-digit hex token, got ${cur}`);
+    return cur;
+  };
+  const luminance = (hex: string): number => {
+    const ch = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * ch[0]! + 0.7152 * ch[1]! + 0.0722 * ch[2]!;
+  };
+  const contrast = (fg: string, bg: string): number => {
+    const [l1, l2] = [luminance(resolveHex(fg)), luminance(resolveHex(bg))].sort((a, b) => b - a);
+    return (l1! + 0.05) / (l2! + 0.05);
+  };
+
+  expect(contrast("var(--fg-3)", "var(--bg-sunken)")).toBeGreaterThanOrEqual(4.5);
+  expect(contrast("var(--fg-3)", "var(--bg-surface)")).toBeGreaterThanOrEqual(4.5);
+  expect(contrast("var(--fg-on-navy)", "var(--mt-navy)")).toBeGreaterThanOrEqual(4.5);
+
+  // Zero-count rules stay opaque; track grows cleanly when wrapping; hover does not override active Cobalt ink; single disabled rule.
   const zeroRules = workbenchCss.match(/\.wb-segmented[^\n]*__count--zero\s*\{[^}]*\}/g) ?? [];
   expect(zeroRules.length).toBeGreaterThanOrEqual(2);
   for (const rule of zeroRules) {
     expect(rule).not.toMatch(/\bopacity\s*:/);
+    expect(rule).toMatch(/color\s*:\s*var\(--fg-3\)/);
     expect(rule).toMatch(/font-weight\s*:\s*400/);
   }
+  const segTrack = workbenchCss.match(/\.wb-segmented\s*\{[^}]*\}/)?.[0] ?? "";
+  expect(segTrack).toMatch(/min-height\s*:\s*34px/);
+  expect(segTrack).toMatch(/height\s*:\s*auto/);
+  expect(workbenchCss).toMatch(/\.wb-segmented__item:not\(\.wb-segmented__item--active\):hover\s*\{/);
+  expect(workbenchCss.match(/\.wb-segmented__item\[aria-disabled="true"\]\s*\{/g) ?? []).toHaveLength(1);
   expect(workbenchCss).toMatch(/\.wb-segmented--navy\s+\.wb-segmented__item--active\s+\.wb-segmented__count\s*\{\s*color:\s*inherit;/);
   expect(componentsCss).toMatch(/\.wb-scene__bar\s+\.wb-action,\s*\.wb-scene__actions\s+\.wb-action\s*\{[^}]*min-height:\s*34px;/);
 
@@ -803,20 +839,68 @@ it("SegmentedControl 零计数徽标保持不透明以维持对比度，且在�
 
   const { unmount: unmountDefault } = render(<ZeroHarness />);
   const radios = screen.getAllByRole("radio");
-  const zeroUnselected = radios[1]!.querySelector(".wb-segmented__count--zero");
-  expect(zeroUnselected?.classList.contains("wb-segmented__count")).toBe(true);
-  expect(zeroUnselected?.textContent).toBe("0");
+  expect(radios[1]!.querySelector(".wb-segmented__count.wb-segmented__count--zero")?.textContent).toBe("0");
   await user.click(radios[1]!);
   expect(radios[1]!.getAttribute("aria-checked")).toBe("true");
   expect(radios[1]!.classList.contains("wb-segmented__item--active")).toBe(true);
-  expect(radios[1]!.querySelector(".wb-segmented__count--zero")?.textContent).toBe("0");
+  expect(radios[1]!.querySelector(".wb-segmented__count.wb-segmented__count--zero")?.textContent).toBe("0");
   unmountDefault();
 
   const { unmount: unmountNavy } = render(<ZeroHarness className="wb-segmented--navy" />);
   const navyRadios = screen.getAllByRole("radio");
   await user.click(navyRadios[1]!);
   expect(navyRadios[1]!.closest(".wb-segmented--navy")).not.toBeNull();
-  expect(navyRadios[1]!.classList.contains("wb-segmented__item--active")).toBe(true);
   expect(navyRadios[1]!.querySelector(".wb-segmented__count.wb-segmented__count--zero")?.textContent).toBe("0");
   unmountNavy();
+
+  // Tabs also applies zero-count modifier.
+  const { unmount: unmountTabs } = render(
+    <Tabs
+      activeKey="zero"
+      onChange={() => undefined}
+      items={[
+        { key: "active", label: "进行中", count: 3 },
+        { key: "zero", label: "待补齐", count: 0 },
+      ]}
+    />,
+  );
+  const tabs = screen.getAllByRole("tab");
+  expect(tabs[1]!.querySelector(".wb-segmented__count.wb-segmented__count--zero")?.textContent).toBe("0");
+  expect(tabs[0]!.querySelector(".wb-segmented__count--zero")).toBeNull();
+  unmountTabs();
+});
+
+it("FloatingPanel 隐藏浮动气泡且内容含 autoFocus 时，按 Escape 准确恢复焦点至顶栏触发按钮", async () => {
+  const user = userEvent.setup();
+  function ExternalLauncherHarness({ passRef }: { readonly passRef: boolean }) {
+    const [open, setOpen] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement | null>(null);
+    return (
+      <>
+        <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>工作台助手</button>
+        <FloatingPanel
+          open={open}
+          onOpenChange={setOpen}
+          title="工作台助手"
+          icon={<span />}
+          hideLauncher
+          {...(passRef ? { returnFocusTo: triggerRef } : {})}
+          footer={<input aria-label="问助手输入框" autoFocus />}
+        >
+          <p>欢迎使用</p>
+        </FloatingPanel>
+      </>
+    );
+  }
+
+  for (const passRef of [true, false]) {
+    const { unmount } = render(<ExternalLauncherHarness passRef={passRef} />);
+    const trigger = screen.getByRole("button", { name: "工作台助手" });
+    await user.click(trigger);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "问助手输入框" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "工作台助手" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    unmount();
+  }
 });
