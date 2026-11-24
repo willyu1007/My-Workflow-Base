@@ -65,6 +65,11 @@
           "comment": "Brand mark warm accent"
         },
         {
+          "var": "--mt-orange-fill",
+          "value": "#C24E1B",
+          "comment": "Warm brand orange fill guaranteeing WCAG AA (4.77:1) with white text"
+        },
+        {
           "var": "--mt-orange-700",
           "value": "#9A4600",
           "comment": "AA+ warm emphasis ink"
@@ -165,6 +170,11 @@
           "value": "#ECFDF5"
         },
         {
+          "var": "--mt-success-soft",
+          "value": "#F2F8F5",
+          "comment": "Soft muted sage-green completion surface (AA+ 5.82:1 with --mt-success)"
+        },
+        {
           "var": "--mt-success-bd",
           "value": "rgba(15, 110, 75, 0.18)"
         },
@@ -258,6 +268,16 @@
           "var": "--bg-canvas",
           "value": "var(--mt-cream)",
           "comment": "Main workspace canvas (#FCFCFC)"
+        },
+        {
+          "var": "--bg-canvas-cards",
+          "value": "#F6F6F8",
+          "comment": "Subtly grounded neutral zinc canvas for card-grid scenes (e.g. Overview)"
+        },
+        {
+          "var": "--bg-spirit-active",
+          "value": "#FDF5E2",
+          "comment": "Warm amber tint for an expanded assistant trigger pill"
         },
         {
           "var": "--bg-surface",

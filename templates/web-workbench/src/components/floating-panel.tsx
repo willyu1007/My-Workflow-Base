@@ -37,8 +37,14 @@ export interface FloatingPanelProps {
 }
 
 type Point = { readonly x: number; readonly y: number };
+type Size = { readonly width: number; readonly height: number };
 const EDGE = 8;
+const MIN_WIDTH = 340;
+const MIN_HEIGHT = 360;
+const MAX_WIDTH = 720;
+const MAX_HEIGHT = 840;
 const SHEET = "(max-width: 920px)";
+const isSheet = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(SHEET).matches;
 
 let openFloatCount = 0;
 const floatListeners = new Set<() => void>();
@@ -68,8 +74,19 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   const bubble = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const drag = useRef<{ readonly id: number; readonly from: Point; readonly start: Point } | null>(null);
+  const resize = useRef<{
+    readonly id: number;
+    readonly from: Point;
+    readonly anchorRight: number;
+    readonly anchorBottom: number;
+    readonly startWidth: number;
+    readonly startHeight: number;
+    readonly wasPlaced: boolean;
+  } | null>(null);
   const [position, setPosition] = useState<Point | null>(null);
+  const [size, setSize] = useState<Size | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [resizing, setResizing] = useState(false);
   const wasOpen = useRef(open);
 
   // Capture the active opener BEFORE commit so child `autoFocus` cannot overwrite `document.activeElement` first.
@@ -108,16 +125,28 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   }, [open, returnFocusTo]);
 
   useEffect(() => {
-    if (!open || !position) return;
-    // Keep a dragged panel on screen; the narrow sheet has no position at all.
+    if (!open || (!position && !size)) return;
+    // Keep a dragged or resized panel on screen; the narrow sheet ignores custom bounds.
     const onResize = () => {
       const element = panel.current;
-      if (window.matchMedia(SHEET).matches) setPosition(null);
-      else if (element) setPosition(current => current && clamp(current, element));
+      if (isSheet()) {
+        setPosition(null);
+        setSize(null);
+        return;
+      }
+      setSize((current) => {
+        if (!current) return null;
+        const maxW = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, window.innerWidth - EDGE * 2));
+        const maxH = Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, window.innerHeight - EDGE * 2));
+        const width = Math.min(current.width, maxW);
+        const height = Math.min(current.height, maxH);
+        return width === current.width && height === current.height ? current : { width, height };
+      });
+      if (element) setPosition((current) => current && clamp(current, element));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [open, position]);
+  }, [open, position, size]);
 
   if (!open) {
     if (hideLauncher) return null;
@@ -142,7 +171,7 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   };
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
-    if (event.button !== 0 || target.closest("button, a, input, select, textarea") || window.matchMedia(SHEET).matches || !panel.current) return;
+    if (event.button !== 0 || target.closest("button, a, input, select, textarea, .wb-float__resize") || isSheet() || !panel.current) return;
     const rect = panel.current.getBoundingClientRect();
     drag.current = { id: event.pointerId, from: { x: event.clientX, y: event.clientY }, start: { x: rect.left, y: rect.top } };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -158,11 +187,59 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
     drag.current = null;
     setDragging(false);
   };
+  const onResizePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || isSheet() || !panel.current) return;
+    event.stopPropagation();
+    const rect = panel.current.getBoundingClientRect();
+    resize.current = {
+      id: event.pointerId,
+      from: { x: event.clientX, y: event.clientY },
+      anchorRight: rect.right,
+      anchorBottom: rect.bottom,
+      startWidth: rect.width,
+      startHeight: rect.height,
+      wasPlaced: position !== null,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setResizing(true);
+  };
+  const onResizePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const active = resize.current;
+    if (!active || active.id !== event.pointerId) return;
+    const maxW = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, active.anchorRight - EDGE));
+    const maxH = Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, active.anchorBottom - EDGE));
+    const width = Math.round(Math.min(maxW, Math.max(MIN_WIDTH, active.startWidth - (event.clientX - active.from.x))));
+    const height = Math.round(Math.min(maxH, Math.max(MIN_HEIGHT, active.startHeight - (event.clientY - active.from.y))));
+    setSize({ width, height });
+    if (active.wasPlaced) {
+      setPosition({ x: Math.max(EDGE, active.anchorRight - width), y: Math.max(EDGE, active.anchorBottom - height) });
+    }
+  };
+  const endResize = (event: PointerEvent<HTMLDivElement>) => {
+    if (resize.current?.id !== event.pointerId) return;
+    resize.current = null;
+    setResizing(false);
+  };
+
+  const panelStyle = position || size
+    ? {
+      ...(position ? { left: position.x, top: position.y } : {}),
+      ...(size ? { width: size.width, height: size.height } : {}),
+    }
+    : undefined;
 
   return (
     <div ref={panel} data-wb-float="" role="dialog" aria-modal="false" aria-label={title} tabIndex={-1} onKeyDown={onKeyDown}
-      className={`wb-float${position ? " wb-float--placed" : ""}${dragging ? " wb-float--dragging" : ""}`}
-      style={position ? { left: position.x, top: position.y } : undefined}>
+      className={`wb-float${position ? " wb-float--placed" : ""}${dragging ? " wb-float--dragging" : ""}${resizing ? " wb-float--resizing" : ""}`}
+      style={panelStyle}>
+      <div
+        className="wb-float__resize"
+        aria-hidden="true"
+        onPointerDown={onResizePointerDown}
+        onPointerMove={onResizePointerMove}
+        onPointerUp={endResize}
+        onPointerCancel={endResize}
+      />
       <div className="wb-float__head" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         <span className="wb-float__grip" aria-hidden="true" />
         <span className="wb-float__icon" aria-hidden="true">{icon}</span>

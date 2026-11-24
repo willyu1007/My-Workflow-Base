@@ -904,3 +904,55 @@ it("FloatingPanel 隐藏浮动气泡且内容含 autoFocus 时，按 Escape 准�
     unmount();
   }
 });
+
+it("FloatingPanel 左上角拖拽点支持自由缩放并钳制边界，方案 A 令牌满足 WCAG AA 对比度", () => {
+  const { container, unmount } = render(
+    <FloatingPanel open onOpenChange={() => undefined} title="工作台助手" icon={<span />} hideLauncher>
+      <p>对话内容</p>
+    </FloatingPanel>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "工作台助手" });
+  const handle = container.querySelector<HTMLDivElement>(".wb-float__resize")!;
+  expect(handle).not.toBeNull();
+  handle.setPointerCapture = vi.fn();
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue({
+    x: 856, y: 176, width: 400, height: 600,
+    top: 176, right: 1256, bottom: 776, left: 856,
+    toJSON: () => ({}),
+  });
+
+  // Drag top-left corner 120px left and 80px up -> grows to 520x680.
+  fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 856, clientY: 176 });
+  expect(dialog.classList.contains("wb-float--resizing")).toBe(true);
+  fireEvent.pointerMove(handle, { pointerId: 1, clientX: 736, clientY: 96 });
+  expect(dialog.style.width).toBe("520px");
+  expect(dialog.style.height).toBe("680px");
+  // Extreme shrink clamps to min 340x360.
+  fireEvent.pointerMove(handle, { pointerId: 1, clientX: 1200, clientY: 700 });
+  expect(dialog.style.width).toBe("340px");
+  expect(dialog.style.height).toBe("360px");
+  fireEvent.pointerUp(handle, { pointerId: 1 });
+  expect(dialog.classList.contains("wb-float--resizing")).toBe(false);
+  unmount();
+
+  const tokensCss = readFileSync(resolve(process.cwd(), "src/styles/tokens.css"), "utf8");
+  const token = (name: string) => {
+    const match = tokensCss.match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`));
+    if (!match) throw new Error(`Missing token ${name}`);
+    return match[1]!;
+  };
+  const lum = (hex: string) => {
+    const [r, g, b] = [0, 2, 4].map((offset) => {
+      const c = parseInt(hex.slice(1 + offset, 3 + offset), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const ratio = (a: string, b: string) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi! + 0.05) / (lo! + 0.05);
+  };
+  expect(ratio("#FFFFFF", token("--mt-orange-fill"))).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(token("--mt-success"), token("--mt-success-soft"))).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(token("--mt-ink-4"), token("--bg-canvas-cards"))).toBeGreaterThanOrEqual(4.5);
+});

@@ -372,7 +372,7 @@ export function AppShell({
                   onClick={onSearch}
                 >
                   <IconSearch size={14} />
-                  <span className="wb-search-trigger__label">搜索或跳转</span>
+                  <span className="wb-search-trigger__label">搜索</span>
                 </button>
               </div>
             ) : (
@@ -387,7 +387,7 @@ export function AppShell({
                     onClick={onSearch}
                   >
                     <IconSearch size={14} />
-                    <span className="wb-search-trigger__label">搜索或跳转</span>
+                    <span className="wb-search-trigger__label">搜索</span>
                   </button>
                 )}
               </>

@@ -14,28 +14,29 @@
 
 :root {
   /* ---------- Brand core ---------- */
-  --mt-navy:        #2F75C3;   /* Primary Cobalt — crisp interactive primary */
-  --mt-navy-700:    #225AA0;   /* Primary Cobalt hover / deep (AA+ 6.84:1 with white) */
-  --mt-navy-600:    #2564AE;
-  --mt-navy-500:    #2564AE;   /* Cobalt ink / links (AA+ on white, sunken & mist) */
-  --mt-navy-300:    #7AAAE0;
-  --mt-navy-100:    #D4E4F7;
-  --mt-navy-50:     #EDF4FD;   /* Cobalt mist tint */
-  --mt-cobalt-top:  #2E72C0;   /* L3 primary button top gradient stop (AA 4.89:1 with white) */
-  --mt-cobalt-bot:  #2765AD;   /* L3 primary button bottom gradient stop (AA+ 5.97:1 with white) */
-  --mt-orange:      #D9602B;   /* Brand mark warm accent */
-  --mt-orange-700:  #9A4600;   /* AA+ warm emphasis ink */
-  --mt-orange-600:  #C75D2C;   /* press */
-  --mt-orange-500:  #E1703C;   /* hover */
-  --mt-orange-300:  #F0A989;
-  --mt-orange-100:  #FAE2D5;
-  --mt-orange-50:   #FFF7E8;
+  --mt-navy:         #2F75C3;   /* Primary Cobalt — crisp interactive primary */
+  --mt-navy-700:     #225AA0;   /* Primary Cobalt hover / deep (AA+ 6.84:1 with white) */
+  --mt-navy-600:     #2564AE;
+  --mt-navy-500:     #2564AE;   /* Cobalt ink / links (AA+ on white, sunken & mist) */
+  --mt-navy-300:     #7AAAE0;
+  --mt-navy-100:     #D4E4F7;
+  --mt-navy-50:      #EDF4FD;   /* Cobalt mist tint */
+  --mt-cobalt-top:   #2E72C0;   /* L3 primary button top gradient stop (AA 4.89:1 with white) */
+  --mt-cobalt-bot:   #2765AD;   /* L3 primary button bottom gradient stop (AA+ 5.97:1 with white) */
+  --mt-orange:       #D9602B;   /* Brand mark warm accent */
+  --mt-orange-fill:  #C24E1B;   /* Warm brand orange fill guaranteeing WCAG AA (4.77:1) with white text */
+  --mt-orange-700:   #9A4600;   /* AA+ warm emphasis ink */
+  --mt-orange-600:   #C75D2C;   /* press */
+  --mt-orange-500:   #E1703C;   /* hover */
+  --mt-orange-300:   #F0A989;
+  --mt-orange-100:   #FAE2D5;
+  --mt-orange-50:    #FFF7E8;
   /* Pure Zinc ink ladder — crisp high-readability contrast on neutral zinc surfaces (17.72:1 primary, >=5.81:1 tertiary). */
-  --mt-ink:         #18181B;
-  --mt-ink-2:       #27272A;
-  --mt-ink-3:       #3F3F46;
-  --mt-ink-4:       #5C5C66;   /* tertiary / hint text — AA+ (>=5.81:1 on zinc surfaces) */
-  --mt-ink-5:       #767680;   /* placeholder / input border — AA UI contrast */
+  --mt-ink:          #18181B;
+  --mt-ink-2:        #27272A;
+  --mt-ink-3:        #3F3F46;
+  --mt-ink-4:        #5C5C66;   /* tertiary / hint text — AA+ (>=5.81:1 on zinc surfaces) */
+  --mt-ink-5:        #767680;   /* placeholder / input border — AA UI contrast */
 
   /* ---------- Neutral surfaces (Pure Zinc) ---------- */
   --mt-cream:   #FCFCFC;   /* App canvas (Pure Zinc) */
@@ -45,45 +46,48 @@
   --mt-paper:   #FFFFFF;   /* Pure elevated card surface */
 
   /* ---------- Semantic ---------- */
-  --mt-success:      #0F6E4B;   /* AA+ 5.95:1 on success-bg */
-  --mt-success-dot:  #10B981;
-  --mt-success-bg:   #ECFDF5;
-  --mt-success-bd:   rgba(15, 110, 75, 0.18);
-  --mt-warning:      #9A4600;   /* AA+ 6.07:1 on warning-bg */
-  --mt-warning-dot:  #D97706;
-  --mt-warning-bg:   #FFF7E8;
-  --mt-warning-bd:   rgba(154, 70, 0, 0.20);
-  --mt-danger:       #B91C1C;   /* AA+ 5.91:1 on danger-bg */
-  --mt-danger-dot:   #E53935;
-  --mt-danger-bg:    #FEF2F2;
-  --mt-danger-bd:    rgba(185, 28, 28, 0.22);
-  --mt-info:         var(--mt-navy-500);   /* AA+ 5.40:1 on info-bg */
-  --mt-info-bg:      var(--mt-navy-50);
+  --mt-success:       #0F6E4B;   /* AA+ 5.95:1 on success-bg */
+  --mt-success-dot:   #10B981;
+  --mt-success-bg:    #ECFDF5;
+  --mt-success-soft:  #F2F8F5;   /* Soft muted sage-green completion surface (AA+ 5.82:1 with --mt-success) */
+  --mt-success-bd:    rgba(15, 110, 75, 0.18);
+  --mt-warning:       #9A4600;   /* AA+ 6.07:1 on warning-bg */
+  --mt-warning-dot:   #D97706;
+  --mt-warning-bg:    #FFF7E8;
+  --mt-warning-bd:    rgba(154, 70, 0, 0.20);
+  --mt-danger:        #B91C1C;   /* AA+ 5.91:1 on danger-bg */
+  --mt-danger-dot:    #E53935;
+  --mt-danger-bg:     #FEF2F2;
+  --mt-danger-bd:     rgba(185, 28, 28, 0.22);
+  --mt-info:          var(--mt-navy-500);   /* AA+ 5.40:1 on info-bg */
+  --mt-info-bg:       var(--mt-navy-50);
 
   /* ---------- Foreground / Background tokens ---------- */
-  --fg-1:            var(--mt-ink);   /* primary text */
-  --fg-2:            var(--mt-ink-3);   /* secondary */
-  --fg-3:            var(--mt-ink-4);   /* tertiary / hint */
-  --fg-on-navy:      #FFFFFF;
-  --fg-on-orange:    #FFFFFF;
-  --fg-link:         var(--mt-navy-500);
-  --bg-nav:          #F4F4F5;   /* Left navigation rail / tree */
-  --bg-mid:          #F9F9FA;   /* Middle selection rail */
-  --bg-canvas:       var(--mt-cream);   /* Main workspace canvas (#FCFCFC) */
-  --bg-surface:      var(--mt-paper);
-  --bg-sunken:       var(--mt-sand);
-  --bg-raised:       #FFFFFF;
-  --bg-hover:        rgba(24, 24, 27, 0.048);
-  --bg-tint:         rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
-  --bg-float:        var(--mt-paper);   /* floating panel — crisp white surface */
-  --bg-field-quiet:  var(--bg-mid);   /* quiet filter-toolbar field */
-  --scrim:           rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
-  --scrim-caption:   rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
-  --border-1:        rgba(24, 24, 27, 0.08);   /* L1 card hairline */
-  --border-2:        rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
-  --border-3:        rgba(24, 24, 27, 0.24);   /* focused / strong */
-  --border-grid:     rgba(24, 24, 27, 0.11);   /* table / week grid hairline */
-  --border-input:    #767680;   /* AA non-text input boundary */
+  --fg-1:              var(--mt-ink);   /* primary text */
+  --fg-2:              var(--mt-ink-3);   /* secondary */
+  --fg-3:              var(--mt-ink-4);   /* tertiary / hint */
+  --fg-on-navy:        #FFFFFF;
+  --fg-on-orange:      #FFFFFF;
+  --fg-link:           var(--mt-navy-500);
+  --bg-nav:            #F4F4F5;   /* Left navigation rail / tree */
+  --bg-mid:            #F9F9FA;   /* Middle selection rail */
+  --bg-canvas:         var(--mt-cream);   /* Main workspace canvas (#FCFCFC) */
+  --bg-canvas-cards:   #F6F6F8;   /* Subtly grounded neutral zinc canvas for card-grid scenes (e.g. Overview) */
+  --bg-spirit-active:  #FDF5E2;   /* Warm amber tint for an expanded assistant trigger pill */
+  --bg-surface:        var(--mt-paper);
+  --bg-sunken:         var(--mt-sand);
+  --bg-raised:         #FFFFFF;
+  --bg-hover:          rgba(24, 24, 27, 0.048);
+  --bg-tint:           rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
+  --bg-float:          var(--mt-paper);   /* floating panel — crisp white surface */
+  --bg-field-quiet:    var(--bg-mid);   /* quiet filter-toolbar field */
+  --scrim:             rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
+  --scrim-caption:     rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
+  --border-1:          rgba(24, 24, 27, 0.08);   /* L1 card hairline */
+  --border-2:          rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
+  --border-3:          rgba(24, 24, 27, 0.24);   /* focused / strong */
+  --border-grid:       rgba(24, 24, 27, 0.11);   /* table / week grid hairline */
+  --border-input:      #767680;   /* AA non-text input boundary */
 
   /* ---------- Type ----------
      - --font-sans:    UI / body / small text (Manrope grotesque + Noto Sans SC)

@@ -662,22 +662,24 @@
 .wb-settings__row .mt-select { padding: 7px 11px; }
 .wb-settings__row--stack .mt-textarea { width: 100%; }
 
-/* Filter-context fields read quieter than data-entry forms: a warm off-white
-   fill (vs the white of a form field) so a filter toolbar recedes on the
-   canvas. Auto-applies to inputs/selects in the scene bar's filter slot and the
-   scene toolbar row — no consumer class needed. */
+/* Filter-context fields share the scene bar's 34px rhythm (matching SegmentedControl,
+   Menu button triggers, and ActionButton) so inline selects never tower over siblings. */
 .wb-scene__lead .mt-input,
-.wb-scene__lead .mt-select,
+.wb-scene__lead .mt-select:not(.mt-select--action),
 .wb-scene__toolbar .mt-input,
-.wb-scene__toolbar .mt-select { background: var(--bg-field-quiet); }
-/* …and focus with a soft navy ring (the toolbar/structural accent) rather than
-   the orange CTA focus used by data-entry forms. */
+.wb-scene__toolbar .mt-select:not(.mt-select--action) {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
 .wb-scene__lead .mt-input:focus,
-.wb-scene__lead .mt-select:focus,
+.wb-scene__lead .mt-select:not(.mt-select--action):focus,
 .wb-scene__toolbar .mt-input:focus,
-.wb-scene__toolbar .mt-select:focus {
-  border-color: var(--border-3);
-  box-shadow: 0 0 0 2px rgba(40, 62, 104, 0.22);
+.wb-scene__toolbar .mt-select:not(.mt-select--action):focus {
+  border-color: var(--mt-navy-500);
+  box-shadow: var(--shadow-focus);
 }
 
 /* ---------- Select (custom listbox, opens below the trigger) ---------- */
