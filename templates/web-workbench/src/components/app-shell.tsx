@@ -360,19 +360,38 @@ export function AppShell({
             )}
             <ShellCrumbs nav={nav} />
             <div className="wb-topbar__spacer" />
-            {onSearch && (
-              <button
-                type="button"
-                className="wb-search-trigger"
-                aria-label="搜索或跳转"
-                title="搜索或跳转"
-                onClick={onSearch}
-              >
-                <IconSearch size={14} />
-                <span className="wb-search-trigger__label">搜索或跳转</span>
-              </button>
+            {topbarActions && onSearch ? (
+              <div className="wb-topbar__combo">
+                {topbarActions}
+                <span className="wb-topbar__combo-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="wb-search-trigger"
+                  aria-label="搜索或跳转"
+                  title="搜索或跳转"
+                  onClick={onSearch}
+                >
+                  <IconSearch size={14} />
+                  <span className="wb-search-trigger__label">搜索或跳转</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                {topbarActions}
+                {onSearch && (
+                  <button
+                    type="button"
+                    className="wb-search-trigger"
+                    aria-label="搜索或跳转"
+                    title="搜索或跳转"
+                    onClick={onSearch}
+                  >
+                    <IconSearch size={14} />
+                    <span className="wb-search-trigger__label">搜索或跳转</span>
+                  </button>
+                )}
+              </>
             )}
-            {topbarActions}
             {nav.identity && <IdentitySwitcher identity={nav.identity} />}
           </header>
           <main className="wb-content wb-calm-scroll">{children}</main>

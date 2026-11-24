@@ -269,6 +269,37 @@ it("顶栏搜索按钮只展示清晰文字与图标，不暴露快捷键角标"
   expect(onSearch).toHaveBeenCalledOnce();
 });
 
+it("同时提供 topbarActions 与 onSearch 时合入同一组合胶囊，动作在左、搜索在右", async () => {
+  const user = userEvent.setup();
+  const onSearch = vi.fn();
+  const onAssistant = vi.fn();
+  const { container } = render(
+    <AppShell
+      nav={nav}
+      accountName="周慧"
+      onSearch={onSearch}
+      topbarActions={
+        <button type="button" className="wb-topbar__pill-btn" aria-label="工作台助手" onClick={onAssistant}>
+          AI
+        </button>
+      }
+    >
+      <div>内容</div>
+    </AppShell>,
+  );
+  const combo = container.querySelector(".wb-topbar__combo");
+  expect(combo).not.toBeNull();
+  const buttons = combo!.querySelectorAll("button");
+  expect(buttons).toHaveLength(2);
+  expect(buttons[0]!.getAttribute("aria-label")).toBe("工作台助手");
+  expect(buttons[1]!.getAttribute("aria-label")).toBe("搜索或跳转");
+  expect(combo!.querySelector(".wb-topbar__combo-sep")).not.toBeNull();
+  await user.click(buttons[0]!);
+  expect(onAssistant).toHaveBeenCalledOnce();
+  await user.click(buttons[1]!);
+  expect(onSearch).toHaveBeenCalledOnce();
+});
+
 it("移动端 midRail 抽屉内的默认 portal 菜单不被 inert 锁定，且 Escape 先关菜单不关抽屉", async () => {
   const user = userEvent.setup();
   const onSelect = vi.fn();
