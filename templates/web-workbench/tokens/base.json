@@ -158,8 +158,8 @@
       "tokens": [
         {
           "var": "--mt-success",
-          "value": "#0F6E4B",
-          "comment": "AA+ 5.95:1 on success-bg"
+          "value": "#0D6946",
+          "comment": "AA+ 6.20:1 on muted sage success-bg (#F2F8F5)"
         },
         {
           "var": "--mt-success-dot",
@@ -167,16 +167,17 @@
         },
         {
           "var": "--mt-success-bg",
-          "value": "#ECFDF5"
+          "value": "#F2F8F5",
+          "comment": "Muted sage-green success surface replacing bright mint (AA+ 6.20:1 with --mt-success)"
         },
         {
           "var": "--mt-success-soft",
           "value": "#F2F8F5",
-          "comment": "Soft muted sage-green completion surface (AA+ 5.82:1 with --mt-success)"
+          "comment": "Soft muted sage-green completion surface (matches --mt-success-bg; kept as hex literal for token consumers)"
         },
         {
           "var": "--mt-success-bd",
-          "value": "rgba(15, 110, 75, 0.18)"
+          "value": "rgba(13, 105, 70, 0.18)"
         },
         {
           "var": "--mt-warning",

@@ -952,7 +952,13 @@ it("FloatingPanel 左上角拖拽点支持自由缩放并钳制边界，方案 A
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi! + 0.05) / (lo! + 0.05);
   };
+  expect(tokensCss).not.toContain("#ECFDF5");
   expect(ratio("#FFFFFF", token("--mt-orange-fill"))).toBeGreaterThanOrEqual(4.5);
-  expect(ratio(token("--mt-success"), token("--mt-success-soft"))).toBeGreaterThanOrEqual(4.5);
+  expect(ratio(token("--mt-success"), token("--mt-success-bg"))).toBeGreaterThanOrEqual(5.9);
+  expect(ratio(token("--mt-success"), token("--mt-success-soft"))).toBeGreaterThanOrEqual(5.9);
+  expect(ratio(token("--mt-warning"), token("--mt-warning-bg"))).toBeGreaterThanOrEqual(5.9);
+  expect(ratio(token("--mt-danger"), token("--mt-danger-bg"))).toBeGreaterThanOrEqual(5.9);
+  expect(ratio(token("--mt-navy-700"), token("--mt-navy-50"))).toBeGreaterThanOrEqual(5.9);
+  expect(ratio(token("--mt-ink-4"), token("--mt-sand-2"))).toBeGreaterThanOrEqual(4.5);
   expect(ratio(token("--mt-ink-4"), token("--bg-canvas-cards"))).toBeGreaterThanOrEqual(4.5);
 });

@@ -3,8 +3,8 @@
    Workbench classes are prefixed `wb-` and never define design tokens. */
 
 /* ---------- Badge supplements (extend mt-badge from components.css) ---------- */
-.mt-badge--muted { background: var(--mt-sand-2); color: var(--mt-ink-4); }
-.mt-badge--info { background: var(--mt-navy-50); color: var(--mt-navy-700); }
+.mt-badge--muted { background: var(--mt-sand-2); border-color: var(--border-1); color: var(--mt-ink-4); }
+.mt-badge--info { background: var(--mt-navy-50); border-color: var(--mt-navy-100); color: var(--mt-navy-700); }
 .mt-badge--dot::before {
   content: ''; width: 6px; height: 6px; border-radius: 999px;
   background: currentColor; opacity: 0.9; flex-shrink: 0;

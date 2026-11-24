@@ -349,17 +349,18 @@
 /* ---------- Badges ---------- */
 .mt-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px;
+  padding: 2px 9px;
+  border: 1px solid var(--mt-navy-100);
   border-radius: 999px;
   font-size: 12px; font-weight: 600;
+  line-height: 1.45;
   white-space: nowrap;
   background: var(--mt-navy-50); color: var(--mt-navy-700);
-  white-space: nowrap;
 }
-.mt-badge--success { background: var(--mt-success-bg); color: var(--mt-success); }
-.mt-badge--warning { background: var(--mt-warning-bg); color: var(--mt-warning); }
-.mt-badge--danger  { background: var(--mt-danger-bg);  color: var(--mt-danger); }
-.mt-badge--accent  { background: var(--mt-orange-100); color: var(--mt-orange-700); }
+.mt-badge--success { background: var(--mt-success-bg); border-color: var(--mt-success-bd); color: var(--mt-success); }
+.mt-badge--warning { background: var(--mt-warning-bg); border-color: var(--mt-warning-bd); color: var(--mt-warning); }
+.mt-badge--danger  { background: var(--mt-danger-bg);  border-color: var(--mt-danger-bd);  color: var(--mt-danger); }
+.mt-badge--accent  { background: var(--mt-orange-100); border-color: var(--mt-orange-300); color: var(--mt-orange-700); }
 
 /* ---------- Card ---------- */
 .mt-card {

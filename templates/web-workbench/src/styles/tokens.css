@@ -46,11 +46,11 @@
   --mt-paper:   #FFFFFF;   /* Pure elevated card surface */
 
   /* ---------- Semantic ---------- */
-  --mt-success:       #0F6E4B;   /* AA+ 5.95:1 on success-bg */
+  --mt-success:       #0D6946;   /* AA+ 6.20:1 on muted sage success-bg (#F2F8F5) */
   --mt-success-dot:   #10B981;
-  --mt-success-bg:    #ECFDF5;
-  --mt-success-soft:  #F2F8F5;   /* Soft muted sage-green completion surface (AA+ 5.82:1 with --mt-success) */
-  --mt-success-bd:    rgba(15, 110, 75, 0.18);
+  --mt-success-bg:    #F2F8F5;   /* Muted sage-green success surface replacing bright mint (AA+ 6.20:1 with --mt-success) */
+  --mt-success-soft:  #F2F8F5;   /* Soft muted sage-green completion surface (matches --mt-success-bg; kept as hex literal for token consumers) */
+  --mt-success-bd:    rgba(13, 105, 70, 0.18);
   --mt-warning:       #9A4600;   /* AA+ 6.07:1 on warning-bg */
   --mt-warning-dot:   #D97706;
   --mt-warning-bg:    #FFF7E8;
