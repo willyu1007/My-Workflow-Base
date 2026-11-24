@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, fireEvent,render,screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -766,4 +768,55 @@ it("Drawer 内默认 portal 触发型 Menu 不被标为 inert，Escape 先关菜
   await user.click(trigger);
   await user.click(screen.getByRole("menuitem", { name: "小班" }));
   expect(onSelect).toHaveBeenCalledOnce();
+});
+
+it("SegmentedControl 零计数徽标保持不透明以维持对比度，且在默认态、选中态与 navy 变体下可用", async () => {
+  const user = userEvent.setup();
+  const workbenchCss = readFileSync(resolve(import.meta.dirname, "../src/styles/workbench.css"), "utf8");
+  const componentsCss = readFileSync(resolve(import.meta.dirname, "../src/styles/components.css"), "utf8");
+
+  // Regression guard: zero-count badges must stay opaque (no opacity dimming below WCAG AA) and navy variant keeps inherited foreground.
+  const zeroRules = workbenchCss.match(/\.wb-segmented[^\n]*__count--zero\s*\{[^}]*\}/g) ?? [];
+  expect(zeroRules.length).toBeGreaterThanOrEqual(2);
+  for (const rule of zeroRules) {
+    expect(rule).not.toMatch(/\bopacity\s*:/);
+    expect(rule).toMatch(/font-weight\s*:\s*400/);
+  }
+  expect(workbenchCss).toMatch(/\.wb-segmented--navy\s+\.wb-segmented__item--active\s+\.wb-segmented__count\s*\{\s*color:\s*inherit;/);
+  expect(componentsCss).toMatch(/\.wb-scene__bar\s+\.wb-action,\s*\.wb-scene__actions\s+\.wb-action\s*\{[^}]*min-height:\s*34px;/);
+
+  function ZeroHarness({ className }: { readonly className?: string }) {
+    const [val, setVal] = useState<"open" | "empty">("open");
+    return (
+      <SegmentedControl
+        label="零计数筛选"
+        {...(className ? { className } : {})}
+        value={val}
+        options={[
+          { value: "open", label: "待处理", count: 2 },
+          { value: "empty", label: "已完成", count: 0 },
+        ]}
+        onChange={setVal}
+      />
+    );
+  }
+
+  const { unmount: unmountDefault } = render(<ZeroHarness />);
+  const radios = screen.getAllByRole("radio");
+  const zeroUnselected = radios[1]!.querySelector(".wb-segmented__count--zero");
+  expect(zeroUnselected?.classList.contains("wb-segmented__count")).toBe(true);
+  expect(zeroUnselected?.textContent).toBe("0");
+  await user.click(radios[1]!);
+  expect(radios[1]!.getAttribute("aria-checked")).toBe("true");
+  expect(radios[1]!.classList.contains("wb-segmented__item--active")).toBe(true);
+  expect(radios[1]!.querySelector(".wb-segmented__count--zero")?.textContent).toBe("0");
+  unmountDefault();
+
+  const { unmount: unmountNavy } = render(<ZeroHarness className="wb-segmented--navy" />);
+  const navyRadios = screen.getAllByRole("radio");
+  await user.click(navyRadios[1]!);
+  expect(navyRadios[1]!.closest(".wb-segmented--navy")).not.toBeNull();
+  expect(navyRadios[1]!.classList.contains("wb-segmented__item--active")).toBe(true);
+  expect(navyRadios[1]!.querySelector(".wb-segmented__count.wb-segmented__count--zero")?.textContent).toBe("0");
+  unmountNavy();
 });

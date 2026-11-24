@@ -117,7 +117,7 @@
 .wb-scene__actions .wb-action {
   --wb-action-control-font-size: 13px;
 
-  min-height: 33px;
+  min-height: 34px;
   padding: 0 13px;
   border-radius: var(--r-md);
   font-size: var(--wb-action-control-font-size);

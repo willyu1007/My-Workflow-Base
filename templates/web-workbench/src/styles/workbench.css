@@ -58,9 +58,9 @@
 }
 .wb-segmented__item--active > svg { color: var(--mt-navy); }
 .wb-segmented__count { font-size: var(--caption-size); font-family: var(--font-mono); color: var(--fg-3); font-weight: 500; }
-.wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; opacity: 0.7; }
+.wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; }
 .wb-segmented__item--active .wb-segmented__count { color: var(--mt-navy-500); font-weight: 600; }
-.wb-segmented__item--active .wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; opacity: 0.7; }
+.wb-segmented__item--active .wb-segmented__count--zero { color: var(--fg-3); font-weight: 400; }
 .wb-segmented--navy .wb-segmented__item--active {
   background: var(--mt-navy);
   color: var(--fg-on-navy);
