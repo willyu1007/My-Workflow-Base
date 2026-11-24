@@ -98,6 +98,7 @@ export function AccountMenu({
               role="menuitem"
               onClick={() => {
                 setOpen(false);
+                triggerRef.current?.focus();
                 onSignOut();
               }}
             >

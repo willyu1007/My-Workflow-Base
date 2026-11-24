@@ -17,14 +17,15 @@
 import {
   createContext,
   useContext,
-  type AnchorHTMLAttributes,
+  useSyncExternalStore,
+  type ComponentPropsWithRef,
   type ComponentType,
   type Context,
   type ReactElement,
   type ReactNode,
 } from "react";
 
-export type WorkbenchLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+export type WorkbenchLinkProps = Omit<ComponentPropsWithRef<"a">, "href"> & {
   readonly href: string;
 };
 
@@ -38,9 +39,18 @@ function BrowserLink({ href, ...rest }: WorkbenchLinkProps): ReactElement {
   return <a href={href} {...rest} />;
 }
 
+const noopSubscribe = (): (() => void) => () => {};
+function useBrowserPathname(): string {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => (typeof window !== "undefined" ? window.location.pathname : "/"),
+    () => "/",
+  );
+}
+
 const DEFAULT_ADAPTER: WorkbenchRouterAdapter = {
   Link: BrowserLink,
-  usePathname: () => (typeof window !== "undefined" ? window.location.pathname : "/"),
+  usePathname: useBrowserPathname,
   navigate: (href) => {
     if (typeof window !== "undefined") window.location.assign(href);
   },

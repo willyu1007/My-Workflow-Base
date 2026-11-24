@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { act, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { SceneNav } from "../src/components/scene.js";
 import { AccountMenu } from "../src/components/account-menu.js";
 import { AppShell } from "../src/components/app-shell.js";
 import {
@@ -47,11 +51,41 @@ function RouterProbe() {
 }
 
 describe("WorkbenchRouterProvider", () => {
-  it("falls back to plain anchor and window.location.pathname without a provider", () => {
+  it("falls back to plain anchor and window.location.pathname without a provider and preserves anchor refs", () => {
     window.history.replaceState(null, "", "/fallback/path");
-    render(<RouterProbe />);
+    const linkRef = createRef<HTMLAnchorElement>();
+    render(
+      <>
+        <RouterProbe />
+        <Link href="/ref-check" ref={linkRef}>带 Ref 链接</Link>
+      </>,
+    );
     expect(screen.getByTestId("pathname").textContent).toBe("/fallback/path");
     expect(screen.getByRole("link", { name: "人员" }).getAttribute("href")).toBe("/admin/people");
+    expect(linkRef.current).toBe(screen.getByRole("link", { name: "带 Ref 链接" }));
+  });
+
+  it("hydrates fallback SceneNav without mismatch and updates active route after hydration", async () => {
+    window.history.replaceState(null, "", "/records");
+    const ui = <SceneNav items={[{ href: "/", label: "Home" }, { href: "/records", label: "Records" }]} />;
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(ui);
+    document.body.appendChild(container);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, ui);
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(container.querySelector('[aria-current="page"]')?.textContent).toBe("Records");
+    } finally {
+      await act(async () => {
+        root?.unmount();
+      });
+      container.remove();
+      consoleError.mockRestore();
+    }
   });
 
   it("delegates Link, usePathname, useActiveRoute, and useNavigate to a custom SPA adapter", async () => {
@@ -120,17 +154,19 @@ describe("WorkbenchRouterProvider", () => {
 });
 
 describe("AccountMenu & AppShell callback-only onSignOut", () => {
-  it("opens menu and invokes onSignOut button when neither items nor signOutHref are supplied", async () => {
+  it("opens menu, restores focus to trigger, and invokes onSignOut button when neither items nor signOutHref are supplied", async () => {
     const user = userEvent.setup();
     const onSignOut = vi.fn();
 
     render(<AccountMenu accountName="张老师" onSignOut={onSignOut} />);
-    await user.click(screen.getByRole("button", { name: "张老师" }));
+    const trigger = screen.getByRole("button", { name: "张老师" });
+    await user.click(trigger);
     const signOutItem = screen.getByRole("menuitem", { name: "退出登录" });
     expect(signOutItem.tagName).toBe("BUTTON");
     await user.click(signOutItem);
     expect(onSignOut).toHaveBeenCalledOnce();
     expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("passes onSignOut through AppShell to the sidebar account menu", async () => {
