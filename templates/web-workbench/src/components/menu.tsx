@@ -87,7 +87,15 @@ export function Menu(props: MenuProps): React.ReactElement {
         }
         const inside = active !== null && Boolean(pop.current?.contains(active));
         const leaving = !inside || focusables.length === 0 || (event.shiftKey ? active === focusables[0] : active === focusables.at(-1));
-        if (leaving) setOpen(false);
+        if (leaving) {
+          setOpen(false);
+          // A body-portalled trigger menu sits outside its initiator's DOM slot (and outside a Drawer/midRail);
+          // return focus to the trigger so Tab never escapes to document.body or an inert sibling.
+          if (portalled && host !== "inline" && !context && inside) {
+            event.preventDefault();
+            root.current?.querySelector("button")?.focus();
+          }
+        }
       } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
         // Keep arrow/Home/End inside embedded search inputs (CJK IME safe); Tab enters items.
         if (isEditableTarget(event.target)) return;
@@ -104,7 +112,7 @@ export function Menu(props: MenuProps): React.ReactElement {
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey);};
-  }, [open, context, setOpen]);
+  }, [open, context, setOpen, portalled, host]);
 
   const floating = portalled && host !== "inline";
   const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${floating ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}

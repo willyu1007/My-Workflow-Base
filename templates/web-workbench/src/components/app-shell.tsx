@@ -189,17 +189,27 @@ export function AppShell({
     const controls = () => getVisibleTabbables(aside);
     controls()[0]?.focus();
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape" && !e.defaultPrevented) {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".wb-menu2__pop")) {
         e.preventDefault();
         closeMobileMid();
         return;
       }
-      if (e.key === "Tab") {
+      if (e.key === "Tab" && !e.defaultPrevented) {
+        const active = document.activeElement;
+        if (
+          active instanceof Element &&
+          (active.closest(".wb-menu2__pop--floating") ||
+            (!e.shiftKey &&
+              active.getAttribute("aria-haspopup") === "menu" &&
+              active.getAttribute("aria-expanded") === "true"))
+        ) {
+          return;
+        }
         const list = controls();
         const first = list[0];
         const last = list.at(-1);
         if (!first || !last) return;
-        if (!aside.contains(document.activeElement) || (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        if (!aside.contains(active) || (e.shiftKey ? active === first : active === last)) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
         }

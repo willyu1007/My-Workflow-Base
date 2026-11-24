@@ -70,7 +70,7 @@ function syncModalInert(): void {
     parents.push(parent);
     for (const child of Array.from(parent.children)) {
       if (child === current || !(child instanceof HTMLElement)) continue;
-      if (child.matches(".wb-toasts, .mt-select__pop, .wb-menu2__pop--context, .wb-create__pop--rail, .wb-sidebar__backdrop, .wb-mid__backdrop")) continue;
+      if (child.matches(".wb-toasts, .mt-select__pop, .wb-menu2__pop--floating, .wb-create__pop--rail, .wb-sidebar__backdrop, .wb-mid__backdrop")) continue;
       if (!topLayer.includeFloats && child.matches("[data-wb-float], .wb-float-bubble")) continue;
       if (!inertBeforeModal.has(child)) {
         inertBeforeModal.set(child, child.hasAttribute("inert"));
@@ -129,7 +129,7 @@ function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
       if (
         e.key === "Escape" &&
         !e.defaultPrevented &&
-        !document.querySelector(".wb-dialog[open]") &&
+        !document.querySelector(".wb-dialog[open], .wb-menu2__pop") &&
         isTopDrawer(drawerId)
       ) {
         e.preventDefault();
@@ -180,11 +180,23 @@ function usePanelFocus(
     if (!open || !panel) return;
     const previous = previousOverride?.current ?? document.activeElement;
     const controls = () => getVisibleTabbables(panel);
-    // Honor an explicit autofocus control (e.g. CommandPalette search); otherwise land on the
-    // dialog/drawer container itself so Safari never paints a blurry focus halo on a header button.
-    const autoTarget = panel.querySelector<HTMLElement>("[autofocus]:not([disabled])");
+    const isNativeDialog = typeof HTMLDialogElement !== "undefined" && panel instanceof HTMLDialogElement;
+    // Honor an explicit autofocus target (`data-wb-autofocus` or HTML `autofocus`); for non-native Drawers
+    // also preserve focus if React `autoFocus` already focused a descendant on commit. Otherwise land on
+    // the dialog/drawer container so Safari never paints a blurry focus halo on a header button.
+    const autoTarget = panel.querySelector<HTMLElement>(
+      "[data-wb-autofocus]:not([disabled]), [autofocus]:not([disabled])",
+    );
+    const currentActive = document.activeElement;
     if (autoTarget && controls().includes(autoTarget)) {
       autoTarget.focus();
+    } else if (
+      !isNativeDialog &&
+      currentActive instanceof HTMLElement &&
+      currentActive !== panel &&
+      panel.contains(currentActive)
+    ) {
+      // Preserve descendant already focused by React autoFocus or a child effect.
     } else {
       panel.focus({ preventScroll: true });
     }
@@ -194,8 +206,16 @@ function usePanelFocus(
       if (topDialog && topDialog !== panel) return;
       if (drawerId && !isTopDrawer(drawerId)) return;
       const active = document.activeElement;
-      // A FloatingPanel above the scrim keeps its own Tab order.
-      if (active instanceof Element && active.closest("[data-wb-float]")) return;
+      // A FloatingPanel or portalled Menu above the scrim keeps its own Tab order (including Tab from an expanded menu trigger).
+      if (
+        active instanceof Element &&
+        (active.closest("[data-wb-float], .wb-menu2__pop--floating") ||
+          (!event.shiftKey &&
+            active.getAttribute("aria-haspopup") === "menu" &&
+            active.getAttribute("aria-expanded") === "true"))
+      ) {
+        return;
+      }
       const candidates = controls(), first = candidates[0], last = candidates.at(-1);
       if (!first || !last) return;
       if (active === panel || !panel.contains(active) || (event.shiftKey ? active === first : active === last)) {

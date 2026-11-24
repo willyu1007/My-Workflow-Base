@@ -22,6 +22,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type Context,
   type ReactNode,
 } from "react";
 import type { Crumb, ScenarioConfig } from "../contracts/shell-nav.js";
@@ -34,7 +35,13 @@ interface BreadcrumbCtx {
   readonly setTrail: (t: readonly Crumb[]) => void;
 }
 
-const Ctx = createContext<BreadcrumbCtx | null>(null);
+const BREADCRUMB_CONTEXT_KEY = Symbol.for("@willyu1007/web-workbench/BreadcrumbContext");
+type BreadcrumbContextGlobal = typeof globalThis & {
+  [BREADCRUMB_CONTEXT_KEY]?: Context<BreadcrumbCtx | null>;
+};
+const Ctx: Context<BreadcrumbCtx | null> =
+  (globalThis as BreadcrumbContextGlobal)[BREADCRUMB_CONTEXT_KEY] ??
+  ((globalThis as BreadcrumbContextGlobal)[BREADCRUMB_CONTEXT_KEY] = createContext<BreadcrumbCtx | null>(null));
 
 export function BreadcrumbProvider({
   children,

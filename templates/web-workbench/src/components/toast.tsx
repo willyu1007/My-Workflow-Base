@@ -9,7 +9,7 @@
  */
 "use client";
 
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type Context, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { hasOpenFloat, subscribeOpenFloats } from "./floating-panel.js";
 import { IconAlert, IconCheck, IconClock, IconX } from "./icons.js";
@@ -47,7 +47,13 @@ export interface ToastApi {
   dismiss: (id: number) => void;
 }
 
-const ToastContext = createContext<ToastApi | null>(null);
+const TOAST_CONTEXT_KEY = Symbol.for("@willyu1007/web-workbench/ToastContext");
+type ToastContextGlobal = typeof globalThis & {
+  [TOAST_CONTEXT_KEY]?: Context<ToastApi | null>;
+};
+const ToastContext: Context<ToastApi | null> =
+  (globalThis as ToastContextGlobal)[TOAST_CONTEXT_KEY] ??
+  ((globalThis as ToastContextGlobal)[TOAST_CONTEXT_KEY] = createContext<ToastApi | null>(null));
 
 /** A native modal makes feedback outside it inert, regardless of z-index. */
 function currentToastDialog(): HTMLDialogElement | null {

@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ShellNav } from "../src/contracts/shell-nav.js";
 import { AppShell } from "../src/components/app-shell.js";
+import { Menu } from "../src/components/menu.js";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/nurture/family-care",
@@ -265,4 +267,60 @@ it("顶栏搜索按钮只展示清晰文字与图标，不暴露快捷键角标"
   expect(container.querySelector("kbd")).toBeNull();
   await user.click(trigger);
   expect(onSearch).toHaveBeenCalledOnce();
+});
+
+it("移动端 midRail 抽屉内的默认 portal 菜单不被 inert 锁定，且 Escape 先关菜单不关抽屉", async () => {
+  const user = userEvent.setup();
+  const onSelect = vi.fn();
+  const origMatchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("max-width: 920px"),
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia;
+  try {
+    function MobileMidHarness() {
+      const [midOpen, setMidOpen] = useState(true);
+      return (
+        <AppShell
+          nav={nav}
+          accountName="周慧"
+          midRailLabel="餐点安排"
+          midRailReady
+          midRailMobileOpen={midOpen}
+          onMidRailMobileOpenChange={setMidOpen}
+          midRail={
+            <Menu label="班型筛选" trigger="全部班型">
+              <button type="button" role="menuitem" onClick={onSelect}>小班</button>
+            </Menu>
+          }
+        >
+          <div>内容</div>
+        </AppShell>
+      );
+    }
+    render(<MobileMidHarness />);
+    const trigger = screen.getByRole("button", { name: "班型筛选" });
+    await user.click(trigger);
+    const menu = screen.getByRole("menu", { name: "班型筛选" });
+    expect(menu.hasAttribute("inert")).toBe(false);
+    expect(menu.closest("[inert]")).toBeNull();
+
+    // Escape closes only the menu, leaving mobile midRail open.
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "餐点安排" })).toBeTruthy();
+
+    // Reopen and click item.
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitem", { name: "小班" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+  } finally {
+    window.matchMedia = origMatchMedia;
+  }
 });

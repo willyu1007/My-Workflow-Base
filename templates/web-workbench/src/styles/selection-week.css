@@ -28,7 +28,6 @@
   overflow: auto;
   padding: 6px 4px 10px 8px;
   border-radius: 0 0 11px 11px;
-  scrollbar-gutter: stable;
 }
 @supports not selector(::-webkit-scrollbar) {
   .wb-selection__rows { scrollbar-width: thin; scrollbar-color: transparent transparent; }
@@ -40,7 +39,7 @@
 .wb-selection__rows::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .wb-selection__rows:hover::-webkit-scrollbar-thumb,
 .wb-selection__rows:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
-.wb-selection__rows--bounded { overflow-y: auto; scrollbar-gutter: stable; }
+.wb-selection__rows--bounded { overflow-y: auto; }
 
 .wb-selection__option {
   cursor: pointer;
@@ -111,6 +110,9 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
 .wb-week__scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .wb-week__scroll:hover::-webkit-scrollbar-thumb,
 .wb-week__scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
+@media (forced-colors: active) {
+  .wb-selection__rows, .wb-week__scroll { scrollbar-color: auto; }
+}
 .wb-week__table {
   width: 100%;
   min-width: 640px;

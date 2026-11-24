@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect,it,vi } from "vitest";
 import { Dialog,Drawer,hasOpenModalLayer } from "../src/components/overlay.js";
+import { Menu } from "../src/components/menu.js";
 import { FloatingPanel } from "../src/components/floating-panel.js";
 import { SegmentedControl } from "../src/components/segmented-control.js";
 import { Tabs } from "../src/components/tabs.js";
@@ -673,4 +674,96 @@ it("SegmentedControl 支持 count 数字徽标且动态更新计数时保持焦�
   } finally {
     vi.useRealTimers();
   }
+});
+
+it("Drawer 保留 React autoFocus 输入焦点，Dialog 仅在声明 data-wb-autofocus 时聚焦控件", async () => {
+  const user = userEvent.setup();
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; this.querySelector<HTMLElement>("button, input")?.focus(); } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  try {
+    function Harness() {
+      const [drawerOpen, setDrawerOpen] = useState(false);
+      const [dialogOpen, setDialogOpen] = useState(false);
+      const [plainDialogOpen, setPlainDialogOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setDrawerOpen(true)}>打开抽屉</button>
+          <button type="button" onClick={() => setDialogOpen(true)}>打开表单弹窗</button>
+          <button type="button" onClick={() => setPlainDialogOpen(true)}>打开普通弹窗</button>
+          <Drawer open={drawerOpen} title="新建活动" onClose={() => setDrawerOpen(false)}>
+            <input aria-label="活动名称" autoFocus />
+          </Drawer>
+          <Dialog open={dialogOpen} title="新建餐单" onClose={() => setDialogOpen(false)}>
+            <input aria-label="餐单名称" autoFocus data-wb-autofocus="" />
+          </Dialog>
+          <Dialog open={plainDialogOpen} title="发布编排" onClose={() => setPlainDialogOpen(false)}>
+            <button type="button">我的草稿</button>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Harness />);
+    await user.click(screen.getByRole("button", { name: "打开抽屉" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "活动名称" }));
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "打开表单弹窗" }));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "餐单名称" }));
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "打开普通弹窗" }));
+    expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "发布编排" }));
+    await user.keyboard("{Escape}");
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+});
+
+it("Drawer 内默认 portal 触发型 Menu 不被标为 inert，Escape 先关菜单且 Tab 正常进出菜单", async () => {
+  const user = userEvent.setup();
+  const onClose = vi.fn();
+  const onSelect = vi.fn();
+  render(
+    <Drawer open title="筛选抽屉" onClose={onClose}>
+      <Menu label="班型筛选" trigger="全部班型">
+        <button type="button" role="menuitem" onClick={onSelect}>小班</button>
+        <button type="button" role="menuitem">中班</button>
+      </Menu>
+    </Drawer>,
+  );
+  const trigger = screen.getByRole("button", { name: "班型筛选" });
+  await user.click(trigger);
+  const menu = screen.getByRole("menu", { name: "班型筛选" });
+  expect(menu.hasAttribute("inert")).toBe(false);
+  expect(menu.closest("[inert]")).toBeNull();
+
+  // Tab from open trigger enters the portalled menu rather than wrapping inside Drawer.
+  trigger.focus();
+  await user.keyboard("{Tab}");
+  expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "小班" }));
+
+  // Tab past the last menu item closes the menu and returns focus to trigger inside Drawer.
+  await user.keyboard("{Tab}{Tab}");
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+
+  // Escape closes only the portalled menu and keeps Drawer open.
+  await user.click(trigger);
+  expect(screen.getByRole("menu", { name: "班型筛选" })).toBeTruthy();
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("menu")).toBeNull();
+  expect(screen.getByRole("dialog", { name: "筛选抽屉" })).toBeTruthy();
+  expect(onClose).not.toHaveBeenCalled();
+
+  // Clicking a menu item works inside Drawer.
+  await user.click(trigger);
+  await user.click(screen.getByRole("menuitem", { name: "小班" }));
+  expect(onSelect).toHaveBeenCalledOnce();
 });

@@ -14,9 +14,8 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Hidden-until-hover 4px scrollbar with zero horizontal squeeze.
+/* Hidden-until-hover gutter-free 4px scrollbar.
    Isolate `scrollbar-width` to Firefox so Chrome 121+ / Safari honor 4px webkit thumbs. */
-.wb-calm-scroll { scrollbar-gutter: stable; }
 @supports not selector(::-webkit-scrollbar) {
   .wb-calm-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
   .wb-calm-scroll:hover,
