@@ -7,6 +7,7 @@ import { expect,it,vi } from "vitest";
 import { Dialog,Drawer,hasOpenModalLayer } from "../src/components/overlay.js";
 import { Menu } from "../src/components/menu.js";
 import { FloatingPanel } from "../src/components/floating-panel.js";
+import { SurfaceCard } from "../src/components/surface-card.js";
 import { SegmentedControl } from "../src/components/segmented-control.js";
 import { Tabs } from "../src/components/tabs.js";
 import { ToastProvider, useToast } from "../src/components/toast.js";
@@ -953,6 +954,9 @@ it("FloatingPanel 左上角拖拽点支持自由缩放并钳制边界，方案 A
     return (hi! + 0.05) / (lo! + 0.05);
   };
   expect(tokensCss).not.toContain("#ECFDF5");
+  expect(tokensCss).toContain("--wb-mid-width:");
+  expect(tokensCss).toContain("--wb-detail-max:");
+  expect(tokensCss).toContain("--mt-info-bd:");
   expect(ratio("#FFFFFF", token("--mt-orange-fill"))).toBeGreaterThanOrEqual(4.5);
   expect(ratio(token("--mt-success"), token("--mt-success-bg"))).toBeGreaterThanOrEqual(5.9);
   expect(ratio(token("--mt-success"), token("--mt-success-soft"))).toBeGreaterThanOrEqual(5.9);
@@ -961,4 +965,13 @@ it("FloatingPanel 左上角拖拽点支持自由缩放并钳制边界，方案 A
   expect(ratio(token("--mt-navy-700"), token("--mt-navy-50"))).toBeGreaterThanOrEqual(5.9);
   expect(ratio(token("--mt-ink-4"), token("--mt-sand-2"))).toBeGreaterThanOrEqual(4.5);
   expect(ratio(token("--mt-ink-4"), token("--bg-canvas-cards"))).toBeGreaterThanOrEqual(4.5);
+
+  const card = render(
+    <SurfaceCard title="测试卡片" desc="说明文案" trailing={<span>共 2 项</span>} flush>
+      <div>内容体</div>
+    </SurfaceCard>,
+  );
+  expect(card.container.querySelector(".wb-surface-card__title")?.textContent).toBe("测试卡片");
+  expect(card.container.querySelector(".wb-surface-card__body--flush")).not.toBeNull();
+  card.unmount();
 });

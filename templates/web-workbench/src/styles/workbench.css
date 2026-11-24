@@ -4,7 +4,7 @@
 
 /* ---------- Badge supplements (extend mt-badge from components.css) ---------- */
 .mt-badge--muted { background: var(--mt-sand-2); border-color: var(--border-1); color: var(--mt-ink-4); }
-.mt-badge--info { background: var(--mt-navy-50); border-color: var(--mt-navy-100); color: var(--mt-navy-700); }
+.mt-badge--info { background: var(--mt-info-bg); border-color: var(--mt-info-bd); color: var(--mt-navy-700); }
 .mt-badge--dot::before {
   content: ''; width: 6px; height: 6px; border-radius: 999px;
   background: currentColor; opacity: 0.9; flex-shrink: 0;
@@ -71,7 +71,7 @@
 .wb-segmented--navy .wb-segmented__item--active .wb-segmented__count { color: inherit; }
 
 /* ============================================================
-   App shell — unified 60px/208px left nav + optional 228px mid rail + pure workspace
+   App shell — unified 60px/208px left nav + optional mid rail (--wb-mid-width) + pure workspace
    ============================================================ */
 .wb-shell {
   display: grid;
@@ -82,13 +82,13 @@
   position: relative;
 }
 .wb-shell--expanded { grid-template-columns: 208px minmax(0, 1fr); }
-.wb-shell--with-mid { grid-template-columns: 60px 228px minmax(0, 1fr); }
-.wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 208px 228px minmax(0, 1fr); }
+.wb-shell--with-mid { grid-template-columns: 60px var(--wb-mid-width, 248px) minmax(0, 1fr); }
+.wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 208px var(--wb-mid-width, 248px) minmax(0, 1fr); }
 .wb-shell--with-mid.wb-shell--mid-collapsed { grid-template-columns: 60px 0px minmax(0, 1fr); }
 .wb-shell--with-mid.wb-shell--expanded.wb-shell--mid-collapsed { grid-template-columns: 208px 0px minmax(0, 1fr); }
 @media (max-width: 1220px) {
   .wb-shell--expanded { grid-template-columns: 60px minmax(0, 1fr); }
-  .wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 60px 228px minmax(0, 1fr); }
+  .wb-shell--with-mid.wb-shell--expanded { grid-template-columns: 60px var(--wb-mid-width, 248px) minmax(0, 1fr); }
   .wb-shell--with-mid.wb-shell--expanded.wb-shell--mid-collapsed { grid-template-columns: 60px 0px minmax(0, 1fr); }
 }
 @media (max-width: 920px) {

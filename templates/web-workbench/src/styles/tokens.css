@@ -60,7 +60,9 @@
   --mt-danger-bg:     #FEF2F2;
   --mt-danger-bd:     rgba(185, 28, 28, 0.22);
   --mt-info:          var(--mt-navy-500);   /* AA+ 5.40:1 on info-bg */
+  --mt-info-dot:      var(--mt-navy);
   --mt-info-bg:       var(--mt-navy-50);
+  --mt-info-bd:       var(--mt-navy-100);
 
   /* ---------- Foreground / Background tokens ---------- */
   --fg-1:              var(--mt-ink);   /* primary text */
@@ -144,6 +146,10 @@
   --sp-7:  48px;
   --sp-8:  64px;
   --sp-9:  96px;
+
+  /* ---------- Layout ---------- */
+  --wb-mid-width:   248px;   /* Desktop middle selection rail width (breathable for CJK labels + status badge) */
+  --wb-detail-max:  840px;   /* Bounded reading/action pane width for master-detail workspaces */
 
   /* ---------- Radii ---------- */
   --r-xs:    4px;

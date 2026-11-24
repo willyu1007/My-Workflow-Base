@@ -373,6 +373,47 @@
 .mt-card--raised { box-shadow: var(--shadow-md); }
 .mt-card--floating { box-shadow: var(--shadow-lg); }
 
+/* ---------- SurfaceCard (framed L1 detail / settings panel) ---------- */
+.wb-surface-card {
+  overflow: hidden;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-xs);
+}
+.wb-surface-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border-1);
+  background: var(--bg-sunken);
+}
+.wb-surface-card__title-wrap { min-width: 0; }
+.wb-surface-card__title {
+  margin: 0;
+  color: var(--fg-1);
+  font-size: var(--h4-size);
+  font-weight: var(--h4-weight);
+}
+.wb-surface-card__desc {
+  margin: 2px 0 0;
+  color: var(--fg-3);
+  font-size: var(--caption-size);
+}
+.wb-surface-card__trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--fg-3);
+  font-size: var(--caption-size);
+  white-space: nowrap;
+}
+.wb-surface-card__body { padding: var(--sp-4) var(--sp-5); }
+.wb-surface-card__body--flush { padding: 0; }
+
 /* ---------- Switch ---------- */
 .mt-switch {
   --w: 36px; --h: 20px;

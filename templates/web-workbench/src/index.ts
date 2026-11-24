@@ -33,6 +33,7 @@ export * from "./components/expandable-text-field.js";
 export * from "./components/tabs.js";
 export * from "./components/segmented-control.js";
 export * from "./components/badge.js";
+export * from "./components/surface-card.js";
 
 // ---- App shell (Batch 2) — one ShellNav drives sidebar + topbar breadcrumb ----
 export * from "./components/identity-switcher.js";

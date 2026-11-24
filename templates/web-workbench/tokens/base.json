@@ -219,8 +219,16 @@
           "comment": "AA+ 5.40:1 on info-bg"
         },
         {
+          "var": "--mt-info-dot",
+          "value": "var(--mt-navy)"
+        },
+        {
           "var": "--mt-info-bg",
           "value": "var(--mt-navy-50)"
+        },
+        {
+          "var": "--mt-info-bd",
+          "value": "var(--mt-navy-100)"
         }
       ]
     },
@@ -539,6 +547,22 @@
         {
           "var": "--sp-9",
           "value": "96px"
+        }
+      ]
+    },
+    {
+      "title": "Layout",
+      "note": null,
+      "tokens": [
+        {
+          "var": "--wb-mid-width",
+          "value": "248px",
+          "comment": "Desktop middle selection rail width (breathable for CJK labels + status badge)"
+        },
+        {
+          "var": "--wb-detail-max",
+          "value": "840px",
+          "comment": "Bounded reading/action pane width for master-detail workspaces"
         }
       ]
     },
