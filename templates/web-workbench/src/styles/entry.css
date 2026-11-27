@@ -1,12 +1,14 @@
-/* Pre-shell entry chrome. Paper canvas shared with the unified sign-in page and the
-   portal: cream ground, two-colour wordmark, serif title, and the portal's orange
-   route along the lower third. Not a Scene, not .wb-centered. */
+/* Pre-shell entry chrome. Pure Zinc canvas shared across workbenches and unified
+   sign-in: two-colour geometric wordmark, crisp white cards, and a C1-continuous
+   brand-orange route across the lower third strictly layered behind content.
+   Not a Scene, not .wb-centered. */
 
 .wb-entry {
   --wb-entry-muted: var(--fg-3);
   --wb-entry-line: var(--border-1);
-  /* The portal hero route; drawn through a mask so its colour stays a token. */
-  --wb-entry-route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 320' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C 240 90 380 70 560 170 S 900 300 1060 170 S 1220 70 1280 60' fill='none' stroke='black' stroke-width='2.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  /* C1-continuous lower-third route (tangent-matched join at 610,168); drawn
+     through a mask so its colour stays bound to design tokens. */
+  --wb-entry-route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 320' preserveAspectRatio='none'%3E%3Cpath d='M0 126 C 240 76 420 86 610 168 C 800 250 1040 218 1280 76' fill='none' stroke='black' stroke-width='2.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 
   position: relative;
   isolation: isolate;
@@ -30,14 +32,16 @@
   right: 0;
   bottom: 8%;
   height: clamp(160px, 30dvh, 320px);
-  background: var(--mt-navy-100);
-  opacity: 0.55;
+  background: var(--mt-orange);
+  opacity: 0.34;
   -webkit-mask: var(--wb-entry-route) center / 100% 100% no-repeat;
   mask: var(--wb-entry-route) center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 .wb-entry__chrome {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -76,10 +80,33 @@
 }
 
 .wb-entry__accessory-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
   flex-shrink: 0;
 }
 
+.wb-entry__accessory-slot > a {
+  color: var(--wb-entry-muted);
+  font-size: var(--small-size);
+  line-height: 1;
+  text-decoration: none;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+.wb-entry__accessory-slot > a:hover {
+  color: var(--fg-1);
+}
+
+.wb-entry__accessory-slot > a:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: var(--r-xs);
+  box-shadow: var(--shadow-focus);
+}
+
 .wb-entry__body {
+  position: relative;
+  z-index: 1;
   box-sizing: border-box;
   width: min(100%, 30rem);
   margin: auto;
