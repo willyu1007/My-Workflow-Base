@@ -15,11 +15,13 @@
  *   }
  */
 import type { ReactElement } from "react";
+import { LoadingAnnouncement } from "./loading-announcement.js";
 
 export function SceneSkeleton({
   bar = true,
   stats = 4,
   rows = 5,
+  delayReveal = false,
 }: {
   /** Render the scene-bar (nav / actions) placeholder row. */
   readonly bar?: boolean;
@@ -27,34 +29,38 @@ export function SceneSkeleton({
   readonly stats?: number;
   /** Number of body-row placeholders. */
   readonly rows?: number;
+  /** Defer visual paint briefly (150ms) so fast route commits skip a jarring flash. */
+  readonly delayReveal?: boolean;
 }): ReactElement {
   return (
-    <div className="wb-scene wb-stack wb-stack--lg" aria-busy="true" aria-live="polite">
-      <span className="wb-sr-only">正在加载</span>
-      {bar && (
-        <div className="wb-scene__bar" aria-hidden="true">
-          <div className="wb-scene__lead">
-            <span className="wb-skeleton wb-skeleton--pill" />
-            <span className="wb-skeleton wb-skeleton--pill" />
-            <span className="wb-skeleton wb-skeleton--pill" />
-          </div>
-          <span className="wb-skeleton wb-skeleton--btn" />
-        </div>
-      )}
-      {stats > 0 && (
-        <div className="wb-stats" aria-hidden="true">
-          {Array.from({ length: stats }, (_, i) => (
-            <div className="wb-stat" key={i}>
-              <span className="wb-skeleton wb-skeleton--label" />
-              <span className="wb-skeleton wb-skeleton--figure" />
+    <div className="wb-scene-skeleton">
+      <LoadingAnnouncement text="正在加载" />
+      <div className={`wb-scene wb-stack wb-stack--lg${delayReveal ? " wb-scene-skeleton--delayed" : ""}`} aria-busy="true" aria-hidden="true">
+        {bar && (
+          <div className="wb-scene__bar">
+            <div className="wb-scene__lead">
+              <span className="wb-skeleton wb-skeleton--pill" />
+              <span className="wb-skeleton wb-skeleton--pill" />
+              <span className="wb-skeleton wb-skeleton--pill" />
             </div>
+            <span className="wb-skeleton wb-skeleton--btn" />
+          </div>
+        )}
+        {stats > 0 && (
+          <div className="wb-stats">
+            {Array.from({ length: stats }, (_, i) => (
+              <div className="wb-stat" key={i}>
+                <span className="wb-skeleton wb-skeleton--label" />
+                <span className="wb-skeleton wb-skeleton--figure" />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="wb-stack wb-stack--sm">
+          {Array.from({ length: rows }, (_, i) => (
+            <span className="wb-skeleton wb-skeleton--row" key={i} />
           ))}
         </div>
-      )}
-      <div className="wb-stack wb-stack--sm" aria-hidden="true">
-        {Array.from({ length: rows }, (_, i) => (
-          <span className="wb-skeleton wb-skeleton--row" key={i} />
-        ))}
       </div>
     </div>
   );

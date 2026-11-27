@@ -10,7 +10,7 @@
  */
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.js";
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
 import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
@@ -20,6 +20,24 @@ import { SidebarCreate } from "./sidebar-create.js";
 
 const COLLAPSE_KEY = "wb-nav-collapsed";
 const LAST_ITEM_KEY = "wb-nav-last-item";
+const FLYOUT_OPEN_DELAY_MS = 90;
+const PENDING_NAV_TIMEOUT_MS = 4000;
+
+function isPlainLocalNavigation(event: ReactMouseEvent<HTMLAnchorElement>): string | null {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return null;
+  }
+  if (typeof window === "undefined") return event.currentTarget.getAttribute("href");
+  try {
+    const resolved = new URL(event.currentTarget.href, window.location.href);
+    const current = new URL(window.location.href);
+    if (resolved.origin !== current.origin) return null;
+    if (resolved.pathname === current.pathname && resolved.search === current.search) return null;
+    return `${current.pathname}${current.search}`;
+  } catch {
+    return null;
+  }
+}
 
 function loadSet(key: string): ReadonlySet<string> {
   if (typeof window === "undefined") return new Set();
@@ -121,9 +139,14 @@ export function Sidebar({
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
   const [lastByGroup, setLastByGroup] = useState<Readonly<Record<string, string>>>({});
   const [openFlyout, setOpenFlyout] = useState<{ key: string; top: number; left: number } | null>(null);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const railRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const flyoutWrapRef = useRef<HTMLDivElement>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const pendingOpenKeyRef = useRef<string | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const pendingNavTimerRef = useRef<number | null>(null);
+  const pendingOriginUrlRef = useRef<string | null>(null);
   const lastPointerTypeRef = useRef<string>("");
   const touchOpenAtDownRef = useRef<boolean | null>(null);
   const suppressHoverUntilRef = useRef<number>(0);
@@ -132,6 +155,14 @@ export function Sidebar({
 
   useModalInert(mobile && open, asideRef, { includeFloats: true });
 
+  const cancelOpenTimer = (): void => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    pendingOpenKeyRef.current = null;
+  };
+
   const cancelCloseTimer = (): void => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
@@ -139,7 +170,34 @@ export function Sidebar({
     }
   };
 
+  const cancelPendingNavTimer = (): void => {
+    if (pendingNavTimerRef.current !== null) {
+      window.clearTimeout(pendingNavTimerRef.current);
+      pendingNavTimerRef.current = null;
+    }
+  };
+
+  const clearPendingNav = (): void => {
+    cancelPendingNavTimer();
+    pendingOriginUrlRef.current = null;
+    setPendingHref(null);
+  };
+
+  const markPendingNav = (event: ReactMouseEvent<HTMLAnchorElement>, href: string): void => {
+    const originUrl = isPlainLocalNavigation(event);
+    if (originUrl === null) return;
+    cancelPendingNavTimer();
+    pendingOriginUrlRef.current = originUrl;
+    setPendingHref(href);
+    pendingNavTimerRef.current = window.setTimeout(() => {
+      pendingNavTimerRef.current = null;
+      pendingOriginUrlRef.current = null;
+      setPendingHref(null);
+    }, PENDING_NAV_TIMEOUT_MS);
+  };
+
   const scheduleCloseFlyout = (groupKey: string): void => {
+    cancelOpenTimer();
     cancelCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
@@ -147,7 +205,31 @@ export function Sidebar({
     }, 140);
   };
 
-  useEffect(() => () => cancelCloseTimer(), []);
+  useEffect(() => () => {
+    cancelOpenTimer();
+    cancelCloseTimer();
+    cancelPendingNavTimer();
+  }, []);
+
+  // Clear optimistic pending nav appearance when route commits (including redirects / query-only transitions).
+  useEffect(() => {
+    clearPendingNav();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!pendingHref || typeof window === "undefined") return;
+    const checkCommit = (): void => {
+      const originUrl = pendingOriginUrlRef.current;
+      const current = `${window.location.pathname}${window.location.search}`;
+      if (originUrl !== null && current !== originUrl) clearPendingNav();
+    };
+    const interval = window.setInterval(checkCommit, 120);
+    window.addEventListener("popstate", clearPendingNav);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("popstate", clearPendingNav);
+    };
+  }, [pendingHref]);
 
   useEffect(() => {
     const storedGroups = loadSet(COLLAPSE_KEY);
@@ -233,6 +315,7 @@ export function Sidebar({
   }, [openFlyout?.key]);
 
   function openFlyoutFor(groupKey: string): void {
+    cancelOpenTimer();
     cancelCloseTimer();
     const node = railRefs.current[groupKey];
     if (!node) return;
@@ -243,6 +326,23 @@ export function Sidebar({
       top: Math.max(8, Math.min(rect.top - 4, maxTop)),
       left: Math.max(0, rect.right - 2),
     });
+  }
+
+  function scheduleOpenFlyout(groupKey: string): void {
+    cancelCloseTimer();
+    if (openFlyout?.key === groupKey) return;
+    if (openFlyout !== null) {
+      openFlyoutFor(groupKey);
+      return;
+    }
+    if (pendingOpenKeyRef.current === groupKey && openTimerRef.current !== null) return;
+    cancelOpenTimer();
+    pendingOpenKeyRef.current = groupKey;
+    openTimerRef.current = window.setTimeout(() => {
+      openTimerRef.current = null;
+      pendingOpenKeyRef.current = null;
+      openFlyoutFor(groupKey);
+    }, FLYOUT_OPEN_DELAY_MS);
   }
 
   // Remember the active item per group so direct-clicking a rail icon returns to the last-visited child.
@@ -313,15 +413,18 @@ export function Sidebar({
         </button>
       );
     }
+    const pending = !active && pendingHref === item.href;
     return (
       <Link
         key={item.href}
         href={item.href}
-        onClick={() => {
+        onClick={(e) => {
+          markPendingNav(e, item.href);
+          cancelOpenTimer();
           setOpenFlyout(null);
           onClose();
         }}
-        className={`wb-nav__item${active ? " wb-nav__item--active" : ""}`}
+        className={`wb-nav__item${active ? " wb-nav__item--active" : ""}${pending ? " wb-nav__item--pending" : ""}`}
         aria-current={active ? "page" : undefined}
       >
         {!inFlyout && (showIcons || item.status) && lead(item, showIcons)}
@@ -394,8 +497,11 @@ export function Sidebar({
                   {nav.home && (
                     <Link
                       href={nav.home.href}
-                      onClick={onClose}
-                      className={`wb-nav__item${homeActive ? " wb-nav__item--active" : ""}`}
+                      onClick={(e) => {
+                        markPendingNav(e, nav.home!.href);
+                        onClose();
+                      }}
+                      className={`wb-nav__item${homeActive ? " wb-nav__item--active" : ""}${!homeActive && pendingHref === nav.home.href ? " wb-nav__item--pending" : ""}`}
                       aria-current={homeActive ? "page" : undefined}
                     >
                       <span className="wb-nav__icon">
@@ -479,13 +585,16 @@ export function Sidebar({
             </div>
           </nav>
         ) : (
-          <nav className="wb-rail" onScroll={() => { if (openFlyout) setOpenFlyout(null); }}>
+          <nav className="wb-rail" onScroll={() => { cancelOpenTimer(); if (openFlyout) setOpenFlyout(null); }}>
             {nav.home && (
               <div className="wb-rail__item">
                 <Link
                   href={nav.home.href}
-                  onClick={onClose}
-                  className={`wb-rail__btn${homeActive ? " wb-rail__btn--active" : ""}`}
+                  onClick={(e) => {
+                    markPendingNav(e, nav.home!.href);
+                    onClose();
+                  }}
+                  className={`wb-rail__btn${homeActive ? " wb-rail__btn--active" : ""}${!homeActive && pendingHref === nav.home.href ? " wb-rail__btn--pending" : ""}`}
                   aria-current={homeActive ? "page" : undefined}
                 >
                   <IconHome size={17} />
@@ -529,12 +638,13 @@ export function Sidebar({
                   onPointerEnter={(e) => {
                     if (e.pointerType === "mouse") {
                       suppressHoverUntilRef.current = 0;
-                      if (multi) openFlyoutFor(groupKey);
+                      if (multi) scheduleOpenFlyout(groupKey);
                     }
                   }}
                   onPointerLeave={(e) => {
                     if (e.pointerType === "mouse") {
                       suppressHoverUntilRef.current = 0;
+                      cancelOpenTimer();
                       if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
                     }
                   }}
@@ -544,12 +654,13 @@ export function Sidebar({
                     if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
                     if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
                     else if (Date.now() < suppressHoverUntilRef.current) return;
-                    if (multi) openFlyoutFor(groupKey);
+                    if (multi) scheduleOpenFlyout(groupKey);
                   }}
                   onMouseLeave={(e) => {
                     if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
                     if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
                     else if (Date.now() < suppressHoverUntilRef.current) return;
+                    cancelOpenTimer();
                     if (openFlyout?.key === groupKey) scheduleCloseFlyout(groupKey);
                   }}
                   onBlur={(e) => {
@@ -603,10 +714,12 @@ export function Sidebar({
                           openFlyoutFor(groupKey);
                           return;
                         }
+                        markPendingNav(e, targetItem.href);
+                        cancelOpenTimer();
                         setOpenFlyout(null);
                         onClose();
                       }}
-                      className={`wb-rail__btn${active ? " wb-rail__btn--active" : ""}`}
+                      className={`wb-rail__btn${active ? " wb-rail__btn--active" : ""}${pendingHref !== null && group.items.some((item) => item.href === pendingHref && !isItemActive(item, pathname)) ? " wb-rail__btn--pending" : ""}`}
                       aria-current={active ? "page" : undefined}
                       aria-expanded={multi ? isOpen : undefined}
                     >
@@ -635,6 +748,10 @@ export function Sidebar({
                       onPointerLeave={(e) => {
                         if (e.pointerType === "mouse") {
                           suppressHoverUntilRef.current = 0;
+                          if (e.relatedTarget instanceof Node && railRefs.current[groupKey]?.contains(e.relatedTarget)) {
+                            cancelCloseTimer();
+                            return;
+                          }
                           scheduleCloseFlyout(groupKey);
                         }
                       }}
@@ -646,6 +763,10 @@ export function Sidebar({
                       onMouseLeave={(e) => {
                         if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
                         if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
+                        if (e.relatedTarget instanceof Node && railRefs.current[groupKey]?.contains(e.relatedTarget)) {
+                          cancelCloseTimer();
+                          return;
+                        }
                         scheduleCloseFlyout(groupKey);
                       }}
                     >

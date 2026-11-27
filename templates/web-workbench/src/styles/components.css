@@ -389,7 +389,7 @@
   flex-wrap: wrap;
   padding: var(--sp-3) var(--sp-5);
   border-bottom: 1px solid var(--border-1);
-  background: var(--bg-mid);
+  background: var(--bg-sunken);
 }
 .wb-surface-card__title-wrap { min-width: 0; }
 .wb-surface-card__title {
@@ -470,12 +470,27 @@
 
 /* ---------- Avatar ---------- */
 .mt-avatar {
+  flex-shrink: 0;
   width: 32px; height: 32px; border-radius: 999px;
+  overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--mt-navy); color: #fff;
   font-weight: 600; font-size: 12px;
   border: 2px solid #fff;
   box-shadow: var(--shadow-sm);
+}
+.mt-avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.mt-avatar--neutral {
+  background: var(--mt-sand-2);
+  color: var(--fg-2);
+  border: 1px solid var(--border-1);
+  box-shadow: none;
 }
 
 /* ---------- Menu ---------- */

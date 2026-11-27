@@ -12,11 +12,12 @@ export type SelectionListProps = Readonly<{
   onSelect: (id: string) => void;
   toolbar?: Readonly<{ filter: ReactNode; accessory?: ReactNode; expanded?: boolean }>;
   appearance?: "framed" | "plain";
+  layout?: "inline" | "stacked";
   empty: ReactNode;
 }>;
 
 /** A controlled choice pane. Moving focus never selects or writes a consumer value. */
-export function SelectionList({ label, items, selectedId, selectedIds, maxVisibleRows, onSelect, toolbar, appearance = "framed", empty }: SelectionListProps) {
+export function SelectionList({ label, items, selectedId, selectedIds, maxVisibleRows, onSelect, toolbar, appearance = "framed", layout = "inline", empty }: SelectionListProps) {
   const options = useRef(new Map<string, HTMLDivElement>());
   const list = useRef<HTMLDivElement>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -68,13 +69,16 @@ export function SelectionList({ label, items, selectedId, selectedIds, maxVisibl
     if (item) options.current.get(item.id)?.focus();
   };
 
-  return <div className={`wb-selection wb-selection--${appearance}${selectedIds ? " wb-selection--multiple" : ""}`}>
+  const stacked = layout === "stacked";
+  const rowStride = stacked ? "56px" : "40px";
+
+  return <div className={`wb-selection wb-selection--${appearance}${stacked ? " wb-selection--stacked" : ""}${selectedIds ? " wb-selection--multiple" : ""}`}>
     {toolbar && <div className={`wb-selection__bar${toolbar.expanded ? " wb-selection__bar--expanded" : ""}`}>
       {!toolbar.expanded && <>{toolbar.filter}<span className="wb-selection__divider" aria-hidden="true" /></>}
       {toolbar.accessory}
     </div>}
     <div ref={list} className={`wb-selection__rows${maxVisibleRows ? " wb-selection__rows--bounded" : ""}`}
-      style={maxVisibleRows ? {maxHeight: `calc(${maxVisibleRows} * 38.5px + 2 * var(--sp-1))`} : undefined} role="listbox" aria-label={label} aria-multiselectable={selectedIds ? true : undefined}
+      style={maxVisibleRows ? {maxHeight: `calc(${maxVisibleRows} * ${rowStride} + 16px)`} : undefined} role="listbox" aria-label={label} aria-multiselectable={selectedIds ? true : undefined}
       tabIndex={enabled.length === 0 ? 0 : -1}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(null); }}>
       {items.length === 0 ? <div className="wb-selection__empty">{empty}</div> : items.map(item => <div
@@ -84,7 +88,9 @@ export function SelectionList({ label, items, selectedId, selectedIds, maxVisibl
         onFocus={() => setFocusedId(item.id)}
         onKeyDown={event => keyDown(event, item.id)}
         onClick={() => { if (!item.disabled) onSelect(item.id); }}>
-        <EntityRow model={{ title: item.title, ...(selectedIds ? {leading: <input className="wb-selection__check" type="checkbox" checked={isSelected(item.id)} tabIndex={-1} aria-hidden="true" readOnly disabled={item.disabled}/>} : {}), ...(item.summary === undefined ? {} : {
+        <EntityRow model={{ title: item.title, ...(selectedIds ? {leading: <input className="wb-selection__check" type="checkbox" checked={isSelected(item.id)} tabIndex={-1} aria-hidden="true" readOnly disabled={item.disabled}/>} : {}), ...(item.summary === undefined ? (stacked ? { note: "\u00A0" } : {}) : stacked ? {
+          note: <span className="wb-selection__summary wb-selection__summary--stacked" title={item.summary}>{item.summary}</span>,
+        } : {
           trailing: <span className="wb-selection__summary" title={item.summary}>{item.summary}</span>,
         }) }} />
       </div>)}

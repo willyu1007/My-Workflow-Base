@@ -7,7 +7,7 @@
     "deviations_from_source": {
       "--mt-ink-4 / --mt-ink-5": "Upgraded to Pure Zinc #5C5C66 (>=5.81:1) and #767680 to satisfy WCAG 2.1 AA across neutral zinc surfaces.",
       "--mt-success / --mt-warning / --mt-danger": "Upgraded to dual-layer AA+ semantic system (>=5.9:1 text contrast on tinted semantic surfaces) with separate vivid dot tokens.",
-      "--bg-nav / --bg-mid / --bg-canvas": "Three-step Pure Zinc surface ladder (#F4F4F5 / #F9F9FA / #FCFCFC) with pure white #FFFFFF elevated L1/L2 cards.",
+      "--bg-nav / --bg-mid / --bg-canvas": "Round 9 Pure Zinc surface ladder (#FCFCFC nav & mid / #F4F4F5 canvas / #F9F9FA sunken / #FFFFFF elevated cards / #F0F0F3 hover).",
       "--scrim": "Zinc ink backdrop rgba(24, 24, 27, 0.20).",
       "--wb-reveal-duration / --wb-reveal-shift": "Kit inventions for the Scene reveal-on-mount; host-tunable. See DECISIONS.md D-A4."
     }
@@ -127,13 +127,13 @@
       "tokens": [
         {
           "var": "--mt-cream",
-          "value": "#FCFCFC",
-          "comment": "App canvas (Pure Zinc)"
+          "value": "#F4F4F5",
+          "comment": "App canvas (Pure Zinc, Round 9)"
         },
         {
           "var": "--mt-sand",
           "value": "#F0F0F3",
-          "comment": "Sunken surface (Pure Zinc)"
+          "comment": "Neutral fill / hover surface (Pure Zinc)"
         },
         {
           "var": "--mt-sand-2",
@@ -158,8 +158,8 @@
       "tokens": [
         {
           "var": "--mt-success",
-          "value": "#0D6946",
-          "comment": "AA+ 6.20:1 on muted sage success-bg (#F2F8F5)"
+          "value": "#0F6E4B",
+          "comment": "AA+ 5.95:1 on success-bg (#ECFDF5, Round 9)"
         },
         {
           "var": "--mt-success-dot",
@@ -167,17 +167,17 @@
         },
         {
           "var": "--mt-success-bg",
-          "value": "#F2F8F5",
-          "comment": "Muted sage-green success surface replacing bright mint (AA+ 6.20:1 with --mt-success)"
+          "value": "#ECFDF5",
+          "comment": "Round 9 success surface (AA+ 5.95:1 with --mt-success)"
         },
         {
           "var": "--mt-success-soft",
-          "value": "#F2F8F5",
-          "comment": "Soft muted sage-green completion surface (matches --mt-success-bg; kept as hex literal for token consumers)"
+          "value": "#ECFDF5",
+          "comment": "Soft completion surface (matches --mt-success-bg; kept as hex literal for token consumers)"
         },
         {
           "var": "--mt-success-bd",
-          "value": "rgba(13, 105, 70, 0.18)"
+          "value": "rgba(15, 110, 75, 0.18)"
         },
         {
           "var": "--mt-warning",
@@ -265,23 +265,23 @@
         },
         {
           "var": "--bg-nav",
-          "value": "#F4F4F5",
-          "comment": "Left navigation rail / tree"
+          "value": "#FCFCFC",
+          "comment": "Left navigation rail / tree (Round 9)"
         },
         {
           "var": "--bg-mid",
-          "value": "#F9F9FA",
-          "comment": "Middle selection rail"
+          "value": "#FCFCFC",
+          "comment": "Middle selection rail (Round 9)"
         },
         {
           "var": "--bg-canvas",
           "value": "var(--mt-cream)",
-          "comment": "Main workspace canvas (#FCFCFC)"
+          "comment": "Main workspace canvas (#F4F4F5, Round 9)"
         },
         {
           "var": "--bg-canvas-cards",
-          "value": "#F6F6F8",
-          "comment": "Subtly grounded neutral zinc canvas for card-grid scenes (e.g. Overview)"
+          "value": "var(--bg-canvas)",
+          "comment": "Unified Pure Zinc canvas alias for card-grid scenes"
         },
         {
           "var": "--bg-spirit-active",
@@ -294,7 +294,8 @@
         },
         {
           "var": "--bg-sunken",
-          "value": "var(--mt-sand)"
+          "value": "#F9F9FA",
+          "comment": "Sunken surface & table headers (Round 9)"
         },
         {
           "var": "--bg-raised",
@@ -302,7 +303,8 @@
         },
         {
           "var": "--bg-hover",
-          "value": "rgba(24, 24, 27, 0.048)"
+          "value": "#F0F0F3",
+          "comment": "Shared Pure Zinc hover surface (Round 9)"
         },
         {
           "var": "--bg-tint",
@@ -556,8 +558,8 @@
       "tokens": [
         {
           "var": "--wb-mid-width",
-          "value": "248px",
-          "comment": "Desktop middle selection rail width (breathable for CJK labels + status badge)"
+          "value": "228px",
+          "comment": "Desktop middle selection rail width (Round 9)"
         },
         {
           "var": "--wb-detail-max",

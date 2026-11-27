@@ -39,18 +39,18 @@
   --mt-ink-5:        #767680;   /* placeholder / input border — AA UI contrast */
 
   /* ---------- Neutral surfaces (Pure Zinc) ---------- */
-  --mt-cream:   #FCFCFC;   /* App canvas (Pure Zinc) */
-  --mt-sand:    #F0F0F3;   /* Sunken surface (Pure Zinc) */
+  --mt-cream:   #F4F4F5;   /* App canvas (Pure Zinc, Round 9) */
+  --mt-sand:    #F0F0F3;   /* Neutral fill / hover surface (Pure Zinc) */
   --mt-sand-2:  #E8E8EC;   /* Stronger neutral surface */
   --mt-stone:   #D4D4D8;   /* Divider on neutral */
   --mt-paper:   #FFFFFF;   /* Pure elevated card surface */
 
   /* ---------- Semantic ---------- */
-  --mt-success:       #0D6946;   /* AA+ 6.20:1 on muted sage success-bg (#F2F8F5) */
+  --mt-success:       #0F6E4B;   /* AA+ 5.95:1 on success-bg (#ECFDF5, Round 9) */
   --mt-success-dot:   #10B981;
-  --mt-success-bg:    #F2F8F5;   /* Muted sage-green success surface replacing bright mint (AA+ 6.20:1 with --mt-success) */
-  --mt-success-soft:  #F2F8F5;   /* Soft muted sage-green completion surface (matches --mt-success-bg; kept as hex literal for token consumers) */
-  --mt-success-bd:    rgba(13, 105, 70, 0.18);
+  --mt-success-bg:    #ECFDF5;   /* Round 9 success surface (AA+ 5.95:1 with --mt-success) */
+  --mt-success-soft:  #ECFDF5;   /* Soft completion surface (matches --mt-success-bg; kept as hex literal for token consumers) */
+  --mt-success-bd:    rgba(15, 110, 75, 0.18);
   --mt-warning:       #9A4600;   /* AA+ 6.07:1 on warning-bg */
   --mt-warning-dot:   #D97706;
   --mt-warning-bg:    #FFF7E8;
@@ -71,15 +71,15 @@
   --fg-on-navy:        #FFFFFF;
   --fg-on-orange:      #FFFFFF;
   --fg-link:           var(--mt-navy-500);
-  --bg-nav:            #F4F4F5;   /* Left navigation rail / tree */
-  --bg-mid:            #F9F9FA;   /* Middle selection rail */
-  --bg-canvas:         var(--mt-cream);   /* Main workspace canvas (#FCFCFC) */
-  --bg-canvas-cards:   #F6F6F8;   /* Subtly grounded neutral zinc canvas for card-grid scenes (e.g. Overview) */
+  --bg-nav:            #FCFCFC;   /* Left navigation rail / tree (Round 9) */
+  --bg-mid:            #FCFCFC;   /* Middle selection rail (Round 9) */
+  --bg-canvas:         var(--mt-cream);   /* Main workspace canvas (#F4F4F5, Round 9) */
+  --bg-canvas-cards:   var(--bg-canvas);   /* Unified Pure Zinc canvas alias for card-grid scenes */
   --bg-spirit-active:  #FDF5E2;   /* Warm amber tint for an expanded assistant trigger pill */
   --bg-surface:        var(--mt-paper);
-  --bg-sunken:         var(--mt-sand);
+  --bg-sunken:         #F9F9FA;   /* Sunken surface & table headers (Round 9) */
   --bg-raised:         #FFFFFF;
-  --bg-hover:          rgba(24, 24, 27, 0.048);
+  --bg-hover:          #F0F0F3;   /* Shared Pure Zinc hover surface (Round 9) */
   --bg-tint:           rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
   --bg-float:          var(--mt-paper);   /* floating panel — crisp white surface */
   --bg-field-quiet:    var(--bg-mid);   /* quiet filter-toolbar field */
@@ -148,7 +148,7 @@
   --sp-9:  96px;
 
   /* ---------- Layout ---------- */
-  --wb-mid-width:   248px;   /* Desktop middle selection rail width (breathable for CJK labels + status badge) */
+  --wb-mid-width:   228px;   /* Desktop middle selection rail width (Round 9) */
   --wb-detail-max:  840px;   /* Bounded reading/action pane width for master-detail workspaces */
 
   /* ---------- Radii ---------- */

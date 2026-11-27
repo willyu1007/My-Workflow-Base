@@ -26,8 +26,21 @@ not support changing a public package back to private.
 
    ```bash
    pnpm install --ignore-workspace --frozen-lockfile
-   pnpm publish           # prepublishOnly runs tests and the build
    ```
+
+   Then publish to the release track that matches `version` in `package.json`:
+
+   - **Prerelease `zinc` track** (e.g. `0.28.0-zinc.40`):
+
+     ```bash
+     pnpm publish --tag zinc
+     ```
+
+   - **Stable release** (`latest` dist-tag):
+
+     ```bash
+     pnpm publish
+     ```
 
    The kit has its own lockfile and is not a root workspace member. Use
    `--ignore-workspace` so installation follows that committed lockfile.
@@ -37,7 +50,9 @@ not support changing a public package back to private.
    `restricted` no longer matches the package's irreversible visibility or its
    cross-repository distribution contract.
 
-4. **New versions**: bump `version` in package.json, then `pnpm publish` again.
+4. **New versions**: bump `version` in `package.json`, then run `pnpm publish`
+   with the same dist-tag as step 3 (`pnpm publish --tag zinc` for prerelease
+   `zinc` versions, or `pnpm publish` for stable releases).
 
 ## Consume from the registry (The-Education and any other project)
 

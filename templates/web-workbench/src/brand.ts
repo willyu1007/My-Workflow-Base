@@ -7,7 +7,7 @@
  */
 export const brand = {
   /** --mt-cream */
-  canvas: "#FCFCFC",
+  canvas: "#F4F4F5",
   /** --mt-paper */
   surface: "#FFFFFF",
   /** --mt-ink */

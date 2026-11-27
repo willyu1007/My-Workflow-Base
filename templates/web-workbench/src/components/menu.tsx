@@ -4,11 +4,11 @@ import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from "reac
 import {createPortal} from "react-dom";
 
 type MenuProps = Readonly<{label: string; children: ReactNode; popClassName?: string}> & (
-  Readonly<{mode?: "trigger"; trigger: ReactNode; align?: "start" | "end"; compact?: boolean; variant?: "ghost" | "button"; portal?: boolean}>
+  Readonly<{mode?: "trigger"; trigger: ReactNode; align?: "start" | "end"; compact?: boolean; variant?: "ghost" | "button" | "pill"; triggerClassName?: string; portal?: boolean}>
   | Readonly<{mode: "context"; point: {x: number; y: number}; open: boolean; onOpenChange(open: boolean): void}>
 );
 
-const MENU_ITEM_SELECTOR = '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled), [role="menuitemcheckbox"]:not(:disabled)';
+const MENU_ITEM_SELECTOR = '[role="menuitem"]:not(:disabled):not([aria-disabled="true"]), [role="menuitemradio"]:not(:disabled):not([aria-disabled="true"]), [role="menuitemcheckbox"]:not(:disabled):not([aria-disabled="true"])';
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -22,6 +22,7 @@ export function Menu(props: MenuProps): React.ReactElement {
   const open = context ? props.open : triggerOpen;
   const root = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null);
   const initiator = useRef<HTMLElement | null>(null);
+  const focusFirstOnOpen = useRef(false);
   const setOpen = context ? props.onOpenChange : setTriggerOpen;
 
   useLayoutEffect(() => {
@@ -37,7 +38,13 @@ export function Menu(props: MenuProps): React.ReactElement {
     if (!open) return;
     const active = document.activeElement;
     if (!(active instanceof HTMLElement) || !pop.current?.contains(active)) initiator.current = active instanceof HTMLElement ? active : null;
-    if (context) pop.current?.querySelector<HTMLElement>(MENU_ITEM_SELECTOR)?.focus();
+    if (context || focusFirstOnOpen.current) {
+      const first = pop.current?.querySelector<HTMLElement>(MENU_ITEM_SELECTOR);
+      if (first) {
+        focusFirstOnOpen.current = false;
+        first.focus();
+      }
+    }
   }, [open, context, host]);
 
   useLayoutEffect(() => {
@@ -117,13 +124,26 @@ export function Menu(props: MenuProps): React.ReactElement {
   const floating = portalled && host !== "inline";
   const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${floating ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}
     role="menu" aria-label={props.label} onClick={() => {
+      const shouldRestore = !context && Boolean(pop.current?.contains(document.activeElement));
       setOpen(false);
-      // A selected item unmounts before a consumer dialog captures its return focus.
-      if (floating && !context && pop.current?.contains(document.activeElement)) root.current?.querySelector("button")?.focus();
+      // A selected item unmounts before a consumer dialog captures its return focus; restore in both portal and inline modes unless the action moved focus elsewhere.
+      if (shouldRestore) root.current?.querySelector("button")?.focus();
     }}>{props.children}</div> : null;
   return <div className="wb-menu2" ref={root}>
-    {!context && <button type="button" className={`wb-menu2__btn${props.variant === "button" ? " wb-menu2__btn--button" : ""}${props.compact ? " wb-menu2__btn--compact" : ""}${open ? " wb-menu2__btn--on" : ""}`}
-      aria-haspopup="menu" aria-expanded={open} aria-label={props.label} onClick={() => setOpen(!open)}>{props.trigger}</button>}
+    {!context && <button type="button" className={`wb-menu2__btn${props.variant === "button" ? " wb-menu2__btn--button" : props.variant === "pill" ? " wb-menu2__btn--pill" : ""}${props.compact ? " wb-menu2__btn--compact" : ""}${open ? " wb-menu2__btn--on" : ""}${props.triggerClassName ? ` ${props.triggerClassName}` : ""}`}
+      aria-haspopup="menu" aria-expanded={open} aria-label={props.label}
+      onKeyDown={event => {
+        if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+          event.preventDefault();
+          focusFirstOnOpen.current = true;
+          setOpen(true);
+        }
+      }}
+      onClick={event => {
+        if (!open && event.detail === 0) focusFirstOnOpen.current = true;
+        else focusFirstOnOpen.current = false;
+        setOpen(!open);
+      }}>{props.trigger}</button>}
     {!portalled ? popup : popup && host === "inline" ? popup : popup && host !== null && host !== "inline" ? createPortal(popup, host) : null}
   </div>;
 }

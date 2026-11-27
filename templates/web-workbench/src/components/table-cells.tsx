@@ -11,16 +11,25 @@ import { StatusBadge } from "./badge.js";
 /** Identity cell: avatar + primary name + secondary ref. */
 export function CellIdentity({
   avatar,
+  avatarTone = "neutral",
   name,
   sub,
 }: {
   readonly avatar?: ReactNode;
+  readonly avatarTone?: "neutral" | "brand";
   readonly name: ReactNode;
   readonly sub?: ReactNode;
 }): React.ReactElement {
   return (
     <div className="wb-tcell-id">
-      {avatar != null && <span className="mt-avatar wb-avatar-row" aria-hidden="true">{avatar}</span>}
+      {avatar != null && (
+        <span
+          className={`mt-avatar wb-avatar-row${avatarTone === "neutral" ? " mt-avatar--neutral" : ""}`}
+          aria-hidden="true"
+        >
+          {avatar}
+        </span>
+      )}
       <div className="wb-tcell-id__main">
         <span className="wb-tcell-id__name">{name}</span>
         {sub != null && <span className="wb-mono wb-hint">{sub}</span>}
