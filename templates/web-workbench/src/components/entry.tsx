@@ -1,6 +1,6 @@
 /**
  * EntryFrame — pre-shell gate chrome. Outside AppShell and the six Scene
- * paradigms. Domain-agnostic: the kit locks the paper canvas, brand row, and
+ * paradigms. Domain-agnostic: the kit locks the Pure Zinc canvas, brand row, and
  * slots; the scenario supplies scene label, copy, actions, and any accessory.
  */
 import type { ReactNode } from "react";

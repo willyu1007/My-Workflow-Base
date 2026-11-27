@@ -51,7 +51,7 @@ it does not invent layouts. The components are built so the right structure is t
 Institution login sits **outside** `AppShell` and the six postures above. Render it
 with **`<EntryFrame>`** (`@willyu1007/web-workbench/entry`).
 
-- Paper canvas (`--bg-canvas`) with the portal's orange route along the lower
+- Pure Zinc canvas (`--bg-canvas`) with the portal's brand-orange route along the lower
   third — the same ground as the unified sign-in page. No card around the body.
   Do not reuse `.wb-centered`.
 - Brand row is the two-colour lowercase `morethan` wordmark, then `| {scene}`.
@@ -61,5 +61,5 @@ with **`<EntryFrame>`** (`@willyu1007/web-workbench/entry`).
   the same slots (heading, alert, two-column actions, choice rows, quiet row).
 - The heading aside sits on the title row while it fits; otherwise it wraps whole
   under the title. The alert's mark sits above its title on the shared left edge.
-- Entry actions are `.wb-entry__action*` (orange pill, white ghost). Do not change Scene
+- Entry actions are `.wb-entry__action*` (Cobalt accent pill, white ghost). Do not change Scene
   `ActionButton kind="primary"` (navy).

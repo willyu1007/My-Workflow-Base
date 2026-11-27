@@ -41,7 +41,7 @@
 
 .wb-entry__chrome {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -87,6 +87,8 @@
 }
 
 .wb-entry__accessory-slot > a {
+  padding: 10px 4px;
+  margin: -10px -4px;
   color: var(--wb-entry-muted);
   font-size: var(--small-size);
   line-height: 1;
