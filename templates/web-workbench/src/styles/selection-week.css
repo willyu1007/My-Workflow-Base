@@ -32,13 +32,13 @@
 @supports not selector(::-webkit-scrollbar) {
   .wb-selection__rows { scrollbar-width: thin; scrollbar-color: transparent transparent; }
   .wb-selection__rows:hover,
-  .wb-selection__rows:focus-within { scrollbar-color: rgba(24, 24, 27, 0.18) transparent; }
+  .wb-selection__rows:focus-within { scrollbar-color: var(--mt-ink-5) transparent; }
 }
 .wb-selection__rows::-webkit-scrollbar { width: 4px; height: 4px; }
 .wb-selection__rows::-webkit-scrollbar-track { background: transparent; }
 .wb-selection__rows::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .wb-selection__rows:hover::-webkit-scrollbar-thumb,
-.wb-selection__rows:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
+.wb-selection__rows:focus-within::-webkit-scrollbar-thumb { background: var(--mt-ink-5); }
 .wb-selection__rows--bounded { overflow-y: auto; }
 
 .wb-selection__option {
@@ -114,13 +114,13 @@ button.wb-week__range:focus-visible { outline: 2px solid var(--mt-navy-500); out
 @supports not selector(::-webkit-scrollbar) {
   .wb-week__scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
   .wb-week__scroll:hover,
-  .wb-week__scroll:focus-within { scrollbar-color: rgba(24, 24, 27, 0.18) transparent; }
+  .wb-week__scroll:focus-within { scrollbar-color: var(--mt-ink-5) transparent; }
 }
 .wb-week__scroll::-webkit-scrollbar { width: 4px; height: 4px; }
 .wb-week__scroll::-webkit-scrollbar-track { background: transparent; }
 .wb-week__scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
 .wb-week__scroll:hover::-webkit-scrollbar-thumb,
-.wb-week__scroll:focus-within::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.18); }
+.wb-week__scroll:focus-within::-webkit-scrollbar-thumb { background: var(--mt-ink-5); }
 @media (forced-colors: active) {
   .wb-selection__rows, .wb-week__scroll { scrollbar-color: auto; }
 }
