@@ -486,11 +486,31 @@
   object-fit: cover;
   border-radius: inherit;
 }
+/* 3-tier optical size ladder: 24px single-line table/compact, 36px 2-line rail, 48px 2-line row/header. */
+.mt-avatar--sm { width: 24px; height: 24px; font-size: 11px; }
+.mt-avatar--md { width: 36px; height: 36px; font-size: 13px; }
+.mt-avatar--lg { width: 48px; height: 48px; font-size: 16px; }
+/* Restrained Pure Zinc entity tones (opaque fills, all >= 5.4:1 WCAG AA). */
 .mt-avatar--neutral {
   background: var(--mt-sand-2);
   color: var(--fg-2);
   border: 1px solid var(--border-1);
   box-shadow: none;
+}
+.mt-avatar--staff {
+  background: var(--mt-navy-50);
+  color: var(--mt-navy-500);
+  border: 1px solid var(--mt-navy-100);
+  box-shadow: none;
+}
+.mt-avatar--warm {
+  background: var(--mt-orange-50);
+  color: var(--mt-orange-700);
+  border: 1px solid var(--mt-orange-100);
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .mt-avatar { border: 1px solid CanvasText; }
 }
 
 /* ---------- Menu ---------- */

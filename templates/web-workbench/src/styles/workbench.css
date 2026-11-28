@@ -2115,6 +2115,42 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 /* Lead paragraph (assignment description, etc.) */
 .wb-lead { margin: 0; font-size: 15px; line-height: 1.75; color: var(--fg-2); max-width: 70ch; }
 
+/* Structured key-value fact strip for detail headers & summaries. */
+.wb-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 0;
+}
+.wb-facts__item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--small-size);
+  line-height: 1.45;
+}
+.wb-facts__label {
+  flex: none;
+  color: var(--fg-3);
+  font-size: var(--caption-size);
+  font-weight: 500;
+}
+.wb-facts__value {
+  margin: 0;
+  color: var(--fg-1);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wb-facts__value--mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.wb-facts__value--warning { color: var(--mt-warning); }
+.wb-facts__value--danger { color: var(--mt-danger); }
+.wb-facts__value--muted { color: var(--fg-3); font-weight: 400; }
+
 /* ============================================================
    Utilities
    ============================================================ */
@@ -2132,6 +2168,9 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 .wb-dot--warn { background: var(--mt-warning); }
 .wb-dot--err { background: var(--mt-danger); }
 .wb-dot--info { background: var(--mt-navy-500); }
+@media (forced-colors: active) {
+  .wb-dot--ok, .wb-dot--warn, .wb-dot--err, .wb-dot--info { border: 1px solid CanvasText; }
+}
 .wb-hr { height: 1px; background: var(--border-1); border: 0; margin: 0; }
 .wb-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .text-balance { text-wrap: balance; }

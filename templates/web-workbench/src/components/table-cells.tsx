@@ -12,19 +12,23 @@ import { StatusBadge } from "./badge.js";
 export function CellIdentity({
   avatar,
   avatarTone = "neutral",
+  avatarSize,
   name,
   sub,
 }: {
   readonly avatar?: ReactNode;
-  readonly avatarTone?: "neutral" | "brand";
+  readonly avatarTone?: "neutral" | "brand" | "staff" | "warm";
+  readonly avatarSize?: "sm" | "md" | "lg";
   readonly name: ReactNode;
   readonly sub?: ReactNode;
 }): React.ReactElement {
+  const sizeClass = avatarSize ? `mt-avatar--${avatarSize}` : "wb-avatar-row";
+  const toneClass = avatarTone === "brand" ? "" : ` mt-avatar--${avatarTone}`;
   return (
     <div className="wb-tcell-id">
       {avatar != null && (
         <span
-          className={`mt-avatar wb-avatar-row${avatarTone === "neutral" ? " mt-avatar--neutral" : ""}`}
+          className={`mt-avatar ${sizeClass}${toneClass}`}
           aria-hidden="true"
         >
           {avatar}
