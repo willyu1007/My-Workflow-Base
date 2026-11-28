@@ -318,8 +318,8 @@
         },
         {
           "var": "--bg-field-quiet",
-          "value": "var(--bg-mid)",
-          "comment": "quiet filter-toolbar field"
+          "value": "var(--bg-hover)",
+          "comment": "quiet control hover surface"
         },
         {
           "var": "--scrim",

@@ -43,7 +43,7 @@
   border-color: var(--border-2);
   box-shadow: var(--shadow-sm);
 }
-.mt-btn--secondary:hover { background: var(--bg-mid); border-color: var(--border-3); }
+.mt-btn--secondary:hover { background: var(--bg-hover); border-color: var(--border-3); }
 
 .mt-btn--ghost {
   background: transparent;
@@ -78,7 +78,7 @@
   cursor: pointer; white-space: nowrap;
   transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
-.wb-action:hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
+.wb-action:hover { background: var(--bg-hover); border-color: var(--border-3); color: var(--fg-1); }
 .wb-action:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 .wb-action--primary {
   background-color: var(--mt-cobalt-bot);
@@ -132,7 +132,7 @@
   font-weight: 500;
 }
 .wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover,
-.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover { background: var(--bg-mid); border-color: var(--border-3); color: var(--fg-1); }
+.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover { background: var(--bg-hover); border-color: var(--border-3); color: var(--fg-1); }
 .wb-action__icon { display: inline-flex; }
 .wb-action[disabled] { opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none; }
 
@@ -551,7 +551,8 @@
   transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
 .wb-settings__navitem:hover { background: var(--bg-hover); color: var(--fg-1); }
-.wb-settings__navitem--active {
+.wb-settings__navitem--active,
+.wb-settings__navitem--active:hover {
   background: var(--bg-surface);
   border-color: var(--border-2);
   box-shadow: var(--shadow-sm);

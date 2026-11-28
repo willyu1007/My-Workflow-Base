@@ -82,7 +82,7 @@
   --bg-hover:          #F0F0F3;   /* Shared Pure Zinc hover surface (Round 9) */
   --bg-tint:           rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
   --bg-float:          var(--mt-paper);   /* floating panel — crisp white surface */
-  --bg-field-quiet:    var(--bg-mid);   /* quiet filter-toolbar field */
+  --bg-field-quiet:    var(--bg-hover);   /* quiet control hover surface */
   --scrim:             rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
   --scrim-caption:     rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
   --border-1:          rgba(24, 24, 27, 0.08);   /* L1 card hairline */
