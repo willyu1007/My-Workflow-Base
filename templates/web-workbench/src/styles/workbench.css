@@ -1941,15 +1941,27 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   box-shadow: var(--shadow-lg);
   animation: wb-slide-in-up var(--t-base) var(--ease-out);
 }
+.wb-toast:not(:has(.wb-toast__msg)) {
+  align-items: center;
+  padding: 10px 12px 10px 14px;
+}
 .wb-toast--success { border-left-color: var(--mt-success); }
 .wb-toast--error { border-left-color: var(--mt-danger); }
 .wb-toast--busy { border-left-color: var(--mt-warning); }
-.wb-toast__icon { flex-shrink: 0; margin-top: 1px; }
+.wb-toast__icon { display: inline-flex; align-items: center; flex-shrink: 0; margin-top: 2px; }
+.wb-toast:not(:has(.wb-toast__msg)) .wb-toast__icon { margin-top: 0; }
 .wb-toast__body { min-width: 0; flex: 1; }
-.wb-toast__title { font-size: 13px; font-weight: 600; color: var(--fg-1); }
+.wb-toast__title { font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--fg-1); }
 .wb-toast__title-text,
 .wb-toast__msg-text { display: block; }
 .wb-toast__msg { font-size: 12px; color: var(--fg-3); overflow-wrap: anywhere; margin-top: 2px; }
+.wb-toast > .wb-iconbtn {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px -2px 0;
+}
+.wb-toast:not(:has(.wb-toast__msg)) > .wb-iconbtn { margin: 0 -2px 0 0; }
 .wb-toast__action {
   flex-shrink: 0;
   align-self: center;
