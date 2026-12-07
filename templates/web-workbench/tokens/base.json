@@ -362,6 +362,26 @@
           "comment": "Soft destructive outline control fill"
         },
         {
+          "var": "--bg-trough",
+          "value": "linear-gradient(180deg, #D5D9E1 0%, #E2E5EB 42%, #EAECEF 100%)",
+          "comment": "Carved recessed trough for segmented controls and toggles"
+        },
+        {
+          "var": "--bg-seg-thumb",
+          "value": "linear-gradient(180deg, #FFFFFF 0%, #F9FAFC 100%)",
+          "comment": "Porcelain active thumb inside carved segmented trough"
+        },
+        {
+          "var": "--bg-chip-active",
+          "value": "linear-gradient(180deg, #F4F9FF 0%, #E7F1FD 100%)",
+          "comment": "Lifted cobalt-tinted ceramic fill for active toggle chips"
+        },
+        {
+          "var": "--bg-input-well",
+          "value": "#FAFAFB",
+          "comment": "Subtly recessed porcelain fill for editable text inputs"
+        },
+        {
           "var": "--scrim",
           "value": "rgba(24, 24, 27, 0.22)",
           "comment": "Frosted overlay / drawer backdrop"
@@ -415,15 +435,15 @@
     },
     {
       "title": "Type",
-      "note": "- --font-sans:    UI / body / small text (Manrope grotesque + Noto Sans SC)\n- --font-display: brand wordmark + UI titles that should stay sans\n- --font-serif:   editorial headlines (page H1 / section H2) — Anthropic feel\n- --font-mono:    inline code, timestamps, meta",
+      "note": "- --font-sans:    UI / body / small text (Inter Latin + calibrated platform CJK stack)\n- --font-display: brand wordmark + UI titles that should stay sans\n- --font-serif:   editorial headlines (page H1 / section H2)\n- --font-mono:    inline code, IDs, copyable refs (system monospace)",
       "tokens": [
         {
           "var": "--font-sans",
-          "value": "'Manrope', 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans', 'Source Han Sans SC', system-ui, sans-serif"
+          "value": "'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC', system-ui, sans-serif"
         },
         {
           "var": "--font-display",
-          "value": "'Manrope', 'Inter', 'SF Pro Display', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif"
+          "value": "'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif"
         },
         {
           "var": "--font-serif",
@@ -431,7 +451,7 @@
         },
         {
           "var": "--font-mono",
-          "value": "'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace"
+          "value": "'SF Mono', ui-monospace, Menlo, Consolas, monospace"
         },
         {
           "var": "--font-hand",
@@ -695,6 +715,26 @@
           "comment": "L2 tactile secondary control & micro-bevel keycap"
         },
         {
+          "var": "--shadow-trough",
+          "value": "inset 0 2px 4.5px rgba(15, 23, 42, 0.22), inset 0 1px 1.5px rgba(15, 23, 42, 0.18), inset 0 0 0 1px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(255, 255, 255, 0.96)",
+          "comment": "Deep carved recessed channel for segmented switches"
+        },
+        {
+          "var": "--shadow-seg-thumb",
+          "value": "0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.20), 0 2px 4px -1px rgba(15, 23, 42, 0.12), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(15, 23, 42, 0.06)",
+          "comment": "Raised porcelain thumb seated inside segmented trough"
+        },
+        {
+          "var": "--shadow-input-well",
+          "value": "inset 0 1.5px 2.5px rgba(24, 24, 27, 0.06), 0 1px 0 rgba(255, 255, 255, 0.78)",
+          "comment": "Subtle recessed groove for editable inputs and textareas"
+        },
+        {
+          "var": "--shadow-chip-active",
+          "value": "0 1px 2px rgba(37, 100, 174, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(37, 100, 174, 0.08)",
+          "comment": "Lifted porcelain highlight for selected toggle chips"
+        },
+        {
           "var": "--shadow-primary",
           "value": "0 1px 2px rgba(24, 24, 27, 0.12), 0 4px 10px -3px rgba(37, 100, 174, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(10, 34, 70, 0.22)",
           "comment": "L3 Cobalt micro-bevel primary button"
@@ -720,13 +760,13 @@
         },
         {
           "var": "--shadow-md",
-          "value": "0 0 0 1px rgba(24, 24, 27, 0.08), 0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px -6px rgba(24, 24, 27, 0.12), inset 0 1px 0 #FFFFFF",
-          "comment": "L4 popover / floating menu"
+          "value": "0 0 0 1px rgba(24, 24, 27, 0.09), 0 3px 8px -1px rgba(24, 24, 27, 0.08), 0 12px 28px -6px rgba(24, 24, 27, 0.13), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.05)",
+          "comment": "L4 porcelain popover / floating menu"
         },
         {
           "var": "--shadow-lg",
-          "value": "0 0 0 1px rgba(24, 24, 27, 0.085), 0 8px 24px -4px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.06), inset 0 1px 0 #FFFFFF",
-          "comment": "L4 omnidirectional floating panel / toast / popover"
+          "value": "0 0 0 1px rgba(24, 24, 27, 0.095), 0 4px 12px -2px rgba(24, 24, 27, 0.09), 0 14px 32px -6px rgba(24, 24, 27, 0.14), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.055)",
+          "comment": "L4 omnidirectional porcelain floating panel / toast / popover"
         },
         {
           "var": "--shadow-drawer",

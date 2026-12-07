@@ -91,6 +91,10 @@
   --bg-selected-row:      #EAF2FD;   /* Flat solid inset row selection fill (roster / command palette) */
   --bg-btn-surface:       linear-gradient(180deg, #FFFFFF 0%, #F7F7F9 100%);   /* Micro-bevel secondary control fill */
   --bg-danger-soft:       linear-gradient(180deg, #FFFFFF 0%, #FFF9F9 100%);   /* Soft destructive outline control fill */
+  --bg-trough:            linear-gradient(180deg, #D5D9E1 0%, #E2E5EB 42%, #EAECEF 100%);   /* Carved recessed trough for segmented controls and toggles */
+  --bg-seg-thumb:         linear-gradient(180deg, #FFFFFF 0%, #F9FAFC 100%);   /* Porcelain active thumb inside carved segmented trough */
+  --bg-chip-active:       linear-gradient(180deg, #F4F9FF 0%, #E7F1FD 100%);   /* Lifted cobalt-tinted ceramic fill for active toggle chips */
+  --bg-input-well:        #FAFAFB;   /* Subtly recessed porcelain fill for editable text inputs */
   --scrim:                rgba(24, 24, 27, 0.22);   /* Frosted overlay / drawer backdrop */
   --scrim-caption:        rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
   --border-hairline:      rgba(24, 24, 27, 0.065);   /* Whisper ceramic card header & inset divider hairline */
@@ -103,15 +107,15 @@
   --border-input:         #767680;   /* AA non-text input boundary */
 
   /* ---------- Type ----------
-     - --font-sans:    UI / body / small text (Manrope grotesque + Noto Sans SC)
+     - --font-sans:    UI / body / small text (Inter Latin + calibrated platform CJK stack)
      - --font-display: brand wordmark + UI titles that should stay sans
-     - --font-serif:   editorial headlines (page H1 / section H2) — Anthropic feel
-     - --font-mono:    inline code, timestamps, meta
+     - --font-serif:   editorial headlines (page H1 / section H2)
+     - --font-mono:    inline code, IDs, copyable refs (system monospace)
   */
-  --font-sans:         'Manrope', 'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans', 'Source Han Sans SC', system-ui, sans-serif;
-  --font-display:      'Manrope', 'Inter', 'SF Pro Display', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --font-sans:         'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Source Han Sans SC', system-ui, sans-serif;
+  --font-display:      'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
   --font-serif:        'Source Serif 4', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, 'Times New Roman', serif;
-  --font-mono:         'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono:         'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   --font-hand:         'Caveat', 'Ma Shan Zheng', 'Kaiti SC', 'STKaiti', 'KaiTi', cursive;
   --font-hand-cn:      'Ma Shan Zheng', 'Kaiti SC', 'STKaiti', 'KaiTi', 'Caveat', cursive;
   /* Type scale (semantic) */
@@ -178,13 +182,17 @@
   --shadow-active-card:    0 0 0 1px rgba(43, 108, 184, 0.30), 0 2px 4px rgba(24, 24, 27, 0.06), 0 8px 18px -6px rgba(43, 108, 184, 0.18), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(43, 108, 184, 0.12);   /* Selected composite mid-rail tactile card */
   --shadow-nav-active:     0 0 0 1px rgba(43, 108, 184, 0.24), 0 1px 2px rgba(24, 24, 27, 0.06), 0 4px 10px -4px rgba(43, 108, 184, 0.20), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(43, 108, 184, 0.08);   /* Lifted white keycap active state in left nav rail */
   --shadow-sm:             0 1px 2px rgba(24, 24, 27, 0.065), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(24, 24, 27, 0.045);   /* L2 tactile secondary control & micro-bevel keycap */
+  --shadow-trough:         inset 0 2px 4.5px rgba(15, 23, 42, 0.22), inset 0 1px 1.5px rgba(15, 23, 42, 0.18), inset 0 0 0 1px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(255, 255, 255, 0.96);   /* Deep carved recessed channel for segmented switches */
+  --shadow-seg-thumb:      0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.20), 0 2px 4px -1px rgba(15, 23, 42, 0.12), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(15, 23, 42, 0.06);   /* Raised porcelain thumb seated inside segmented trough */
+  --shadow-input-well:     inset 0 1.5px 2.5px rgba(24, 24, 27, 0.06), 0 1px 0 rgba(255, 255, 255, 0.78);   /* Subtle recessed groove for editable inputs and textareas */
+  --shadow-chip-active:    0 1px 2px rgba(37, 100, 174, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(37, 100, 174, 0.08);   /* Lifted porcelain highlight for selected toggle chips */
   --shadow-primary:        0 1px 2px rgba(24, 24, 27, 0.12), 0 4px 10px -3px rgba(37, 100, 174, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(10, 34, 70, 0.22);   /* L3 Cobalt micro-bevel primary button */
   --shadow-primary-press:  inset 0 1px 1px rgba(18, 42, 72, 0.20), 0 1px 1px rgba(24, 52, 92, 0.12);
   --shadow-danger:         0 1px 2px rgba(24, 24, 27, 0.12), 0 4px 10px -3px rgba(185, 28, 28, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(69, 10, 10, 0.22);   /* L3 tactile destructive danger button */
   --shadow-obj-well:       inset 0 0 0 1px rgba(24, 24, 27, 0.06), inset 0 1px 2px rgba(24, 24, 27, 0.025);   /* Contained object-list well inside result dialogs */
   --shadow-photo-rim:      inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1.5px 0 rgba(15, 23, 42, 0.18);   /* Laminated glass inner rim for photo reel tiles */
-  --shadow-md:             0 0 0 1px rgba(24, 24, 27, 0.08), 0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px -6px rgba(24, 24, 27, 0.12), inset 0 1px 0 #FFFFFF;   /* L4 popover / floating menu */
-  --shadow-lg:             0 0 0 1px rgba(24, 24, 27, 0.085), 0 8px 24px -4px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.06), inset 0 1px 0 #FFFFFF;   /* L4 omnidirectional floating panel / toast / popover */
+  --shadow-md:             0 0 0 1px rgba(24, 24, 27, 0.09), 0 3px 8px -1px rgba(24, 24, 27, 0.08), 0 12px 28px -6px rgba(24, 24, 27, 0.13), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.05);   /* L4 porcelain popover / floating menu */
+  --shadow-lg:             0 0 0 1px rgba(24, 24, 27, 0.095), 0 4px 12px -2px rgba(24, 24, 27, 0.09), 0 14px 32px -6px rgba(24, 24, 27, 0.14), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.055);   /* L4 omnidirectional porcelain floating panel / toast / popover */
   --shadow-drawer:         -1px 0 0 rgba(24, 24, 27, 0.10), -3px 0 8px rgba(24, 24, 27, 0.06), -16px 0 40px -10px rgba(24, 24, 27, 0.22), inset 1.5px 0 0 #FFFFFF;   /* L4 porcelain ceramic right-side drawer sheet */
   --shadow-xl:             0 0 0 1px rgba(24, 24, 27, 0.12), 0 2px 4px rgba(24, 24, 27, 0.09), 0 14px 32px -8px rgba(24, 24, 27, 0.20), 0 28px 64px -16px rgba(24, 24, 27, 0.26), inset 0 1.5px 0 #FFFFFF, inset 0 -2px 0 rgba(24, 24, 27, 0.085), inset 1px 0 0 rgba(255, 255, 255, 0.78), inset -1px 0 0 rgba(255, 255, 255, 0.78);   /* L5 porcelain ceramic floating modal over frosted scrim */
   --shadow-inset:          inset 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -248,11 +256,13 @@ html, body {
   font-family: var(--font-display);
   font-size: var(--h1-size); line-height: var(--h1-lh);
   letter-spacing: var(--h1-tracking); font-weight: var(--h1-weight);
+  text-wrap: balance;
 }
 .mt-h2 {
   font-family: var(--font-display);
   font-size: var(--h2-size); line-height: var(--h2-lh);
   letter-spacing: var(--h2-tracking); font-weight: var(--h2-weight);
+  text-wrap: balance;
 }
 .mt-h3 { font-size: var(--h3-size); line-height: var(--h3-lh); font-weight: var(--h3-weight); }
 .mt-h4 { font-size: var(--h4-size); line-height: var(--h4-lh); font-weight: var(--h4-weight); }
@@ -270,6 +280,7 @@ html, body {
 .mt-code {
   font-family: var(--font-mono);
   font-size: var(--code-size);
+  font-size-adjust: from-font;
   background: var(--mt-sand);
   padding: 2px 6px; border-radius: var(--r-xs);
   color: var(--mt-navy-700);

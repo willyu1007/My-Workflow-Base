@@ -41,4 +41,33 @@ describe("keyboard", () => {
     expect(onChange).toHaveBeenCalledWith("b");
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+
+  it("supports id, size=sm, and portals inside an enclosing [popover] top-layer host", () => {
+    const onChange = vi.fn();
+    render(
+      <div popover="auto" data-testid="popover-host">
+        <label htmlFor="media-kind-select">媒体类型</label>
+        <Select
+          id="media-kind-select"
+          size="sm"
+          className="custom-select-wrap"
+          value="a"
+          options={OPTIONS}
+          onChange={onChange}
+        />
+      </div>,
+    );
+
+    const trigger = screen.getByLabelText("媒体类型");
+    expect(trigger.className).toContain("mt-select--sm");
+    fireEvent.click(trigger);
+
+    const listbox = screen.getByRole("listbox", { hidden: true });
+    const host = screen.getByTestId("popover-host");
+    expect(host.contains(listbox)).toBe(true);
+    expect(listbox.getAttribute("data-placement")).toBe("bottom");
+
+    fireEvent.click(screen.getByRole("option", { name: "第三项", hidden: true }));
+    expect(onChange).toHaveBeenCalledWith("c");
+  });
 });

@@ -32,6 +32,7 @@ export * from "./components/date-button.js";
 export * from "./components/expandable-text-field.js";
 export * from "./components/tabs.js";
 export * from "./components/segmented-control.js";
+export * from "./components/toggle.js";
 export * from "./components/badge.js";
 export * from "./components/surface-card.js";
 

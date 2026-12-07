@@ -16,7 +16,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IconChevronDown } from "./icons.js";
+import { IconCheck, IconChevronDown } from "./icons.js";
 
 export interface SelectOption {
   readonly value: string;
@@ -24,6 +24,7 @@ export interface SelectOption {
 }
 
 export type SelectVariant = "field" | "action";
+export type SelectSize = "md" | "sm";
 
 /** Viewport-fixed placement for the portaled popup; `top` XOR `bottom` is set. */
 interface PopPlacement {
@@ -48,6 +49,9 @@ export function Select({
   ariaLabel,
   placeholder = "",
   variant = "field",
+  size = "md",
+  id,
+  className,
 }: {
   readonly value: string;
   readonly options: readonly SelectOption[];
@@ -56,6 +60,9 @@ export function Select({
   readonly ariaLabel?: string;
   readonly placeholder?: string;
   readonly variant?: SelectVariant;
+  readonly size?: SelectSize;
+  readonly id?: string;
+  readonly className?: string;
 }): React.ReactElement {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -135,14 +142,23 @@ export function Select({
 
   useEffect(() => {
     if (!open) return;
-    const el = listRef.current?.children[activeIndex] as HTMLElement | undefined;
+    const list = listRef.current;
+    const el = list?.children[activeIndex] as HTMLElement | undefined;
     el?.scrollIntoView({ block: "nearest" });
-  }, [open, activeIndex]);
+    if (list && el && el.offsetHeight > 0) {
+      list.style.setProperty("--wb-opt-y", `${el.offsetTop}px`);
+      list.style.setProperty("--wb-opt-h", `${el.offsetHeight}px`);
+      list.dataset.hasIndicator = "true";
+    }
+  }, [open, activeIndex, placement]);
 
   function openMenu(): void {
     if (disabled) return;
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-    setHost(triggerRef.current?.closest("dialog") ?? document.body);
+    // Portal inside enclosing top-layer <dialog> or [popover] so the listbox
+    // stays interactive above modal dialogs and never light-dismisses parent popovers.
+    const topLayerHost = triggerRef.current?.closest<HTMLElement>("dialog, [popover]");
+    setHost(topLayerHost ?? document.body);
     setOpen(true);
     // Safari and Firefox on macOS do not focus a <button> on click; without
     // this the arrow keys go to the document and the listbox never moves.
@@ -205,12 +221,20 @@ export function Select({
   const listboxId = `${baseId}-listbox`;
 
   return (
-    <div className="mt-selectbox" ref={rootRef}>
+    <div className={className ? `mt-selectbox ${className}` : "mt-selectbox"} ref={rootRef}>
       <button
         ref={triggerRef}
+        id={id}
         type="button"
         role="combobox"
-        className={`mt-select mt-select--trigger mt-select--${variant}`}
+        className={[
+          "mt-select",
+          "mt-select--trigger",
+          `mt-select--${variant}`,
+          size === "sm" ? "mt-select--sm" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listboxId : undefined}
@@ -232,6 +256,7 @@ export function Select({
             className="mt-select__pop"
             role="listbox"
             ref={listRef}
+            data-placement={placement.top !== undefined ? "bottom" : "top"}
             style={{
               left: placement.left,
               minWidth: placement.minWidth,
@@ -253,7 +278,8 @@ export function Select({
                 onMouseEnter={() => setActiveIndex(i)}
                 onClick={() => commit(i)}
               >
-                {o.label}
+                <span className="mt-select__option-label">{o.label}</span>
+                {o.value === value ? <IconCheck size={14} className="mt-select__check" /> : null}
               </li>
             ))}
           </ul>,

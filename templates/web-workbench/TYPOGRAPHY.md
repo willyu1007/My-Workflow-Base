@@ -33,19 +33,21 @@ map them onto the kit tokens. The recommended path is `next/font` (self-hosted, 
 third-party request, no layout shift):
 
 ```tsx
-// app/layout.tsx — load once at the app root
+// app/layout.tsx — load once at the app root from vendored local WOFF2 (no Google Fonts network fetch)
 import "@willyu1007/web-workbench/styles";
 import "./fonts.css"; // AFTER the kit styles, so its :root override wins
-import { Manrope, Source_Serif_4, JetBrains_Mono, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 
-const sans  = Manrope({ subsets: ["latin"], variable: "--f-sans",  display: "swap" });
-const serif = Source_Serif_4({ subsets: ["latin"], variable: "--f-serif", display: "swap" });
-const mono  = JetBrains_Mono({ subsets: ["latin"], variable: "--f-mono",  display: "swap" });
-const hand  = Caveat({ subsets: ["latin"], variable: "--f-hand",  display: "swap" });
+const sans = localFont({
+  src: "./fonts/inter/InterVariable.woff2",
+  weight: "100 900",
+  variable: "--f-sans",
+  display: "swap",
+});
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN" className={`${sans.variable} ${serif.variable} ${mono.variable} ${hand.variable}`}>
+    <html lang="zh-CN" className={sans.variable}>
       <body>{children}</body>
     </html>
   );
@@ -53,35 +55,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```
 
 ```css
-/* fonts.css — point the kit tokens at the self-hosted faces, keeping the
-   system CJK fallbacks. (Latin faces are self-hosted; Chinese resolves to the
-   platform Han font — PingFang SC / system-ui — instead of a heavy CJK webfont.) */
+/* fonts.css — point the kit tokens at the vendored Inter face, keeping the
+   calibrated platform CJK fallbacks (PingFang SC before Noto Sans SC on macOS,
+   plus Microsoft YaHei UI for Windows office PCs). */
 :root {
-  --font-sans:    var(--f-sans),  "Noto Sans SC", "PingFang SC", "HarmonyOS Sans", "Source Han Sans SC", system-ui, sans-serif;
-  --font-display: var(--f-sans),  "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
-  --font-serif:   var(--f-serif), "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --font-mono:    var(--f-mono),  "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --font-hand:    var(--f-hand),  "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", cursive;
-  --font-hand-cn: "Ma Shan Zheng", "Kaiti SC", "STKaiti", "KaiTi", var(--f-hand), cursive;
+  --font-sans: var(--f-sans, "PingFang SC"), "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "HarmonyOS Sans", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Source Han Sans SC", system-ui, sans-serif;
+  --font-display: var(--f-sans, "PingFang SC"), "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "HarmonyOS Sans", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 ```
 
-> **Notes.** Do not pass a `weight` array to variable fonts (Manrope / Source Serif 4 /
-> JetBrains Mono / Caveat are variable) — omit it to load the full axis. Redefining the
-> `--font-*` stacks is the *one* sanctioned host override of a kit token, because font
+> **Notes.** Supply a weight range (`"100 900"`) for variable local fonts so the full axis loads.
+> Redefining `--font-*` is the *one* sanctioned host override of a kit token, because font
 > *loading* is a host concern; do not otherwise redeclare `--font-*`, and never restyle
-> font size/weight (those stay governed by the scale and the lint below). Want the
-> original Google-hosted CJK faces? Self-host `Noto Sans SC` / `Noto Serif SC` /
-> `Ma Shan Zheng` too and prepend their variables — the kit stays out of it.
+> font size/weight (those stay governed by the scale and the lint below).
 
 ### Load only what you render
 
-Every face you wire is bytes on first paint. Manrope drives `--font-sans` and
-`--font-display` (26 call sites in the kit) and JetBrains Mono drives
-`--font-mono` — including kit chrome like the sidebar's `.wb-nav__count`, so a
-host that never writes a mono class still renders one. `--font-serif` and
-`--font-hand` are declared but unused by the kit: wire them only if your app
-renders `.mt-serif` or `.mt-hand`. Both live consumers load exactly two faces.
+Every face you wire is bytes on first paint. `Inter` (Latin/numeric variable WOFF2) drives
+`--font-sans` and `--font-display`, including numeric counters and badges (`tabular-nums`).
+`--font-mono` resolves to the platform monospace (`SF Mono` / `Consolas` / `ui-monospace`)
+with zero webfont payload. `--font-serif` and `--font-hand` are declared but unused by the kit:
+wire them only if your app renders `.mt-serif` or `.mt-hand`.
 
 ## Verifying the faces actually render
 

@@ -8,12 +8,15 @@ export interface SegmentedOption<T extends string> {
   readonly disabled?: boolean;
 }
 
+export type SegmentedSize = "md" | "sm";
+
 export interface SegmentedControlProps<T extends string> {
   readonly label: string;
   readonly value: T | null;
   readonly options: readonly SegmentedOption<T>[];
   readonly onChange: (value: T) => void;
   readonly disabled?: boolean;
+  readonly size?: SegmentedSize;
   readonly className?: string;
 }
 
@@ -27,6 +30,7 @@ export function SegmentedControl<T extends string>({
   options,
   onChange,
   disabled = false,
+  size = "md",
   className,
 }: SegmentedControlProps<T>): React.ReactElement {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
@@ -66,7 +70,13 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       aria-disabled={disabled ? "true" : undefined}
-      className={className ? `wb-segmented ${className}` : "wb-segmented"}
+      className={[
+        "wb-segmented",
+        size === "sm" ? "wb-segmented--sm" : "",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {options.map((option, index) => {
         const checked = option.value === value;

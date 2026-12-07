@@ -24,6 +24,7 @@ import type {
   SettingsValues,
 } from "../contracts/settings.js";
 import { ActionButton } from "./action-button.js";
+import { Toggle } from "./toggle.js";
 
 export function SettingsFrame({
   schema,
@@ -211,17 +212,12 @@ function FieldControl({
     case "toggle": {
       const on = value === true;
       return (
-        <button
-          type="button"
+        <Toggle
           id={id}
-          role="switch"
-          aria-checked={on}
-          aria-labelledby={labelId}
-          className={`wb-toggle${on ? " wb-toggle--on" : ""}`}
-          onClick={() => setField(field.key, !on)}
-        >
-          <span className="wb-toggle__knob" aria-hidden="true" />
-        </button>
+          checked={on}
+          ariaLabelledBy={labelId}
+          onChange={(next) => setField(field.key, next)}
+        />
       );
     }
     case "select":

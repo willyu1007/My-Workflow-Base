@@ -29,6 +29,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { Field, FieldValue, FieldValues } from "../contracts/field.js";
 import type { FormErrors, FormSchema } from "../contracts/form.js";
 import { ActionButton } from "./action-button.js";
+import { Toggle } from "./toggle.js";
 
 export function FormFrame({
   schema,
@@ -292,18 +293,13 @@ function FieldControl({
     case "toggle": {
       const on = value === true;
       return (
-        <button
-          type="button"
+        <Toggle
           id={id}
           ref={register}
-          role="switch"
-          aria-checked={on}
-          className={`wb-toggle${on ? " wb-toggle--on" : ""}`}
-          onClick={() => setField(field.key, !on)}
-          {...described}
-        >
-          <span className="wb-toggle__knob" aria-hidden="true" />
-        </button>
+          checked={on}
+          {...(described["aria-describedby"] ? { ariaDescribedBy: described["aria-describedby"] } : {})}
+          onChange={(next) => setField(field.key, next)}
+        />
       );
     }
     case "select":
