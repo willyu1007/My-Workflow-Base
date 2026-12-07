@@ -363,13 +363,13 @@
         },
         {
           "var": "--bg-trough",
-          "value": "linear-gradient(180deg, #D5D9E1 0%, #E2E5EB 42%, #EAECEF 100%)",
-          "comment": "Carved recessed trough for segmented controls and toggles"
+          "value": "linear-gradient(180deg, #E7E9EE 0%, #EFEFF2 52%, #F3F4F6 100%)",
+          "comment": "Luminous porcelain recessed trough for segmented controls"
         },
         {
           "var": "--bg-seg-thumb",
-          "value": "linear-gradient(180deg, #FFFFFF 0%, #F9FAFC 100%)",
-          "comment": "Porcelain active thumb inside carved segmented trough"
+          "value": "linear-gradient(180deg, #FFFFFF 0%, #FBFBFC 100%)",
+          "comment": "Porcelain active thumb inside segmented trough"
         },
         {
           "var": "--bg-chip-active",
@@ -716,12 +716,12 @@
         },
         {
           "var": "--shadow-trough",
-          "value": "inset 0 2px 4.5px rgba(15, 23, 42, 0.22), inset 0 1px 1.5px rgba(15, 23, 42, 0.18), inset 0 0 0 1px rgba(15, 23, 42, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 1px 0 rgba(255, 255, 255, 0.96)",
-          "comment": "Deep carved recessed channel for segmented switches"
+          "value": "inset 0 1px 2px rgba(24, 24, 27, 0.10), inset 0 0 0 1px rgba(24, 24, 27, 0.075), 0 1px 0 rgba(255, 255, 255, 0.92)",
+          "comment": "Crisp light-porcelain recessed channel for segmented controls"
         },
         {
           "var": "--shadow-seg-thumb",
-          "value": "0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.20), 0 2px 4px -1px rgba(15, 23, 42, 0.12), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(15, 23, 42, 0.06)",
+          "value": "0 0 0 0.5px rgba(24, 24, 27, 0.065), 0 1px 2px rgba(24, 24, 27, 0.10), 0 2px 4px -1px rgba(24, 24, 27, 0.06), inset 0 1px 0 #FFFFFF",
           "comment": "Raised porcelain thumb seated inside segmented trough"
         },
         {
