@@ -1647,7 +1647,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 }
 @media (prefers-reduced-motion: no-preference) {
   .wb-dialog[open] {
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 @starting-style {
@@ -1681,8 +1681,46 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
 }
 @media (prefers-reduced-motion: reduce) {
   .wb-dialog,
-  .wb-dialog::backdrop {
+  .wb-dialog::backdrop,
+  :where([popover]) {
     transition-duration: 100ms;
+  }
+}
+/* Zero-specificity top-layer entry/exit transition for native [popover] panels
+   (Modern Web Guidance: animate-to-from-top-layer). Settles to transform: none
+   when open so fixed-positioned portaled controls inside a popover keep the
+   viewport as their containing block. */
+:where([popover]) {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([popover]) {
+    transform: translateY(-4px) scale(0.985);
+    transition-timing-function: linear(0, 0.48 16%, 1.03 44%, 1);
+  }
+}
+:where([popover]:popover-open) {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where([popover]:popover-open) {
+    transform: none;
+  }
+}
+@starting-style {
+  :where([popover]:popover-open) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    :where([popover]:popover-open) {
+      transform: translateY(-4px) scale(0.985);
+    }
   }
 }
 .wb-dialog > .wb-panel__title { margin-bottom: var(--sp-4); }
@@ -2301,6 +2339,9 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 }
 .wb-chip-toggle:hover { border-color: var(--border-3); background: var(--bg-surface); color: var(--fg-1); }
 .wb-chip-toggle:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .wb-chip-toggle:active:not(:disabled) { scale: 0.985; }
+}
 .wb-chip-toggle--on {
   background: var(--bg-chip-active);
   border-color: var(--border-active-card);

@@ -70,4 +70,28 @@ describe("keyboard", () => {
     fireEvent.click(screen.getByRole("option", { name: "第三项", hidden: true }));
     expect(onChange).toHaveBeenCalledWith("c");
   });
+
+  it("opens safely when Element.prototype.scrollIntoView is unavailable (jsdom)", () => {
+    const original = Element.prototype.scrollIntoView;
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const onChange = vi.fn();
+      render(<Select value="a" options={OPTIONS} onChange={onChange} ariaLabel="无滚动接口选项" />);
+      const trigger = screen.getByRole("combobox", { name: "无滚动接口选项" });
+      fireEvent.click(trigger);
+      expect(screen.getByRole("listbox", { name: "无滚动接口选项" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("option", { name: "第二项" }));
+      expect(onChange).toHaveBeenCalledWith("b");
+    } finally {
+      Object.defineProperty(Element.prototype, "scrollIntoView", {
+        value: original,
+        configurable: true,
+        writable: true,
+      });
+    }
+  });
 });

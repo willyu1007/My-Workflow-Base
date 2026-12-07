@@ -144,7 +144,9 @@ export function Select({
     if (!open) return;
     const list = listRef.current;
     const el = list?.children[activeIndex] as HTMLElement | undefined;
-    el?.scrollIntoView({ block: "nearest" });
+    if (typeof el?.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
     if (list && el && el.offsetHeight > 0) {
       list.style.setProperty("--wb-opt-y", `${el.offsetTop}px`);
       list.style.setProperty("--wb-opt-h", `${el.offsetHeight}px`);
