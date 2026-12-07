@@ -31,7 +31,7 @@ export function Menu(props: MenuProps): React.ReactElement {
     // Fall back inline only when mounted in a headless tree (e.g. react-test-renderer) without a real DOM node.
     const el = root.current;
     const mounted = typeof Element !== "undefined" && el instanceof Element && el.isConnected;
-    setHost(mounted ? el.closest("dialog") ?? document.body : "inline");
+    setHost(mounted ? el.closest<HTMLElement>("dialog, [popover]") ?? document.body : "inline");
   }, [portalled, open]);
 
   useLayoutEffect(() => {
@@ -121,9 +121,37 @@ export function Menu(props: MenuProps): React.ReactElement {
     return () => {document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey);};
   }, [open, context, setOpen, portalled, host]);
 
+  const syncIndicator = (target: EventTarget | null) => {
+    const container = pop.current;
+    if (!container || !(target instanceof Element)) return;
+    const item = target.closest<HTMLElement>(MENU_ITEM_SELECTOR);
+    if (!item || !container.contains(item) || item.offsetHeight <= 0) return;
+    const popRect = container.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const y = itemRect.top - popRect.top + container.scrollTop;
+    container.style.setProperty("--wb-opt-y", `${y}px`);
+    container.style.setProperty("--wb-opt-h", `${itemRect.height}px`);
+    container.dataset.hasIndicator = "true";
+  };
+  const clearIndicator = () => {
+    const container = pop.current;
+    if (!container) return;
+    const active = document.activeElement;
+    if (active instanceof Element && container.contains(active) && active.matches(MENU_ITEM_SELECTOR)) {
+      syncIndicator(active);
+      return;
+    }
+    delete container.dataset.hasIndicator;
+  };
+
   const floating = portalled && host !== "inline";
   const popup = open ? <div ref={pop} className={`mt-menu wb-menu2__pop${floating ? " wb-menu2__pop--floating" : ""}${context ? " wb-menu2__pop--context" : ` wb-menu2__pop--${props.align ?? "end"}`}${props.popClassName ? ` ${props.popClassName}` : ""}`}
-    role="menu" aria-label={props.label} onClick={() => {
+    role="menu" aria-label={props.label}
+    onMouseMove={event => syncIndicator(event.target)}
+    onMouseLeave={clearIndicator}
+    onFocus={event => syncIndicator(event.target)}
+    onBlur={clearIndicator}
+    onClick={() => {
       const shouldRestore = !context && Boolean(pop.current?.contains(document.activeElement));
       setOpen(false);
       // A selected item unmounts before a consumer dialog captures its return focus; restore in both portal and inline modes unless the action moved focus elsewhere.

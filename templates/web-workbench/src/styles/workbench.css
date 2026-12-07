@@ -45,7 +45,6 @@
 }
 .wb-segmented--sm {
   min-height: 28px;
-  border-radius: var(--r-md);
 }
 @media (forced-colors: none) {
   .wb-segmented { scrollbar-width: none; }
@@ -66,7 +65,6 @@
 .wb-segmented--sm .wb-segmented__item {
   min-height: 24px;
   padding: 0 10px;
-  border-radius: var(--r-sm);
   font-size: var(--caption-size);
 }
 .wb-segmented__item:not(.wb-segmented__item--active):hover { color: var(--fg-1); }
@@ -1213,7 +1211,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   border-left: 1px solid var(--border-1);
 }
 .wb-statrow .wb-stat:first-child { border-left: 0; }
-.wb-statrow .wb-stat__value { font-family: var(--font-display); font-size: 30px; }
+.wb-statrow .wb-stat__value { font-family: var(--font-sans); font-size: 30px; }
 
 /* Standalone Ceramic compact horizontal StatStrip bar (replaces sparse KPI boxes). */
 .wb-stats {
@@ -1257,7 +1255,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   gap: 6px;
 }
 .wb-stats--compact .wb-stat:first-child { padding-left: 0; }
-.wb-stats--compact .wb-stat__value { font-size: 18px; font-family: var(--font-display); }
+.wb-stats--compact .wb-stat__value { font-size: 18px; font-family: var(--font-sans); }
 .wb-stats--compact .wb-stat__label { font-weight: 600; }
 .wb-stat__label {
   display: inline-flex;
@@ -2435,6 +2433,10 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.wb-facts__value--num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
 .wb-facts__value--mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -2454,6 +2456,7 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 .wb-spacer { flex: 1; }
 .wb-muted { color: var(--fg-2); }
 .wb-hint { color: var(--fg-3); font-size: 13px; }
+.wb-num { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .wb-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .wb-dot { display: inline-block; width: 4.5px; height: 4.5px; border-radius: 999px; background: var(--mt-stone); flex-shrink: 0; }
 .wb-dot--ok { background: var(--mt-success); }

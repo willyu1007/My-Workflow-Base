@@ -223,8 +223,8 @@ export const IconLink = (p: IconProps) => (
 
 export const IconSearch = (p: IconProps) => (
   <Svg {...p}>
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.6-3.6" />
+    <circle cx="11" cy="11" r="8" />
+    <path d="m21 21-4.35-4.35" />
   </Svg>
 );
 

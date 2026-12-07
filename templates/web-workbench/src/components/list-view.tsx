@@ -73,7 +73,7 @@ export function ListView<T>({
           <>
             {active?.label ?? filters[0]?.label}
             {active && (
-              <span className="wb-mono" style={{ fontSize: 11, color: "var(--fg-3)", marginLeft: 4 }}>
+              <span className="wb-num" style={{ fontSize: 11, color: "var(--fg-3)", marginLeft: 4 }}>
                 {countOf(active)}
               </span>
             )}
@@ -91,7 +91,7 @@ export function ListView<T>({
             onClick={() => setActiveKey(f.key)}
           >
             <span className="wb-spacer">{f.label}</span>
-            <span className="wb-mono" style={{ fontSize: 11, color: "var(--fg-3)" }}>
+            <span className="wb-num" style={{ fontSize: 11, color: "var(--fg-3)" }}>
               {countOf(f)}
             </span>
             {activeKey === f.key && (
