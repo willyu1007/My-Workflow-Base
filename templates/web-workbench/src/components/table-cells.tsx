@@ -90,11 +90,13 @@ export function CellProgress({
 export function CellStatus({
   tone,
   label,
-  dot,
+  dot = true,
+  plain = true,
 }: {
   readonly tone: CardTone;
   readonly label: string;
   readonly dot?: boolean;
+  readonly plain?: boolean;
 }): React.ReactElement {
-  return <StatusBadge tone={tone} label={label} {...(dot ? { dot } : {})} />;
+  return <StatusBadge tone={tone} label={label} {...(dot ? { dot } : {})} {...(plain ? { plain } : {})} />;
 }

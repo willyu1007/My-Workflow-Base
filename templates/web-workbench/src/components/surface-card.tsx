@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 export interface SurfaceCardProps {
-  /** Optional card heading rendered in the subtle sunken header band. */
+  /** Optional card heading rendered in the pure-white seamless header band. */
   readonly title?: ReactNode;
   /** Optional quiet one-line helper description beneath `title`. */
   readonly desc?: ReactNode;
@@ -9,12 +9,14 @@ export interface SurfaceCardProps {
   readonly trailing?: ReactNode;
   /** When true, removes inner body padding so lists or tables sit flush edge-to-edge. */
   readonly flush?: boolean;
+  /** Elevates this card one Z-axis tier above standard cards for primary focal surfaces. */
+  readonly focus?: boolean;
   readonly className?: string;
   readonly children: ReactNode;
 }
 
 /**
- * Framed L1 Pure Zinc surface container with an optional sunken header strip.
+ * Framed Ceramic Pure Zinc surface container with a pure-white seamless header strip.
  * Used for structured detail sections, permission matrices, and profile cards.
  */
 export function SurfaceCard({
@@ -22,12 +24,20 @@ export function SurfaceCard({
   desc,
   trailing,
   flush = false,
+  focus = false,
   className,
   children,
 }: SurfaceCardProps): ReactElement {
   const hasHead = title !== undefined || desc !== undefined || trailing !== undefined;
+  const rootClass = [
+    "wb-surface-card",
+    focus ? "wb-surface-card--focus" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <section className={className ? `wb-surface-card ${className}` : "wb-surface-card"}>
+    <section className={rootClass}>
       {hasHead && (
         <header className="wb-surface-card__head">
           <div className="wb-surface-card__title-wrap">

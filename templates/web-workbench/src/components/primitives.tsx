@@ -41,20 +41,34 @@ export function StatStrip({
   return <div className={`wb-stats${compact ? " wb-stats--compact" : ""}`}>{children}</div>;
 }
 
+const STAT_DOT_CLASS: Readonly<Record<"accent" | "success" | "warning" | "danger" | "info" | "muted", string>> = {
+  accent: "wb-dot wb-dot--info",
+  success: "wb-dot wb-dot--ok",
+  warning: "wb-dot wb-dot--warn",
+  danger: "wb-dot wb-dot--err",
+  info: "wb-dot wb-dot--info",
+  muted: "wb-dot",
+};
+
 export function Stat({
   label,
   value,
   unit,
   foot,
+  tone,
 }: {
   readonly label: string;
   readonly value: ReactNode;
   readonly unit?: string;
   readonly foot?: ReactNode;
+  readonly tone?: "accent" | "success" | "warning" | "danger" | "info" | "muted";
 }): React.ReactElement {
   return (
     <div className="wb-stat">
-      <span className="wb-stat__label">{label}</span>
+      <span className="wb-stat__label">
+        {tone && <span className={STAT_DOT_CLASS[tone]} aria-hidden="true" />}
+        {label}
+      </span>
       <div className="wb-stat__value">
         {value}
         {unit && <span className="wb-stat__unit">{unit}</span>}

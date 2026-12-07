@@ -38,12 +38,13 @@
 .mt-btn--primary:active { background-color: var(--mt-navy-700); background-image: none; box-shadow: var(--shadow-primary-press); }
 
 .mt-btn--secondary {
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
+  background-image: var(--bg-btn-surface);
   color: var(--fg-1);
   border-color: var(--border-2);
   box-shadow: var(--shadow-sm);
 }
-.mt-btn--secondary:hover { background: var(--bg-hover); border-color: var(--border-3); }
+.mt-btn--secondary:hover { background-color: var(--bg-hover); background-image: none; border-color: var(--border-3); }
 
 .mt-btn--ghost {
   background: transparent;
@@ -53,8 +54,14 @@
 }
 .mt-btn--ghost:hover { background: var(--bg-hover); color: var(--fg-1); }
 
-.mt-btn--danger { background: var(--mt-danger); border-color: var(--mt-danger); color: #fff; }
-.mt-btn--danger:hover { background: color-mix(in oklab, var(--mt-danger) 90%, black); border-color: var(--mt-danger); }
+.mt-btn--danger {
+  background-color: var(--mt-danger-bot);
+  background-image: linear-gradient(180deg, var(--mt-danger-top) 0%, var(--mt-danger-bot) 100%);
+  border-color: color-mix(in oklab, var(--mt-danger) 82%, black);
+  color: #fff;
+  box-shadow: var(--shadow-danger);
+}
+.mt-btn--danger:hover { background-color: color-mix(in oklab, var(--mt-danger) 88%, black); background-image: none; border-color: var(--mt-danger); }
 
 .mt-btn--sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
 .mt-btn--lg { padding: 11px 20px; font-size: 14px; border-radius: var(--r-md); }
@@ -63,22 +70,23 @@
   opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none;
 }
 
-/* ---------- Action button (L2 white secondary & L3 Cobalt gradient primary · 7-8px radius) ---------- */
+/* ---------- Action button (tactile micro-bevel secondary, Cobalt primary & danger · 7.5px radius) ---------- */
 .wb-action {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-sans);
   font-size: 13px; font-weight: 500;
   min-height: 30px;
   padding: 5px 12px;
-  border-radius: 7px;
+  border-radius: 7.5px;
   border: 1px solid var(--border-2);
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
+  background-image: var(--bg-btn-surface);
   color: var(--fg-1);
   box-shadow: var(--shadow-sm);
   cursor: pointer; white-space: nowrap;
-  transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+  transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
 }
-.wb-action:hover { background: var(--bg-hover); border-color: var(--border-3); color: var(--fg-1); }
+.wb-action:hover { background-color: var(--bg-hover); background-image: none; border-color: var(--border-3); color: var(--fg-1); }
 .wb-action:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 .wb-action--primary {
   background-color: var(--mt-cobalt-bot);
@@ -97,14 +105,16 @@
   color: #fff;
 }
 .wb-action--danger {
-  background: var(--mt-danger);
-  border-color: var(--mt-danger);
+  background-color: var(--mt-danger-bot);
+  background-image: linear-gradient(180deg, var(--mt-danger-top) 0%, var(--mt-danger-bot) 100%);
+  border-color: color-mix(in oklab, var(--mt-danger) 82%, black);
   color: #fff;
   font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-danger);
 }
 .wb-action--danger:hover {
-  background: color-mix(in oklab, var(--mt-danger) 88%, black);
+  background-color: color-mix(in oklab, var(--mt-danger) 88%, black);
+  background-image: none;
   border-color: color-mix(in oklab, var(--mt-danger) 88%, black);
   color: #fff;
 }
@@ -112,6 +122,20 @@
 .wb-action--danger:focus-visible,
 .wb-action--danger:active {
   color: #fff;
+}
+.wb-action--danger-soft {
+  background-color: var(--bg-surface);
+  background-image: var(--bg-danger-soft);
+  border-color: var(--mt-danger-bd);
+  color: var(--mt-danger);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.wb-action--danger-soft:hover {
+  background-color: var(--mt-danger-bg);
+  background-image: none;
+  border-color: var(--mt-danger);
+  color: var(--mt-danger);
 }
 .wb-scene__bar .wb-action,
 .wb-scene__actions .wb-action {
@@ -124,15 +148,16 @@
   font-weight: var(--h3-weight);
   line-height: 1.4;
 }
-.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger),
-.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger) {
+.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger):not(.wb-action--danger-soft),
+.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):not(.wb-action--danger-soft) {
   border: 1px solid var(--border-2);
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
+  background-image: var(--bg-btn-surface);
   color: var(--fg-1);
   font-weight: 500;
 }
-.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover,
-.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):hover { background: var(--bg-hover); border-color: var(--border-3); color: var(--fg-1); }
+.wb-scene__bar .wb-action:not(.wb-action--primary):not(.wb-action--danger):not(.wb-action--danger-soft):hover,
+.wb-scene__actions .wb-action:not(.wb-action--primary):not(.wb-action--danger):not(.wb-action--danger-soft):hover { background-color: var(--bg-hover); background-image: none; border-color: var(--border-3); color: var(--fg-1); }
 .wb-action__icon { display: inline-flex; }
 .wb-action[disabled] { opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none; }
 
@@ -361,25 +386,29 @@
 .mt-badge--warning { background: var(--mt-warning-bg); border-color: var(--mt-warning-bd); color: var(--mt-warning); }
 .mt-badge--danger  { background: var(--mt-danger-bg);  border-color: var(--mt-danger-bd);  color: var(--mt-danger); }
 .mt-badge--accent  { background: var(--mt-orange-100); border-color: var(--mt-orange-300); color: var(--mt-orange-700); }
+.mt-badge--plain   { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 6px; font-weight: 600; }
 
 /* ---------- Card ---------- */
 .mt-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-sm);
+  border: 0;
+  border-radius: 13px;
+  box-shadow: var(--shadow-card);
   padding: 20px;
 }
-.mt-card--raised { box-shadow: var(--shadow-md); }
+.mt-card--raised { box-shadow: var(--shadow-card-focus); }
 .mt-card--floating { box-shadow: var(--shadow-lg); }
 
-/* ---------- SurfaceCard (framed L1 detail / settings panel) ---------- */
+/* ---------- SurfaceCard (Ceramic Pure Zinc framed detail / settings panel) ---------- */
 .wb-surface-card {
   overflow: hidden;
-  border: 1px solid var(--border-2);
-  border-radius: var(--r-lg);
+  border: 0;
+  border-radius: 13px;
   background: var(--bg-surface);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-card);
+}
+.wb-surface-card--focus {
+  box-shadow: var(--shadow-card-focus);
 }
 .wb-surface-card__head {
   display: flex;
@@ -388,8 +417,8 @@
   gap: var(--sp-3);
   flex-wrap: wrap;
   padding: var(--sp-3) var(--sp-5);
-  border-bottom: 1px solid var(--border-1);
-  background: var(--bg-sunken);
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
 }
 .wb-surface-card__title-wrap { min-width: 0; }
 .wb-surface-card__title {

@@ -20,7 +20,7 @@ export function ActionButton({
   disabled,
 }: {
   readonly children: ReactNode;
-  readonly kind?: "primary" | "ghost" | "danger";
+  readonly kind?: "primary" | "ghost" | "danger" | "danger-soft";
   readonly type?: "button" | "submit" | "reset";
   readonly href?: string;
   readonly onClick?: () => void;
@@ -28,7 +28,15 @@ export function ActionButton({
   readonly ariaLabel?: string;
   readonly disabled?: boolean;
 }): React.ReactElement {
-  const className = `wb-action${kind === "primary" ? " wb-action--primary" : kind === "danger" ? " wb-action--danger" : ""}`;
+  const className = `wb-action${
+    kind === "primary"
+      ? " wb-action--primary"
+      : kind === "danger"
+        ? " wb-action--danger"
+        : kind === "danger-soft"
+          ? " wb-action--danger-soft"
+          : ""
+  }`;
   const body = (
     <>
       {icon && <span className="wb-action__icon">{icon}</span>}

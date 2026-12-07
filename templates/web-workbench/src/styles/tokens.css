@@ -56,6 +56,8 @@
   --mt-warning-bg:    #FFF7E8;
   --mt-warning-bd:    rgba(154, 70, 0, 0.20);
   --mt-danger:        #B91C1C;   /* AA+ 5.91:1 on danger-bg */
+  --mt-danger-top:    #C82525;   /* L3 destructive button top gradient stop */
+  --mt-danger-bot:    #A91B1B;   /* L3 destructive button bottom gradient stop */
   --mt-danger-dot:    #E53935;
   --mt-danger-bg:     #FEF2F2;
   --mt-danger-bd:     rgba(185, 28, 28, 0.22);
@@ -65,31 +67,40 @@
   --mt-info-bd:       var(--mt-navy-100);
 
   /* ---------- Foreground / Background tokens ---------- */
-  --fg-1:              var(--mt-ink);   /* primary text */
-  --fg-2:              var(--mt-ink-3);   /* secondary */
-  --fg-3:              var(--mt-ink-4);   /* tertiary / hint */
-  --fg-on-navy:        #FFFFFF;
-  --fg-on-orange:      #FFFFFF;
-  --fg-link:           var(--mt-navy-500);
-  --bg-nav:            #FCFCFC;   /* Left navigation rail / tree (Round 9) */
-  --bg-mid:            #FCFCFC;   /* Middle selection rail (Round 9) */
-  --bg-canvas:         var(--mt-cream);   /* Main workspace canvas (#F4F4F5, Round 9) */
-  --bg-canvas-cards:   var(--bg-canvas);   /* Unified Pure Zinc canvas alias for card-grid scenes */
-  --bg-spirit-active:  #FDF5E2;   /* Warm amber tint for an expanded assistant trigger pill */
-  --bg-surface:        var(--mt-paper);
-  --bg-sunken:         #F9F9FA;   /* Sunken surface & table headers (Round 9) */
-  --bg-raised:         #FFFFFF;
-  --bg-hover:          #F0F0F3;   /* Shared Pure Zinc hover surface (Round 9) */
-  --bg-tint:           rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
-  --bg-float:          var(--mt-paper);   /* floating panel — crisp white surface */
-  --bg-field-quiet:    var(--bg-hover);   /* quiet control hover surface */
-  --scrim:             rgba(24, 24, 27, 0.20);   /* overlay / drawer backdrop */
-  --scrim-caption:     rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
-  --border-1:          rgba(24, 24, 27, 0.08);   /* L1 card hairline */
-  --border-2:          rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
-  --border-3:          rgba(24, 24, 27, 0.24);   /* focused / strong */
-  --border-grid:       rgba(24, 24, 27, 0.11);   /* table / week grid hairline */
-  --border-input:      #767680;   /* AA non-text input boundary */
+  --fg-1:                 var(--mt-ink);   /* primary text */
+  --fg-2:                 var(--mt-ink-3);   /* secondary */
+  --fg-3:                 var(--mt-ink-4);   /* tertiary / hint */
+  --fg-on-navy:           #FFFFFF;
+  --fg-on-orange:         #FFFFFF;
+  --fg-link:              var(--mt-navy-500);
+  --bg-nav:               #FCFCFC;   /* Left navigation rail / tree (Round 9) */
+  --bg-mid:               #FCFCFC;   /* Middle selection rail (Round 9) */
+  --bg-canvas:            var(--mt-cream);   /* Main workspace canvas (#F4F4F5, Round 9) */
+  --bg-canvas-cards:      var(--bg-canvas);   /* Unified Pure Zinc canvas alias for card-grid scenes */
+  --bg-spirit-active:     #FDF5E2;   /* Warm amber tint for an expanded assistant trigger pill */
+  --bg-surface:           var(--mt-paper);
+  --bg-sunken:            #F9F9FA;   /* Sunken surface & table headers (Round 9) */
+  --bg-raised:            #FFFFFF;
+  --bg-hover:             #F0F0F3;   /* Shared Pure Zinc hover surface (Round 9) */
+  --bg-tint:              rgba(47, 117, 195, 0.06);   /* subtle cobalt row hover */
+  --bg-float:             var(--mt-paper);   /* floating panel — crisp white surface */
+  --bg-field-quiet:       var(--bg-hover);   /* quiet control hover surface */
+  --bg-dialog:            linear-gradient(180deg, #FFFFFF 0%, #F9F9FB 100%);   /* Top-lit porcelain ceramic glaze for floating dialogs and drawers */
+  --bg-active-card:       linear-gradient(180deg, #FFFFFF 0%, #F4F8FE 100%);   /* Selected composite rail card subtle ceramic sheen */
+  --bg-obj-well:          #F4F5F7;   /* Contained object-list surface inside result/detail dialogs */
+  --bg-selected-row:      #EAF2FD;   /* Flat solid inset row selection fill (roster / command palette) */
+  --bg-btn-surface:       linear-gradient(180deg, #FFFFFF 0%, #F7F7F9 100%);   /* Micro-bevel secondary control fill */
+  --bg-danger-soft:       linear-gradient(180deg, #FFFFFF 0%, #FFF9F9 100%);   /* Soft destructive outline control fill */
+  --scrim:                rgba(24, 24, 27, 0.22);   /* Frosted overlay / drawer backdrop */
+  --scrim-caption:        rgba(24, 24, 27, 0.72);   /* photo caption scrim guaranteeing AA contrast for white text */
+  --border-hairline:      rgba(24, 24, 27, 0.065);   /* Whisper ceramic card header & inset divider hairline */
+  --border-1:             rgba(24, 24, 27, 0.08);   /* L1 card hairline */
+  --border-2:             rgba(24, 24, 27, 0.13);   /* L2 control / active card border */
+  --border-3:             rgba(24, 24, 27, 0.24);   /* focused / strong */
+  --border-selected-row:  rgba(37, 100, 174, 0.16);   /* Subtle boundary on flat inset selected rows */
+  --border-active-card:   rgba(43, 108, 184, 0.30);   /* Active composite mid-rail card rim */
+  --border-grid:          rgba(24, 24, 27, 0.11);   /* table / week grid hairline */
+  --border-input:         #767680;   /* AA non-text input boundary */
 
   /* ---------- Type ----------
      - --font-sans:    UI / body / small text (Manrope grotesque + Noto Sans SC)
@@ -160,15 +171,22 @@
   --r-2xl:   20px;
   --r-pill:  999px;
 
-  /* ---------- Shadows (5-layer Pure Zinc elevation) ---------- */
-  --shadow-xs:             0 1px 2px rgba(24, 24, 27, 0.04);   /* L1 card elevation */
-  --shadow-sm:             inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(24, 24, 27, 0.07);   /* L2 active card / secondary control */
-  --shadow-primary:        inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 2px rgba(24, 52, 92, 0.16), 0 2px 4px rgba(24, 52, 92, 0.08);   /* L3 Cobalt primary button */
-  --shadow-primary-press:  inset 0 1px 1px rgba(18, 42, 72, 0.18), 0 1px 1px rgba(24, 52, 92, 0.12);
-  --shadow-md:             0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px rgba(24, 24, 27, 0.10);   /* L4 popover / floating menu */
-  --shadow-lg:             0 8px 24px rgba(24, 24, 27, 0.10), 0 2px 6px rgba(24, 24, 27, 0.05);   /* L4 omnidirectional floating panel / toast / popover */
-  --shadow-drawer:         -6px 0 24px rgba(24, 24, 27, 0.09);   /* L4 right-side drawer sheet */
-  --shadow-xl:             0 16px 40px rgba(24, 24, 27, 0.14), 0 4px 12px rgba(24, 24, 27, 0.06);
+  /* ---------- Shadows (Ceramic Pure Zinc elevation) ---------- */
+  --shadow-xs:             0 1px 2px rgba(24, 24, 27, 0.055), 0 8px 20px -8px rgba(24, 24, 27, 0.115), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.05);   /* L1 ceramic card elevation (pairs with host 1px border) */
+  --shadow-card:           0 0 0 1px rgba(24, 24, 27, 0.068), 0 1px 2px rgba(24, 24, 27, 0.055), 0 8px 20px -8px rgba(24, 24, 27, 0.115), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.05);   /* L1 self-ringed ceramic card (zero separate border) */
+  --shadow-card-focus:     0 0 0 1px rgba(24, 24, 27, 0.082), 0 2px 4px rgba(24, 24, 27, 0.065), 0 14px 30px -10px rgba(24, 24, 27, 0.165), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(24, 24, 27, 0.06);   /* L2 focal ceramic surface (inspector, primary table, urgent panel) */
+  --shadow-active-card:    0 0 0 1px rgba(43, 108, 184, 0.30), 0 2px 4px rgba(24, 24, 27, 0.06), 0 8px 18px -6px rgba(43, 108, 184, 0.18), inset 0 1px 0 #FFFFFF, inset 0 -1.5px 0 rgba(43, 108, 184, 0.12);   /* Selected composite mid-rail tactile card */
+  --shadow-nav-active:     0 0 0 1px rgba(43, 108, 184, 0.24), 0 1px 2px rgba(24, 24, 27, 0.06), 0 4px 10px -4px rgba(43, 108, 184, 0.20), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(43, 108, 184, 0.08);   /* Lifted white keycap active state in left nav rail */
+  --shadow-sm:             0 1px 2px rgba(24, 24, 27, 0.065), inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(24, 24, 27, 0.045);   /* L2 tactile secondary control & micro-bevel keycap */
+  --shadow-primary:        0 1px 2px rgba(24, 24, 27, 0.12), 0 4px 10px -3px rgba(37, 100, 174, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(10, 34, 70, 0.22);   /* L3 Cobalt micro-bevel primary button */
+  --shadow-primary-press:  inset 0 1px 1px rgba(18, 42, 72, 0.20), 0 1px 1px rgba(24, 52, 92, 0.12);
+  --shadow-danger:         0 1px 2px rgba(24, 24, 27, 0.12), 0 4px 10px -3px rgba(185, 28, 28, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(69, 10, 10, 0.22);   /* L3 tactile destructive danger button */
+  --shadow-obj-well:       inset 0 0 0 1px rgba(24, 24, 27, 0.06), inset 0 1px 2px rgba(24, 24, 27, 0.025);   /* Contained object-list well inside result dialogs */
+  --shadow-photo-rim:      inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1.5px 0 rgba(15, 23, 42, 0.18);   /* Laminated glass inner rim for photo reel tiles */
+  --shadow-md:             0 0 0 1px rgba(24, 24, 27, 0.08), 0 2px 5px rgba(24, 24, 27, 0.06), 0 10px 28px -6px rgba(24, 24, 27, 0.12), inset 0 1px 0 #FFFFFF;   /* L4 popover / floating menu */
+  --shadow-lg:             0 0 0 1px rgba(24, 24, 27, 0.085), 0 8px 24px -4px rgba(24, 24, 27, 0.12), 0 2px 6px rgba(24, 24, 27, 0.06), inset 0 1px 0 #FFFFFF;   /* L4 omnidirectional floating panel / toast / popover */
+  --shadow-drawer:         -1px 0 0 rgba(24, 24, 27, 0.10), -3px 0 8px rgba(24, 24, 27, 0.06), -16px 0 40px -10px rgba(24, 24, 27, 0.22), inset 1.5px 0 0 #FFFFFF;   /* L4 porcelain ceramic right-side drawer sheet */
+  --shadow-xl:             0 0 0 1px rgba(24, 24, 27, 0.12), 0 2px 4px rgba(24, 24, 27, 0.09), 0 14px 32px -8px rgba(24, 24, 27, 0.20), 0 28px 64px -16px rgba(24, 24, 27, 0.26), inset 0 1.5px 0 #FFFFFF, inset 0 -2px 0 rgba(24, 24, 27, 0.085), inset 1px 0 0 rgba(255, 255, 255, 0.78), inset -1px 0 0 rgba(255, 255, 255, 0.78);   /* L5 porcelain ceramic floating modal over frosted scrim */
   --shadow-inset:          inset 0 1px 0 rgba(255, 255, 255, 0.6);
   --shadow-focus:          0 0 0 3px rgba(47, 117, 195, 0.18);
 

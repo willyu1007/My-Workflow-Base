@@ -387,10 +387,30 @@ export function hasOpenModalLayer(): boolean {
 export interface DialogProps extends Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt"> {
   /** Supported surface layouts: `command` anchors top-of-viewport without chrome padding and visually hides the heading; `form` widens to 32rem with compact heading spacing. */
   readonly variant?: "default" | "command" | "form" | undefined;
+  /** Optional quiet eyebrow line rendered above the primary `title` (3-slot layout). */
+  readonly eyebrow?: ReactNode;
+  /** Optional compact description directly beneath `title` (3-slot layout). */
+  readonly desc?: ReactNode;
+  /** Optional unified bottom decision bar (3-slot layout; continuous porcelain surface). */
+  readonly footer?: ReactNode;
+  /** Renders the quiet top-right close trigger when true (defaults to true when any 3-slot prop is set, false for command). */
+  readonly showClose?: boolean;
 }
 
 /** Native modal top layer with the same focus loop and restoration as Drawer. */
-export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, variant = "default" }: DialogProps): React.ReactElement | null {
+export function Dialog({
+  open,
+  title,
+  onClose,
+  children,
+  dirty,
+  dirtyPrompt,
+  variant = "default",
+  eyebrow,
+  desc,
+  footer,
+  showClose,
+}: DialogProps): React.ReactElement | null {
   const dialog = useRef<HTMLDialogElement>(null);
   const openerFocus = useRef<Element | null>(null);
   const continueBtn = useRef<HTMLButtonElement>(null);
@@ -456,11 +476,17 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
   usePanelFocus(open, dialog, undefined, openerFocus);
   if (!open) return null;
   const usesDirtyGuard = dirty !== undefined;
-  const dialogClass = variant === "command"
-    ? "wb-dialog wb-dialog--command"
-    : variant === "form"
-      ? "wb-dialog wb-dialog--form"
-      : "wb-dialog";
+  const hasStructuredChrome =
+    variant !== "command" &&
+    (eyebrow !== undefined || desc !== undefined || footer !== undefined || showClose === true);
+  const renderCloseButton = hasStructuredChrome && showClose !== false;
+  const dialogClass = [
+    "wb-dialog",
+    variant === "command" ? "wb-dialog--command" : variant === "form" ? "wb-dialog--form" : "",
+    hasStructuredChrome ? "wb-dialog--structured" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return <dialog ref={dialog} tabIndex={-1} className={dialogClass} aria-label={title}
     onCompositionStart={() => { composing.current = true; }}
     onCompositionEnd={() => { composing.current = false; }}
@@ -479,8 +505,34 @@ export function Dialog({ open, title, onClose, children, dirty, dirtyPrompt, var
       const bounds = event.currentTarget.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
-    <h2 className="wb-panel__title">{title}</h2>
-    {usesDirtyGuard ? <div className="wb-dialog__body" hidden={confirmingDiscard}>{children}</div> : children}
+    {hasStructuredChrome ? (
+      <div className="wb-dialog__head">
+        <div className="wb-dialog__identity">
+          {eyebrow !== undefined && <div className="wb-dialog__eyebrow">{eyebrow}</div>}
+          <h2 className="wb-panel__title">{title}</h2>
+          {desc !== undefined && <p className="wb-dialog__desc">{desc}</p>}
+        </div>
+        {renderCloseButton && (
+          <button type="button" className="wb-iconbtn wb-dialog__close" onClick={requestClose} aria-label="关闭">
+            <IconX size={16} />
+          </button>
+        )}
+      </div>
+    ) : (
+      <h2 className="wb-panel__title">{title}</h2>
+    )}
+    {hasStructuredChrome ? (
+      <div className="wb-dialog__body wb-calm-scroll" hidden={confirmingDiscard}>
+        {children}
+      </div>
+    ) : usesDirtyGuard ? (
+      <div className="wb-dialog__body" hidden={confirmingDiscard}>{children}</div>
+    ) : (
+      children
+    )}
+    {hasStructuredChrome && footer !== undefined && !confirmingDiscard ? (
+      <div className={`wb-dialog__foot${variant === "form" ? " wb-dialog__foot--sep" : ""}`}>{footer}</div>
+    ) : null}
     {confirmingDiscard ? (
       <div className="wb-dialog__dirty-guard" role="alertdialog" aria-label={dirtyPrompt?.title ?? "放弃未保存的修改"}>
         <p>{dirtyPrompt?.message ?? "当前还有未保存的内容，关闭后将不会保留。"}</p>

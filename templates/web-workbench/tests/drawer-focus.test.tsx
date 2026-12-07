@@ -92,3 +92,49 @@ it("Dialog dirty 守卫点击继续编辑时保留非受控子输入内容", asy
     else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   }
 });
+
+it("Dialog 三段式插槽渲染 eyebrow/desc/footer 与关闭键，且普通模式保持直子结构", async () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false; } },
+  });
+  const onClose = vi.fn();
+  try {
+    const user = userEvent.setup();
+    const { rerender, unmount } = render(
+      <Dialog
+        open
+        eyebrow="发送结果"
+        title="已保存 1 个班的班级周计划协作草稿"
+        desc="老师可继续填写与协作。"
+        footer={<button type="button" onClick={onClose}>返回触达与跟进</button>}
+        onClose={onClose}
+      >
+        <div>对象行</div>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "已保存 1 个班的班级周计划协作草稿" });
+    expect(dialog.classList.contains("wb-dialog--structured")).toBe(true);
+    expect(screen.getByText("发送结果")).toBeTruthy();
+    expect(screen.getByText("老师可继续填写与协作。")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "关闭" }));
+    expect(onClose).toHaveBeenCalledOnce();
+
+    rerender(
+      <Dialog open title="纯子内容弹窗" onClose={onClose}>
+        <div className="nurture-pc">直接子节点</div>
+      </Dialog>,
+    );
+    const bare = screen.getByRole("dialog", { name: "纯子内容弹窗" });
+    expect(bare.classList.contains("wb-dialog--structured")).toBe(false);
+    expect(bare.querySelector(":scope > .nurture-pc")).toBeTruthy();
+    unmount();
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+});
