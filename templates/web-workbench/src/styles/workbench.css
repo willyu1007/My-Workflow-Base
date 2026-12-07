@@ -2437,8 +2437,6 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
   .wb-card,
   .wb-toggle,
   .wb-toggle__knob,
-  .mt-switch,
-  .mt-switch::after,
   .wb-logo-toggle__mark,
   .wb-logo-toggle__swap { transition: none !important; }
 }

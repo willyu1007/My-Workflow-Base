@@ -1,8 +1,8 @@
 /**
- * ActionButton — the quiet pill action used in the Scene toolbar and in rows.
- * Two tiers only: one `primary` (solid navy pill) per scene, the rest `ghost`.
- * Deliberately lighter than `.mt-btn` so the content (list/cards) stays the
- * visual focus. Renders a `Link` when `href` is set, else a `button`.
+ * ActionButton — the canonical tactile micro-bevel action used in Scene toolbars,
+ * rows, and dialogs. Supports `ghost` (default secondary bevel), `primary` (cobalt),
+ * `danger` (solid crimson), and `danger-soft` (light crimson row action).
+ * Renders a `Link` when `href` is set, else a `button`.
  */
 "use client";
 

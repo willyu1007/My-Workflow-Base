@@ -66,7 +66,7 @@ export function Queue<T>({
               trailing: (
                 <button
                   type="button"
-                  className="mt-btn mt-btn--secondary mt-btn--sm"
+                  className="wb-action"
                   onClick={() => setSelected(item)}
                 >
                   {actionLabel(item)}

@@ -112,7 +112,7 @@ export function ListView<T>({
           {hasMore && (
             <button
               type="button"
-              className="wb-loadmore mt-btn mt-btn--secondary mt-btn--sm"
+              className="wb-loadmore wb-action"
               onClick={() => setCount((c) => c + (pageSize ?? 0))}
             >
               {loadMoreLabel}

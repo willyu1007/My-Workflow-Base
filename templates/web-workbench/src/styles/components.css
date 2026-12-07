@@ -1,74 +1,4 @@
-/* morethan — component primitives */
-/* colors_and_type.css imported by app/layout.tsx */
-
-/* ---------- Buttons ---------- */
-.mt-btn {
-  --bg: var(--mt-navy);
-  --fg: #fff;
-  --bd: var(--mt-navy-700);
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font-family: var(--font-sans);
-  font-weight: 600; font-size: var(--label-size);
-  padding: 8px 15px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--bd);
-  background-color: var(--mt-cobalt-bot);
-  background-image: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
-  color: var(--fg);
-  box-shadow: var(--shadow-primary);
-  cursor: pointer;
-  transition: transform var(--t-fast) var(--ease-out),
-              border-color var(--t-fast) var(--ease-out),
-              box-shadow var(--t-fast) var(--ease-out);
-  user-select: none;
-  white-space: nowrap;
-}
-.mt-btn:hover { background-color: var(--mt-navy-700); background-image: none; border-color: var(--mt-navy-700); }
-.mt-btn:active { transform: translateY(0.5px); box-shadow: var(--shadow-primary-press); }
-.mt-btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
-
-.mt-btn--primary {
-  background-color: var(--mt-cobalt-bot);
-  background-image: linear-gradient(180deg, var(--mt-cobalt-top) 0%, var(--mt-cobalt-bot) 100%);
-  border-color: var(--mt-navy-700);
-  color: #fff;
-  box-shadow: var(--shadow-primary);
-}
-.mt-btn--primary:hover { background-color: var(--mt-navy-700); background-image: none; border-color: var(--mt-navy-700); }
-.mt-btn--primary:active { background-color: var(--mt-navy-700); background-image: none; box-shadow: var(--shadow-primary-press); }
-
-.mt-btn--secondary {
-  background-color: var(--bg-surface);
-  background-image: var(--bg-btn-surface);
-  color: var(--fg-1);
-  border-color: var(--border-2);
-  box-shadow: var(--shadow-sm);
-}
-.mt-btn--secondary:hover { background-color: var(--bg-hover); background-image: none; border-color: var(--border-3); }
-
-.mt-btn--ghost {
-  background: transparent;
-  color: var(--fg-2);
-  border-color: transparent;
-  box-shadow: none;
-}
-.mt-btn--ghost:hover { background: var(--bg-hover); color: var(--fg-1); }
-
-.mt-btn--danger {
-  background-color: var(--mt-danger-bot);
-  background-image: linear-gradient(180deg, var(--mt-danger-top) 0%, var(--mt-danger-bot) 100%);
-  border-color: color-mix(in oklab, var(--mt-danger) 82%, black);
-  color: #fff;
-  box-shadow: var(--shadow-danger);
-}
-.mt-btn--danger:hover { background-color: color-mix(in oklab, var(--mt-danger) 88%, black); background-image: none; border-color: var(--mt-danger); }
-
-.mt-btn--sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
-.mt-btn--lg { padding: 11px 20px; font-size: 14px; border-radius: var(--r-md); }
-
-.mt-btn[disabled], .mt-btn--disabled {
-  opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none;
-}
+/* morethan — component primitives (tokens imported via ./tokens.css) */
 
 /* ---------- Action button (tactile micro-bevel secondary, Cobalt primary & danger · 7.5px radius) ---------- */
 .wb-action {
@@ -388,17 +318,6 @@
 .mt-badge--accent  { background: var(--mt-orange-100); border-color: var(--mt-orange-300); color: var(--mt-orange-700); }
 .mt-badge--plain   { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 6px; font-weight: 600; }
 
-/* ---------- Card ---------- */
-.mt-card {
-  background: var(--bg-surface);
-  border: 0;
-  border-radius: 13px;
-  box-shadow: var(--shadow-card);
-  padding: 20px;
-}
-.mt-card--raised { box-shadow: var(--shadow-card-focus); }
-.mt-card--floating { box-shadow: var(--shadow-lg); }
-
 /* ---------- SurfaceCard (Ceramic Pure Zinc framed detail / settings panel) ---------- */
 .wb-surface-card {
   overflow: hidden;
@@ -451,50 +370,6 @@
 .wb-surface-card__body--flush .wb-table thead th:first-child,
 .wb-surface-card__body--flush .wb-table thead th:last-child {
   border-radius: 0;
-}
-
-/* ---------- Switch ---------- */
-.mt-switch {
-  --w: 36px; --h: 20px;
-  width: var(--w); height: var(--h);
-  background: var(--mt-stone);
-  border-radius: 999px;
-  position: relative; cursor: pointer;
-  transition: background var(--t-base) var(--ease-out);
-  flex-shrink: 0;
-}
-.mt-switch::after {
-  content: ''; position: absolute;
-  top: 2px; left: 2px;
-  width: calc(var(--h) - 4px); height: calc(var(--h) - 4px);
-  background: #fff; border-radius: 999px;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--t-base) var(--ease-spring);
-}
-.mt-switch--on { background: var(--mt-navy); }
-.mt-switch--on::after { transform: translateX(calc(var(--w) - var(--h))); }
-
-/* ---------- Checkbox / radio ---------- */
-.mt-check {
-  width: 16px; height: 16px; border: 1.5px solid var(--border-3);
-  border-radius: 4px; background: #fff; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.mt-check--checked { background: var(--mt-navy); border-color: var(--mt-navy); }
-.mt-check--checked::after {
-  content: ''; width: 8px; height: 4px;
-  border-left: 2px solid #fff; border-bottom: 2px solid #fff;
-  transform: rotate(-45deg) translate(1px, -1px);
-}
-.mt-radio {
-  width: 16px; height: 16px; border: 1.5px solid var(--border-3);
-  border-radius: 999px; background: #fff; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.mt-radio--checked { border-color: var(--mt-navy); }
-.mt-radio--checked::after {
-  content: ''; width: 8px; height: 8px; border-radius: 999px;
-  background: var(--mt-navy);
 }
 
 /* ---------- Avatar ---------- */
@@ -561,14 +436,6 @@
 /* Reserved content indent (icons removed but the column is kept for future items). */
 .mt-menu-item--indent { padding-left: 24px; }
 .mt-menu-sep { height: 1px; background: var(--border-1); margin: 6px 4px; }
-
-/* ---------- Tag/chip ---------- */
-.mt-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px; border-radius: 999px;
-  background: #fff; border: 1px solid var(--border-2);
-  color: var(--fg-1); font-size: 12px; font-weight: 500;
-}
 
 /* ---------- Settings frame (Form paradigm) ----------
    Locked chrome: left section nav + right field rows + sticky save bar. The
