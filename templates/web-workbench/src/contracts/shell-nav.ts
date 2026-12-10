@@ -28,6 +28,10 @@ export interface ScenarioConfig {
   readonly registered: readonly ScenarioRef[];
   readonly onSwitch: (key: string) => void;
   readonly onRegister?: () => void;
+  /** Optional menu heading override (defaults to 「切换工作台」). */
+  readonly menuLabel?: string;
+  /** One-shot 2s fade-out Cobalt highlight when `registered.length > 1`. */
+  readonly highlight?: boolean;
 }
 
 /**
@@ -39,6 +43,13 @@ export interface IdentityRef {
   readonly key: string;
   readonly label: string;
   readonly surface?: string;
+}
+
+/** Optional footer link or command rendered at the bottom of the identity menu. */
+export interface IdentityFooterAction {
+  readonly label: string;
+  readonly href?: string;
+  readonly onClick?: () => void;
 }
 
 /**
@@ -54,6 +65,12 @@ export interface IdentityConfig {
   readonly current: IdentityRef;
   readonly others?: readonly IdentityRef[];
   readonly onSwitch?: (key: string) => void;
+  /** Optional heading for `others` (defaults to 「该账号的其他角色」). */
+  readonly othersLabel?: string;
+  /** Optional footer action (e.g. pending campus opening entry) in the role menu. */
+  readonly footerAction?: IdentityFooterAction;
+  /** One-shot 2s fade-out Cobalt highlight when `(others?.length ?? 0) > 0`. */
+  readonly highlight?: boolean;
 }
 
 /** A breadcrumb segment. */

@@ -958,7 +958,13 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 
 /* Scenario switcher (topbar-left) */
 .wb-scenario { position: relative; flex-shrink: 0; }
+.wb-scenario__static {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 4px;
+  white-space: nowrap; flex-shrink: 0;
+}
 .wb-scenario__btn {
+  position: relative;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 10px;
   border-radius: var(--r-md);
@@ -968,6 +974,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 }
 .wb-scenario__btn:hover { background: var(--mt-sand); }
 .wb-scenario__btn:hover .wb-scenario__name { color: var(--fg-1); }
+.wb-scenario__btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
 /* Leading breadcrumb item (scenario root) — same muted path tier as ancestors. */
 .wb-scenario__name {
   font-family: var(--font-display); font-weight: 500; font-size: 13px;
@@ -985,6 +992,53 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
 .wb-scenario__mark--sm { width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
 .wb-scenario__pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; min-width: 220px; }
 
+/* Compact scenario switcher inside the mobile navigation drawer (≤640px topbar hides .wb-scenario). */
+.wb-sidebar__scenarios {
+  flex: none;
+  padding: 0 10px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-1);
+}
+.wb-sidebar__scenarios-label {
+  margin: 0 0 6px;
+  padding: 0 6px;
+  font-size: var(--caption-size);
+  font-weight: 600;
+  color: var(--fg-3);
+}
+.wb-sidebar__scenarios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wb-sidebar__scenario-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--fg-2);
+  font-family: inherit;
+  font-size: var(--label-size);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.wb-sidebar__scenario-btn:hover { background: var(--bg-hover); color: var(--fg-1); }
+.wb-sidebar__scenario-btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
+.wb-sidebar__scenario-btn--active {
+  background: var(--bg-surface);
+  border-color: var(--border-2);
+  box-shadow: var(--shadow-sm);
+  color: var(--mt-navy-500);
+  font-weight: 600;
+}
+
 /* Identity chip (topbar-right) — the session's bound role. A pill, so it reads
    as a bound value rather than a navigation link, and quieter than the
    breadcrumb anchor: it is context for the page, not the page's title.
@@ -996,6 +1050,7 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
    does not set its own. 13px matches the other topbar chrome, a step quieter
    than the scenario name opposite it. */
 .wb-identity__btn {
+  position: relative;
   display: inline-flex; align-items: center; gap: 6px;
   height: 30px; padding: 0 8px 0 12px;
   border: 1px solid var(--border-2); border-radius: 999px;
@@ -1003,6 +1058,38 @@ button.wb-nav__item { width: 100%; background: transparent; border: 0; font-fami
   font-family: inherit; font-size: 13px; font-weight: 500;
   color: var(--fg-1);
   transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), box-shadow var(--t-fast) var(--ease-out);
+}
+/* One-shot 2s Cobalt landing highlight on switchers (compositor-friendly opacity/transform fade-out). */
+.wb-switcher--highlight::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1.5px solid var(--mt-navy);
+  background: color-mix(in oklab, var(--mt-navy) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--mt-navy) 22%, transparent);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wb-switcher--highlight::after {
+    animation: wb-switcher-highlight 2000ms var(--ease-out) forwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-switcher--highlight::after {
+    box-shadow: none;
+    background: transparent;
+    border-color: var(--mt-navy);
+    animation: wb-switcher-highlight-reduced 2000ms linear forwards;
+  }
+}
+@media (forced-colors: active) {
+  .wb-switcher--highlight::after {
+    border: 2px solid Highlight;
+    background: transparent;
+    box-shadow: none;
+  }
 }
 .wb-identity__btn:hover { background: var(--bg-surface); border-color: var(--border-3); color: var(--fg-1); }
 .wb-identity__btn:focus-visible { outline: 2px solid var(--mt-navy-500); outline-offset: 2px; }
@@ -2542,6 +2629,17 @@ body:has(.wb-float-bubble) .wb-toasts { bottom: 96px; }
 @keyframes wb-slide-in-up { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes wb-shimmer { 100% { transform: translateX(100%); } }
 @keyframes wb-skeleton-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wb-switcher-highlight {
+  0% { opacity: 0; transform: scale(0.98); }
+  12% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0.72; transform: scale(1); }
+  70% { opacity: 0.92; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes wb-switcher-highlight-reduced {
+  0%, 75% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .wb-reveal, .wb-toast, .wb-drawer, .wb-overlay, .wb-float, .wb-sidebar__backdrop, .wb-mid__backdrop, .wb-scene-skeleton--delayed { animation: none !important; }
