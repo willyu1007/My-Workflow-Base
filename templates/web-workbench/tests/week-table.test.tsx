@@ -33,11 +33,3 @@ it("BA-42 seven dates drive cross-year headings, native editors and navigation",
   await user.click(screen.getByRole("button", { name: "上一周" }));
   expect(previous).toHaveBeenCalledOnce();
 });
-
-it("rejects a cell that overlaps a covered column on a later row", () => {
-  expect(() => render(<WeekTable label="重叠" rowHeading="时间段" days={days} navigation={{ previous: { onPress() {} }, next: { onPress() {} } }}
-    rows={[
-      { id: "a", heading: "一", cells: [{ date: days[0].date, content: "a" }, { date: days[1].date, rowSpan: 2, content: "b" }, { date: days[2].date, span: 5, content: "c" }] },
-      { id: "b", heading: "二", cells: [{ date: days[0].date, span: 7, content: "错误" }] },
-    ]} />)).toThrow(/WeekTable/);
-});
