@@ -303,3 +303,24 @@ export const IconGlobe = (p: IconProps) => (
     <circle cx="12" cy="12" r="3" />
   </Svg>
 );
+
+export const IconPin = ({ size = 12, filled = false, ...rest }: IconProps & { readonly filled?: boolean }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" {...rest}>
+    {filled ? (
+      <>
+        <path d="M9.7 2.3 13.7 6.3 10.2 9.2 9.6 11.4 4.6 6.4 6.8 5.8Z" fill="currentColor" />
+        <path d="M7.1 8.9 2.6 13.4" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
+      </>
+    ) : (
+      <>
+        <path
+          d="M9.6 2.5 13.5 6.4 10.1 9.1 9.5 11.1 4.9 6.5 6.9 5.9Z"
+          stroke="currentColor"
+          strokeWidth={1.35}
+          strokeLinejoin="round"
+        />
+        <path d="M7.1 8.9 2.7 13.3" stroke="currentColor" strokeWidth={1.35} strokeLinecap="round" />
+      </>
+    )}
+  </svg>
+);

@@ -90,6 +90,8 @@ export interface NavItemDef {
   readonly match?: readonly string[];
   /** Key into the badges map for a count pill. */
   readonly badgeKey?: string;
+  /** Stable identifier used by sidebar pinning when `href` varies with query context. Defaults to `href`. */
+  readonly pinKey?: string;
   /** Optional workflow status — a small locked-size dot in the lead slot (hover
       shows `label`). `busy` renders the "agent 处理中" animated ellipsis. Omit for none. */
   readonly status?: { readonly tone: CardTone; readonly label: string; readonly busy?: boolean };
@@ -146,6 +148,13 @@ export interface ShellBrandDef {
   readonly mark?: ReactNode;
 }
 
+export interface ShellNavPinning {
+  /** `localStorage` key storing the ordered list of pinned item keys (scope per user/workspace as needed). */
+  readonly storageKey: string;
+  /** Heading for the text-only pinned section in the expanded sidebar. Defaults to 「常用」. */
+  readonly label?: string;
+}
+
 export interface ShellNav {
   /** Optional brand mark + name for the unified collapsible 60px/208px left navigation. */
   readonly brand?: ShellBrandDef;
@@ -154,6 +163,8 @@ export interface ShellNav {
   /** Topbar right — the session's bound role. Omit for single-role surfaces. */
   readonly identity?: IdentityConfig;
   readonly groups: readonly NavGroupDef[];
+  /** Optional hover-to-pin shortcuts rendered as a text-only section at the top of expanded nav groups. */
+  readonly pinning?: ShellNavPinning;
   readonly create?: readonly CreateItemDef[];
   /**
    * Label for the create/quick-entry item. Defaults to 「新增」; a scenario whose
