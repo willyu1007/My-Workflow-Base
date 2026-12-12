@@ -24,7 +24,7 @@ import type {
   SettingsValues,
 } from "../contracts/settings.js";
 import { ActionButton } from "./action-button.js";
-import { Toggle } from "./toggle.js";
+import { FieldControl } from "./field-control.js";
 
 export function SettingsFrame({
   schema,
@@ -180,106 +180,28 @@ function FieldRow({
   readonly setField: (key: string, value: SettingsFieldValue) => void;
 }): React.ReactElement {
   const stack = field.kind === "textarea";
+  const id = `set-${field.key}`;
   const labelId = `setlbl-${field.key}`;
   return (
     <div className={`wb-settings__row${stack ? " wb-settings__row--stack" : ""}`}>
       <div className="wb-settings__rowhead">
-        <label className="wb-settings__label" id={labelId} htmlFor={`set-${field.key}`}>
+        <label className="wb-settings__label" id={labelId} htmlFor={id}>
           {field.label}
         </label>
         {field.desc && <div className="wb-settings__desc">{field.desc}</div>}
       </div>
       <div className="wb-settings__control">
-        <FieldControl field={field} value={value} setField={setField} labelId={labelId} />
+        <FieldControl
+          variant="settings"
+          id={id}
+          field={field}
+          value={value}
+          setField={setField}
+          labelId={labelId}
+        />
       </div>
     </div>
   );
-}
-
-function FieldControl({
-  field,
-  value,
-  setField,
-  labelId,
-}: {
-  readonly field: SettingsField;
-  readonly value: SettingsFieldValue | undefined;
-  readonly setField: (key: string, value: SettingsFieldValue) => void;
-  readonly labelId: string;
-}): React.ReactElement {
-  const id = `set-${field.key}`;
-  switch (field.kind) {
-    case "toggle": {
-      const on = value === true;
-      return (
-        <Toggle
-          id={id}
-          checked={on}
-          ariaLabelledBy={labelId}
-          onChange={(next) => setField(field.key, next)}
-        />
-      );
-    }
-    case "select":
-      return (
-        <select
-          id={id}
-          className="mt-select wb-settings__select"
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-        >
-          {field.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      );
-    case "number":
-      return (
-        <input
-          id={id}
-          type="number"
-          className="mt-input wb-settings__input"
-          value={value === undefined || value === "" ? "" : Number(value)}
-          onChange={(e) =>
-            setField(
-              field.key,
-              e.target.value === "" || Number.isNaN(e.target.valueAsNumber)
-                ? ""
-                : e.target.valueAsNumber,
-            )
-          }
-          {...(field.min !== undefined ? { min: field.min } : {})}
-          {...(field.max !== undefined ? { max: field.max } : {})}
-          {...(field.step !== undefined ? { step: field.step } : {})}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-        />
-      );
-    case "textarea":
-      return (
-        <textarea
-          id={id}
-          className="mt-textarea"
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-          rows={field.rows ?? 3}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-        />
-      );
-    case "text":
-    default:
-      return (
-        <input
-          id={id}
-          type="text"
-          className="mt-input wb-settings__input"
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-        />
-      );
-  }
 }
 
 function valuesEqual(a: SettingsValues, b: SettingsValues): boolean {

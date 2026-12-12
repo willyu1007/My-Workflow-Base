@@ -29,7 +29,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { Field, FieldValue, FieldValues } from "../contracts/field.js";
 import type { FormErrors, FormSchema } from "../contracts/form.js";
 import { ActionButton } from "./action-button.js";
-import { Toggle } from "./toggle.js";
+import { FieldControl } from "./field-control.js";
 
 export function FormFrame({
   schema,
@@ -244,6 +244,7 @@ function FieldRow({
         )}
       </label>
       <FieldControl
+        variant="form"
         field={field}
         value={value}
         error={Boolean(error)}
@@ -264,117 +265,4 @@ function FieldRow({
       )}
     </div>
   );
-}
-
-function FieldControl({
-  field,
-  value,
-  error,
-  id,
-  describedBy,
-  setField,
-  register,
-}: {
-  readonly field: Field;
-  readonly value: FieldValue | undefined;
-  readonly error: boolean;
-  readonly id: string;
-  /** Explicitly `| undefined` rather than optional: the repo runs
-   *  exactOptionalPropertyTypes, which rejects passing undefined to `?:`. */
-  readonly describedBy: string | undefined;
-  readonly setField: (key: string, value: FieldValue) => void;
-  readonly register: (el: HTMLElement | null) => void;
-}): React.ReactElement {
-  const invalid = error ? { "aria-invalid": true as const } : {};
-  const described = describedBy ? { "aria-describedby": describedBy } : {};
-  const inputClass = `mt-input${error ? " mt-input--error" : ""}`;
-
-  switch (field.kind) {
-    case "toggle": {
-      const on = value === true;
-      return (
-        <Toggle
-          id={id}
-          ref={register}
-          checked={on}
-          {...(described["aria-describedby"] ? { ariaDescribedBy: described["aria-describedby"] } : {})}
-          onChange={(next) => setField(field.key, next)}
-        />
-      );
-    }
-    case "select":
-      return (
-        <select
-          id={id}
-          ref={register}
-          className={`mt-select${error ? " mt-input--error" : ""}`}
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-          {...invalid}
-          {...described}
-        >
-          {/* A required select must be able to START unanswered, or "required"
-              means nothing — the first option would already satisfy it. */}
-          {field.required && <option value="">—</option>}
-          {field.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      );
-    case "number":
-      return (
-        <input
-          id={id}
-          ref={register}
-          type="number"
-          className={inputClass}
-          value={value === undefined || value === "" ? "" : Number(value)}
-          onChange={(e) =>
-            setField(
-              field.key,
-              e.target.value === "" || Number.isNaN(e.target.valueAsNumber)
-                ? ""
-                : e.target.valueAsNumber,
-            )
-          }
-          {...(field.min !== undefined ? { min: field.min } : {})}
-          {...(field.max !== undefined ? { max: field.max } : {})}
-          {...(field.step !== undefined ? { step: field.step } : {})}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-          {...invalid}
-          {...described}
-        />
-      );
-    case "textarea":
-      return (
-        <textarea
-          id={id}
-          ref={register}
-          className={`mt-textarea${error ? " mt-input--error" : ""}`}
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-          rows={field.rows ?? 3}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-          {...invalid}
-          {...described}
-        />
-      );
-    case "text":
-    default:
-      return (
-        <input
-          id={id}
-          ref={register}
-          type="text"
-          className={inputClass}
-          value={String(value ?? "")}
-          onChange={(e) => setField(field.key, e.target.value)}
-          {...(field.placeholder !== undefined ? { placeholder: field.placeholder } : {})}
-          {...invalid}
-          {...described}
-        />
-      );
-  }
 }
