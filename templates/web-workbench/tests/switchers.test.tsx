@@ -8,6 +8,47 @@ import type { ShellNav } from "../src/contracts/shell-nav.js";
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+it.each(["scenario", "identity"])("keeps %s keyboard focus and document listeners local to the open menu", kind => {
+  const onSwitch = vi.fn();
+  const { unmount } = render(kind === "scenario" ? (
+    <ScenarioSwitcher scenario={{ current: "a", registered: [
+      { key: "a", name: "甲", mark: "甲" }, { key: "b", name: "乙", mark: "乙" },
+    ], onSwitch }} />
+  ) : (
+    <IdentitySwitcher identity={{ current: { key: "a", label: "甲" }, others: [
+      { key: "b", label: "乙" }, { key: "c", label: "丙" },
+    ], onSwitch }} />
+  ));
+  const trigger = screen.getByRole("button");
+  const add = vi.spyOn(document, "addEventListener");
+  const remove = vi.spyOn(document, "removeEventListener");
+  fireEvent.keyDown(trigger, { key: "End" });
+  const items = screen.getAllByRole("menuitem");
+  expect(document.activeElement).toBe(items.at(-1));
+  fireEvent.keyDown(document, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(items[0]);
+  fireEvent.keyDown(document, { key: "Escape", isComposing: true });
+  expect(screen.getByRole("menu")).toBeTruthy();
+  expect(fireEvent.keyDown(document, { key: "Tab" })).toBe(true);
+  expect(screen.queryByRole("menu")).toBeNull();
+  fireEvent.click(trigger);
+  fireEvent.mouseDown(document.body);
+  expect(screen.queryByRole("menu")).toBeNull();
+  fireEvent.keyDown(trigger, { key: "Home" });
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(document.activeElement).toBe(trigger);
+  fireEvent.click(trigger);
+  unmount();
+  for (const name of ["keydown", "mousedown"]) {
+    const listeners = (spy: typeof add | typeof remove) =>
+      spy.mock.calls.filter(([event]) => name === event).map(([, handler]) => handler);
+    expect(listeners(add)).toHaveLength(4);
+    expect(listeners(remove)).toEqual(listeners(add));
+  }
+  expect(onSwitch).not.toHaveBeenCalled();
 });
 
 describe("ScenarioSwitcher", () => {
