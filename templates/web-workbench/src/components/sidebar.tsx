@@ -13,7 +13,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.js";
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
-import { IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
+import { IconCheck, IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
 import { Link, usePathname } from "./nav.js";
 import { getVisibleTabbables, useModalInert } from "./overlay.js";
 import { SidebarCreate } from "./sidebar-create.js";
@@ -488,6 +488,35 @@ export function Sidebar({
             </button>
           ) : null}
         </div>
+
+        {mobile && nav.scenario.registered.length > 1 && (
+          <div className="wb-sidebar__scenarios" role="group" aria-label={nav.scenario.menuLabel ?? "切换工作台"}>
+            <p className="wb-sidebar__scenarios-label">{nav.scenario.menuLabel ?? "切换工作台"}</p>
+            <div className="wb-sidebar__scenarios-list">
+              {nav.scenario.registered.map((scenarioItem) => {
+                const isCurrent = scenarioItem.key === nav.scenario.current;
+                return (
+                  <button
+                    key={scenarioItem.key}
+                    type="button"
+                    className={`wb-sidebar__scenario-btn${isCurrent ? " wb-sidebar__scenario-btn--active" : ""}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    onClick={() => {
+                      onClose();
+                      if (!isCurrent) nav.scenario.onSwitch(scenarioItem.key);
+                    }}
+                  >
+                    <span className="wb-scenario__mark wb-scenario__mark--sm">{scenarioItem.mark}</span>
+                    <span className="wb-spacer wb-truncate">{scenarioItem.name}</span>
+                    {isCurrent && (
+                      <IconCheck size={14} style={{ color: "var(--mt-navy-500)", flexShrink: 0 }} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {effectiveExpanded ? (
           <nav className="wb-nav wb-calm-scroll">
