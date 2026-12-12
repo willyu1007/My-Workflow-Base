@@ -169,11 +169,12 @@ describe("topbarTrailing, IconPin, and Sidebar hover-to-pin", () => {
     expect(railContainer.querySelectorAll(".wb-rail__item")).toHaveLength(4);
   });
 
-  it("keeps pin buttons hidden until hover/focus-within in workbench.css", () => {
+  it("keeps pin buttons hidden until hover/focus-within and preserves row highlight on pin hover in workbench.css", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/workbench.css"), "utf8");
     expect(css).toMatch(/\.wb-nav__pin\s*\{[^}]*opacity:\s*0;/);
     expect(css).toContain(".wb-nav__row:hover > .wb-nav__pin");
     expect(css).toContain(".wb-nav__row:focus-within > .wb-nav__pin");
+    expect(css).toContain(".wb-nav__row:hover > .wb-nav__item:not(.wb-nav__item--active)");
     expect(css).toContain(".wb-nav__grouphead + .wb-nav__list--pinned");
   });
 });

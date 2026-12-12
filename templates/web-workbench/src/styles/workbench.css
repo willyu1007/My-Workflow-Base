@@ -561,6 +561,15 @@
   flex: 1;
   min-width: 0;
 }
+.wb-nav__row:hover > .wb-nav__item:not(.wb-nav__item--active),
+.wb-nav__row:focus-within > .wb-nav__item:not(.wb-nav__item--active) {
+  background: var(--bg-hover);
+  color: var(--fg-1);
+}
+.wb-nav__row:hover > .wb-nav__item,
+.wb-nav__row:focus-within > .wb-nav__item {
+  padding-right: 30px;
+}
 .wb-nav__pin {
   position: absolute;
   right: 6px;
