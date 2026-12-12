@@ -27,11 +27,4 @@ not a runtime service; adopted products own their infrastructure and scenario im
 
 ## Verify
 
-```bash
-pnpm verify:workflow-contracts
-node .ai/scripts/ctl-project-governance.mjs lint
-```
-
-Install the Workbench's separate dependencies first. [TESTING.md](TESTING.md)
-describes the bounded permanent core and the automatic coverage deliberately
-retired; conformance no longer means every protocol field or branch is tested.
+Follow [TESTING.md](TESTING.md) to install both dependency sets. Run `pnpm test` for the behavioral core or `pnpm verify:workflow-contracts` for the full local checks. Project metadata has its own check, `node .ai/scripts/ctl-project-governance.mjs lint`.

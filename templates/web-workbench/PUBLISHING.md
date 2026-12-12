@@ -1,102 +1,63 @@
-# Publishing & consuming `@willyu1007/web-workbench`
+# Distributing `@willyu1007/web-workbench`
 
-This package ships **built output** (`dist/` = compiled JS + `.d.ts` + CSS). Consumers
-install a published release as a normal dependency. A registry install needs no
-`transpilePackages`, `preserveSymlinks`, or Turbopack-root widening.
+The package ships compiled JavaScript, declarations, CSS and lint presets under
+`dist/` and the top-level Markdown guides. Its [manifest](./package.json) sets
+public access on GitHub Packages. Keep that visibility for cross-repository installs.
 
-Target registry: **GitHub Packages** (`https://npm.pkg.github.com`), scope `@willyu1007`.
-Package visibility: **public**. The package was changed to public with owner
-approval on 2026-07-28 so unrelated public scenario repositories can resolve
-the exact release with their own repository-scoped `GITHUB_TOKEN`. GitHub does
-not support changing a public package back to private.
+## Registry access
 
-## Publish (you must run this — it needs your GitHub auth)
+Configure the scope in the consuming project. Put authentication in user or CI
+configuration and supply the token through the environment. Keep credentials
+out of version control.
 
-1. **Create a token** with `write:packages` scope: GitHub → Settings → Developer settings →
-   Personal access tokens (classic).
+```ini
+@willyu1007:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
 
-2. **Authenticate** — add to `~/.npmrc` (global, not committed):
+For installs in GitHub Actions, use the consumer repository's `GITHUB_TOKEN`
+with `packages: read`. Publishing needs an authorized account with `write:packages`.
 
-   ```
-   //npm.pkg.github.com/:_authToken=YOUR_TOKEN
-   @willyu1007:registry=https://npm.pkg.github.com
-   ```
+## Publish
 
-3. **Build + publish** from `templates/web-workbench`:
+Use the package's own lockfile from `templates/web-workbench`.
 
-   ```bash
-   pnpm install --ignore-workspace --frozen-lockfile
-   ```
+```sh
+pnpm install --ignore-workspace --frozen-lockfile
+```
 
-   Then publish to the release track that matches `version` in `package.json`:
+Set the new version in `package.json` and verify the target registry and public
+access. Select one command for the approved release.
 
-   - **Prerelease `zinc` track** (e.g. `0.28.0-zinc.40`):
+| Release | Command |
+| --- | --- |
+| Zinc prerelease | `pnpm publish --tag zinc` |
+| Stable release | `pnpm publish` |
 
-     ```bash
-     pnpm publish --tag zinc
-     ```
+The `prepublishOnly` script runs the [tests](./TESTING.md) and build before
+upload. The build checks generated tokens, compiles TypeScript and copies styles
+and lint presets.
 
-   - **Stable release** (`latest` dist-tag):
+## Consume from the registry
 
-     ```bash
-     pnpm publish
-     ```
+Pin the approved version in the consuming project. This example matches the
+source manifest.
 
-   The kit has its own lockfile and is not a root workspace member. Use
-   `--ignore-workspace` so installation follows that committed lockfile.
-   `pnpm publish` runs `prepublishOnly` → `pnpm test && pnpm build`, then uploads;
-   the build checks tokens, compiles TypeScript, and copies CSS and lint presets.
-   Before publishing, verify that `publishConfig.access` remains `public`;
-   `restricted` no longer matches the package's irreversible visibility or its
-   cross-repository distribution contract.
+```sh
+pnpm add --save-exact @willyu1007/web-workbench@0.28.0-zinc.55
+```
 
-4. **New versions**: bump `version` in `package.json`, then run `pnpm publish`
-   with the same dist-tag as step 3 (`pnpm publish --tag zinc` for prerelease
-   `zinc` versions, or `pnpm publish` for stable releases).
-
-## Consume from the registry (The-Education and any other project)
-
-1. **Auth + scope** — GitHub Packages still requires authenticated downloads
-   for public npm packages. Each consuming repo needs an `.npmrc` (the auth
-   line can live in the global `~/.npmrc` instead, so no token is committed):
-
-   ```
-   @willyu1007:registry=https://npm.pkg.github.com
-   ```
-
-   In GitHub Actions, use that repository's own `GITHUB_TOKEN` with
-   `packages: read`; do not share a cross-repository PAT merely to read this
-   public package.
-
-2. **Add the dependency**:
-
-   ```bash
-   pnpm add @willyu1007/web-workbench@^0.7.0
-   ```
-
-3. **Import styles once** at the app root and use the components:
-
-   ```ts
-   import "@willyu1007/web-workbench/styles/index.css";
-   import { InsightCard, type InsightModel } from "@willyu1007/web-workbench/insight";
-   ```
-
-   Prefer grouped entries for new code: `primitives`, `shell`, `feedback`, `list`,
-   `insight`, `settings`, `hub`, `queue`, `record`, and `entry`. The root entry remains
-   available only as a legacy compatibility barrel.
-
-4. **Remove obsolete local-link configuration** after switching to a registry release.
-   Remove `turbopack.root` / `outputFileTracingRoot` overrides in `next.config.mjs`
-   and `preserveSymlinks` in `tsconfig.json` only when they existed solely for that link.
-   The registry package lives under `node_modules`; its `react`/`next` peers resolve
-   to the app's own copies.
+Follow the [installation guide](./README.md#install) for styles, fonts and
+grouped imports. Remove `transpilePackages`, `turbopack.root`,
+`outputFileTracingRoot` or `preserveSymlinks` overrides only if they were
+introduced solely for a former local link. The registry package resolves
+React and Next.js peers from the host.
 
 ## Local development
 
 Use a published release for consumer development, with one UI-kit version per
 consumer repository. An unpinned cross-repository `file:` or `link:` dependency is
 unsupported. Any local dependency requires an exact upstream revision, logical
-source-hash pin evidence, and a consumer CI verifier; it is not release evidence
-by itself. Follow the repository's
+source-hash pin evidence, and a consumer CI verifier. Use published artifacts for release evidence. Follow the repository's
 [Contract distribution](https://github.com/willyu1007/My-Workflow-Base/blob/main/docs/context/ecosystem/contract-distribution.md)
-rules rather than adding consumer-specific source or runtime forks.
+rules and keep application-specific adapters in the consumer.

@@ -8,42 +8,30 @@ pnpm --dir templates/web-workbench install --ignore-workspace --frozen-lockfile
 pnpm verify:workflow-contracts
 ```
 
-The command runs production type checks, canonical reference and consumer
-boundaries, the core tests, current source identity, schema compilation/reference
-resolution, and UI token consistency. The Workbench has a separate lockfile.
+The Workbench has its own lockfile. `pnpm test` runs the four test commands below. `pnpm verify:workflow-contracts` also runs type checks, canonical reference lint, consumer boundaries, source identity and UI token checks.
 
-The permanent behavioral core is intentionally bounded:
+| Command | Coverage |
+| --- | --- |
+| `pnpm test:runtime` | Host registration, trusted dispatch and command boundaries |
+| `pnpm test:scenario` | Starter handoff and Owner API replay |
+| `pnpm test:conformance` | Published schema compilation, behavior samples, distribution and fresh Starter |
+| `pnpm test:workbench` | [Component behavior, keyboard and focus](templates/web-workbench/TESTING.md) |
 
 | IDs | Guarantee | Location |
 | --- | --- | --- |
 | BA-01–07 | Module registration/dispatch and one refs-only command rejection boundary | `templates/host-runtime/packages/workflow-runtime/src/validation/` |
-| BA-08–16 | Selected envelope, binding, subject-context and presentation samples | `conformance/tests/` |
-| BA-17–27 | Selected binding recovery and protected-interaction compositions | `conformance/tests/` |
+| BA-08–20 | Invocation, binding, subject context, safe presentation and action recovery | [Scenario contracts](conformance/tests/scenario-contracts.test.mjs) |
+| BA-21–27 | Protected preparation, commit, lease and current authority | [Protected interaction](conformance/tests/scenario-protected-interaction.test.mjs) |
 | BA-28–29 | Starter handoff and idempotent Owner API | `templates/scenario-module/tests/` |
 | BA-30–36 | Required form, failed save, focus, row selection and keyboard interaction | `templates/web-workbench/tests/` |
 | BA-37–40 | Immutable distribution identity, fresh Starter startup and a scenario fork rejection | `conformance/tests/` and `conformance/scripts/check-consumer-boundaries.test.mjs` |
 | BA-41–43 | Controlled selection-pane keyboard/focus recovery and a cross-year seven-day editable table | `templates/web-workbench/tests/` |
+| BA-44–46 | Installed CI command, logical path identity and truncated Git input | [Lock](conformance/tests/verify-integration-lock.test.mjs) and [source](conformance/tests/workflow-contract-source.test.mjs) |
 
-Each test uses one selected input or a bounded continuous interaction. Adding a
-loop, fixture replay or parameter matrix changes the actual execution population
-and must be justified as additional permanent coverage. New work may use temporary
-verification without automatically retaining every check as a regression test.
+## Reading results
 
-Schema/codec tests prove shape and composition only. They do not prove detached
-signature verification, current-time expiry in a deployed Owner, actual rendering
-or absence of database writes. Actual Host/scenario persistence and authority
-belong in those repositories' cores. The fresh Starter test removes this
-worktree's old output, packs the production packages through prepack, extracts
-their tarballs into an isolated consumer and starts the package through exports.
+Each permanent case protects a distinct boundary. Keep inputs explicit and justify new matrices or fixture replays. The Workbench also exercises both switchers, the mobile drawer and Toast actions, so the highest BA identifier is not a case count. Report actual discovery, passes, failures, skips and time per runner. Keep installation time and static artifact checks separate.
 
-Exhaustive field/error/state matrices, compile-only positive/negative fixture
-matrices, source-string checks for transient tokens and documentation alignment,
-starter PG integration, and minor UI branches have been retired. This is an
-explicit reduction in automatic coverage, including the dedicated token
-snapshot/log source scan. The core does not claim all-schema-field parity, every
-protocol branch, every component behavior, or production readiness. Published
-JSON examples and production validators remain available.
+[Schema compilation](conformance/scripts/check-federation-schemas.mjs) resolves all published references. The selected cases check schema and codec behavior separately. A structurally valid request can still fail semantic validation. Detached signatures, production expiry decisions, persistence and authorization require checks by the consuming owners.
 
-Do not move retired matrices into another verify, nightly or manual command.
-Report discovery, actual inputs, unexpected skips, environment preparation and
-wall-clock cost separately from static artifact integrity.
+The [Starter test](conformance/tests/cli-entrypoints.test.mjs) clears old Starter output in this checkout, packs fresh packages, extracts them into an isolated consumer and starts via package exports. Avoid running it alongside builds of the same workspace. Retired exhaustive suites stay out of verification, nightly and manual commands.

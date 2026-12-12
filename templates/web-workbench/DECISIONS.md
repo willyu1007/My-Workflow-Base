@@ -7,8 +7,8 @@ undocumented deviation is treated as drift and repaired; a documented one is a
 decision and holds.
 
 **Reference authority.** The morethan Claude Design export
-(`colors_and_type.css`), adjudicated in My-Chat
-`dev-docs/active/ui-visual-system/artifacts/phase-0/01-authority-and-values.md`.
+(`colors_and_type.css`) informed the values in My-Chat's `ui/tokens/base.json`.
+The decision history is in My-Chat's `dev-docs/archive/ui-visual-system/summary.md`.
 Brand disputes settle by `morethan_UI_guidelines.pdf` v1.1. Cross-repo rule:
 same-named roles carry the same value in every repo unless a D-entry here or in
 the consumer's token meta says otherwise.

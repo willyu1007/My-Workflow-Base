@@ -4,7 +4,7 @@ import { IdentitySwitcher } from "../src/components/identity-switcher.js";
 import { ScenarioSwitcher } from "../src/components/scenario-switcher.js";
 import { Sidebar } from "../src/components/sidebar.js";
 import { SWITCHER_HIGHLIGHT_MS } from "../src/components/switcher-highlight.js";
-import type { ShellNav } from "../src/contracts/shell-nav.js";
+import type { ScenarioConfig, ShellNav } from "../src/contracts/shell-nav.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -39,6 +39,7 @@ it.each(["scenario", "identity"])("keeps %s keyboard focus and document listener
   expect(screen.queryByRole("menu")).toBeNull();
   fireEvent.keyDown(trigger, { key: "Home" });
   fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("menu")).toBeNull();
   expect(document.activeElement).toBe(trigger);
   fireEvent.click(trigger);
   unmount();
@@ -51,129 +52,52 @@ it.each(["scenario", "identity"])("keeps %s keyboard focus and document listener
   expect(onSwitch).not.toHaveBeenCalled();
 });
 
+const one = [{ key: "current", name: "场景甲", mark: "甲" }];
+const both = [...one, { key: "other", name: "场景乙", mark: "乙" }];
+
+function scenario(registered: ScenarioConfig["registered"], onSwitch = vi.fn(), highlight = false): ScenarioConfig {
+  return { current: "current", registered, onSwitch, highlight };
+}
+
 describe("ScenarioSwitcher", () => {
-  it("collapses to a static breadcrumb root with no button or highlight when only one scenario is registered", () => {
+  it("selects another scenario from the keyboard-opened menu", () => {
     const onSwitch = vi.fn();
-    const { container } = render(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [{ key: "nurture", name: "托育", mark: "育" }],
-          onSwitch,
-          highlight: true,
-        }}
-      />,
-    );
-    expect(screen.getByText("托育")).toBeTruthy();
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(container.querySelector(".wb-scenario__static")).toBeTruthy();
-    expect(container.querySelector("[data-wb-highlight='true']")).toBeNull();
-  });
-
-  it("renders a dropdown menu, supports keyboard navigation, and restores focus on Escape", () => {
-    const onSwitch = vi.fn();
-    render(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [
-            { key: "nurture", name: "托育", mark: "育" },
-            { key: "platform", name: "平台管理", mark: "管" },
-          ],
-          onSwitch,
-        }}
-      />,
-    );
-    const trigger = screen.getByRole("button", { name: "托育" });
+    render(<ScenarioSwitcher scenario={scenario(both, onSwitch)} />);
+    const trigger = screen.getByRole("button", { name: "场景甲" });
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
-
     const items = screen.getAllByRole("menuitem");
     expect(items).toHaveLength(2);
     expect(document.activeElement).toBe(items[0]);
-
     fireEvent.keyDown(document, { key: "ArrowDown" });
     expect(document.activeElement).toBe(items[1]);
-
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("menu")).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole("menuitem", { name: /平台管理/ }));
-    expect(onSwitch).toHaveBeenCalledWith("platform");
+    fireEvent.click(screen.getByRole("menuitem", { name: /场景乙/ }));
+    expect(onSwitch).toHaveBeenCalledWith("other");
   });
 
-  it("triggers a one-shot 2s highlight fade-out, clears early on pointerdown, and supports async hydration", () => {
+  it("changes from a static breadcrumb to a switcher and highlights only once", () => {
     vi.useFakeTimers();
     const onSwitch = vi.fn();
-    const { rerender } = render(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [{ key: "nurture", name: "托育", mark: "育" }],
-          onSwitch,
-          highlight: true,
-        }}
-      />,
-    );
+    const { container, rerender } = render(<ScenarioSwitcher scenario={scenario(one, onSwitch, true)} />);
+    expect(screen.getByText("场景甲")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector(".wb-scenario__static")).toBeTruthy();
+    expect(container.querySelector("[data-wb-highlight='true']")).toBeNull();
 
-    // Async switcher fetch resolves with 2 registered scenarios while highlight is still true.
-    rerender(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [
-            { key: "nurture", name: "托育", mark: "育" },
-            { key: "platform", name: "平台管理", mark: "管" },
-          ],
-          onSwitch,
-          highlight: true,
-        }}
-      />,
-    );
-    const trigger = screen.getByRole("button", { name: "托育" });
+    rerender(<ScenarioSwitcher scenario={scenario(both, onSwitch, true)} />);
+    const trigger = screen.getByRole("button", { name: "场景甲" });
     expect(trigger.dataset.wbHighlight).toBe("true");
     expect(trigger.className).toContain("wb-switcher--highlight");
 
-    act(() => {
-      vi.advanceTimersByTime(SWITCHER_HIGHLIGHT_MS);
-    });
+    act(() => { vi.advanceTimersByTime(SWITCHER_HIGHLIGHT_MS); });
     expect(trigger.dataset.wbHighlight).toBeUndefined();
-
-    // Re-rendering with highlight still true must not replay the highlight.
-    rerender(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [
-            { key: "nurture", name: "托育", mark: "育" },
-            { key: "platform", name: "平台管理", mark: "管" },
-          ],
-          onSwitch,
-          highlight: true,
-        }}
-      />,
-    );
+    rerender(<ScenarioSwitcher scenario={scenario(both, onSwitch, true)} />);
     expect(trigger.dataset.wbHighlight).toBeUndefined();
   });
 
   it("dismisses highlight immediately on early pointerdown", () => {
     vi.useFakeTimers();
-    render(
-      <ScenarioSwitcher
-        scenario={{
-          current: "nurture",
-          registered: [
-            { key: "nurture", name: "托育", mark: "育" },
-            { key: "platform", name: "平台管理", mark: "管" },
-          ],
-          onSwitch: vi.fn(),
-          highlight: true,
-        }}
-      />,
-    );
-    const trigger = screen.getByRole("button", { name: "托育" });
+    render(<ScenarioSwitcher scenario={scenario(both, vi.fn(), true)} />);
+    const trigger = screen.getByRole("button", { name: "场景甲" });
     expect(trigger.dataset.wbHighlight).toBe("true");
     fireEvent.pointerDown(trigger);
     expect(trigger.dataset.wbHighlight).toBeUndefined();
@@ -225,58 +149,28 @@ describe("IdentitySwitcher", () => {
 });
 
 describe("Sidebar mobile scenario switcher", () => {
-  const baseNav: ShellNav = {
-    scenario: {
-      current: "nurture",
-      registered: [
-        { key: "nurture", name: "托育", mark: "育" },
-        { key: "platform", name: "平台管理", mark: "管" },
-      ],
-      onSwitch: vi.fn(),
-    },
-    groups: [{ label: "业务", items: [{ href: "/a", label: "概览" }] }],
-    sections: [],
-  };
+  function openDrawer(config: ScenarioConfig) {
+    const onClose = vi.fn();
+    const nav: ShellNav = {
+      scenario: config,
+      groups: [{ label: "业务", items: [{ href: "/a", label: "概览" }] }],
+      sections: [],
+    };
+    render(<Sidebar open mobile expanded onToggleExpand={vi.fn()} onClose={onClose} nav={nav} accountName="示例账号" />);
+    return onClose;
+  }
 
   it("renders a compact scenario switcher inside the mobile drawer when multiple scenarios exist", () => {
     const onSwitch = vi.fn();
-    const onClose = vi.fn();
-    render(
-      <Sidebar
-        open
-        mobile
-        expanded
-        onToggleExpand={vi.fn()}
-        onClose={onClose}
-        nav={{ ...baseNav, scenario: { ...baseNav.scenario, onSwitch } }}
-        accountName="王园长"
-      />,
-    );
+    const onClose = openDrawer(scenario(both, onSwitch));
     expect(screen.getByRole("group", { name: "切换工作台" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /平台管理/ }));
+    fireEvent.click(screen.getByRole("button", { name: /场景乙/ }));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onSwitch).toHaveBeenCalledWith("platform");
+    expect(onSwitch).toHaveBeenCalledWith("other");
   });
 
   it("omits the mobile drawer scenario switcher when only one scenario is registered", () => {
-    render(
-      <Sidebar
-        open
-        mobile
-        expanded
-        onToggleExpand={vi.fn()}
-        onClose={vi.fn()}
-        nav={{
-          ...baseNav,
-          scenario: {
-            current: "nurture",
-            registered: [{ key: "nurture", name: "托育", mark: "育" }],
-            onSwitch: vi.fn(),
-          },
-        }}
-        accountName="王园长"
-      />,
-    );
+    openDrawer(scenario(one));
     expect(screen.queryByRole("group", { name: "切换工作台" })).toBeNull();
   });
 });

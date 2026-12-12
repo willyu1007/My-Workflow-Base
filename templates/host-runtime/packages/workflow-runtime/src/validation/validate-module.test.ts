@@ -1,17 +1,12 @@
 import type {
-ChatWorkflowAdapter,
-ScenarioManifest,
-ScenarioManifestV2,
-WorkflowHostValidationSnapshot,
-WorkflowRuntimePort,
-WorkflowScenarioModule
+  ScenarioManifest,
+  ScenarioManifestV2,
+  WorkflowHostValidationSnapshot,
+  WorkflowScenarioModule,
 } from "@host/workflow-contracts";
-import { describe,expect,it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { loadWorkflowRegistry } from "../registry/loader.js";
-import {
-dispatchTrustedScenarioInvocation,
-resolveStepHandler,
-} from "../registry/resolve-binding.js";
+import { dispatchTrustedScenarioInvocation, resolveStepHandler } from "../registry/resolve-binding.js";
 import { validateWorkflowModule } from "./validate-module.js";
 
 const hostSnapshot: WorkflowHostValidationSnapshot = {
@@ -145,88 +140,10 @@ const manifest: ScenarioManifest = {
   },
 };
 
-const chatAdapter: ChatWorkflowAdapter = {
-  recommend: async () => [],
-  start_run: async () => ({
-    ok: true,
-    data: {
-      run_id: "run-1",
-      scenario_key: "example",
-      capability_key: "example_capability",
-      entrypoint_key: "authoring",
-      workflow_version_id: "workflow-version-1",
-      status: "queued",
-      aggregate_version: 1,
-    },
-    canonical_refs: [],
-    aggregate_versions: {},
-    action_availability: [],
-    outbox_event_ids: [],
-  }),
-  execute_strong_confirmed_action: async () => ({
-    ok: true,
-    data: {
-      run_id: "run-1",
-      scenario_key: "example",
-      capability_key: "example_capability",
-      entrypoint_key: "authoring",
-      workflow_version_id: "workflow-version-1",
-      status: "running",
-      aggregate_version: 2,
-    },
-    canonical_refs: [],
-    aggregate_versions: {},
-    action_availability: [],
-    outbox_event_ids: [],
-  }),
-  summarize_dashboard: async () => ({
-    safe_title: "Example",
-    safe_summary: "No active runs.",
-    run_refs: [],
-    action_availability: [],
-  }),
-};
-
-const workerRuntime: WorkflowRuntimePort = {
-  claim_step: async () => ({
-    run_id: "run-1",
-    step_id: "step-1",
-    step_key: "collect_context",
-    claim_token: "claim-1",
-    aggregate_version: 1,
-    expires_at: "2026-05-27T00:00:00.000Z",
-  }),
-  complete_step: async () => ({
-    ok: true,
-    data: {
-      completion_contract_version: 1,
-      run_id: "run-1",
-      step_id: "step-1",
-      status: "completed",
-      aggregate_version: 2,
-      output_refs: [],
-      materialized_handoffs: [],
-    },
-    canonical_refs: [],
-    aggregate_versions: {},
-    action_availability: [],
-    outbox_event_ids: [],
-  }),
-  fail_step: async () => ({
-    ok: true,
-    data: {
-      run_id: "run-1",
-      step_id: "step-1",
-      status: "failed",
-      aggregate_version: 2,
-      output_refs: [],
-    },
-    canonical_refs: [],
-    aggregate_versions: {},
-    action_availability: [],
-    outbox_event_ids: [],
-  }),
-};
+// Registration checks require the ports to exist. Only the selected handler may execute.
+function unexpectedCall(): never {
+  throw new Error("Unexpected adapter or presenter call during module validation");
+}
 
 function createScenarioModule(): WorkflowScenarioModule {
   return {
@@ -239,133 +156,41 @@ function createScenarioModule(): WorkflowScenarioModule {
     },
     actions: {},
     adapters: {
-      chat_workflow_control: chatAdapter,
+      chat_workflow_control: {
+        recommend: unexpectedCall,
+        start_run: unexpectedCall,
+        execute_strong_confirmed_action: unexpectedCall,
+        summarize_dashboard: unexpectedCall,
+      },
       web_run_workbench: {
-        get_run_detail: async () => ({
-          run: {
-            run_id: "run-1",
-            scenario_key: "example",
-            capability_key: "example_capability",
-            entrypoint_key: "authoring",
-            workflow_version_id: "workflow-version-1",
-            status: "running",
-            aggregate_version: 1,
-          },
-          artifacts: [],
-          action_availability: [],
-        }),
-        execute_action: async (input) => ({
-          target: input.target_ref,
-          affected_refs: [],
-          action_availability: [],
-        }),
-        get_artifact_preview: async () => ({
-          artifact_id: "artifact-1",
-          run_id: "run-1",
-          artifact_type: "example_summary",
-          exposure_level: "L1",
-          safe_title: "Example artifact",
-          safe_summary: "Example summary",
-          aggregate_version: 1,
-        }),
-        create_handoff: async (input) => ({
-          handoff_id: "handoff-1",
-          handoff_type: input.handoff_type,
-          status: "requested",
-          source_refs: input.source_refs,
-          downstream_refs: [],
-          aggregate_version: 1,
-        }),
+        get_run_detail: unexpectedCall,
+        execute_action: unexpectedCall,
+        get_artifact_preview: unexpectedCall,
+        create_handoff: unexpectedCall,
       },
       mobile_dashboard: {
-        list_cards: async () => [],
-        get_run_summary: async () => ({
-          run: {
-            run_id: "run-1",
-            scenario_key: "example",
-            capability_key: "example_capability",
-            entrypoint_key: "authoring",
-            workflow_version_id: "workflow-version-1",
-            status: "running",
-            aggregate_version: 1,
-          },
-          cards: [],
-          action_availability: [],
-        }),
-        execute_action: async (input) => ({
-          target: input.target_ref,
-          affected_refs: [],
-          action_availability: [],
-        }),
+        list_cards: unexpectedCall,
+        get_run_summary: unexpectedCall,
+        execute_action: unexpectedCall,
       },
       admin_operator: {
-        validate_module: async () => ({ scenario_key: "example", status: "valid" }),
-        publish_version: async () => ({ scenario_key: "example", status: "published" }),
-        disable_capability: async () => ({
-          scenario_key: "example",
-          capability_key: "example_capability",
-          status: "disabled",
-        }),
-        get_evidence: async () => ({
-          evidence_refs: [],
-          safe_summary: "No evidence.",
-        }),
+        validate_module: unexpectedCall,
+        publish_version: unexpectedCall,
+        disable_capability: unexpectedCall,
+        get_evidence: unexpectedCall,
       },
-      worker_runtime: workerRuntime,
+      worker_runtime: {
+        claim_step: unexpectedCall,
+        complete_step: unexpectedCall,
+        fail_step: unexpectedCall,
+      },
     },
     presenters: {
-      chat_dashboard_summary: async () => ({
-        safe_title: "Example",
-        safe_summary: "No active runs.",
-        run_refs: [],
-        action_availability: [],
-      }),
-      dashboard_card: async () => ({
-        run_id: "run-1",
-        scenario_key: "example",
-        capability_key: "example_capability",
-        entrypoint_key: "authoring",
-        title: "Example run",
-        status: "running",
-        requires_attention: false,
-        action_availability: [],
-        aggregate_version: 1,
-      }),
-      artifact_preview: async () => ({
-        artifact_id: "artifact-1",
-        run_id: "run-1",
-        artifact_type: "example_summary",
-        exposure_level: "L1",
-        safe_title: "Example artifact",
-        safe_summary: "Example summary",
-        aggregate_version: 1,
-      }),
-      mobile_summary: async () => ({
-        run: {
-          run_id: "run-1",
-          scenario_key: "example",
-          capability_key: "example_capability",
-          entrypoint_key: "authoring",
-          workflow_version_id: "workflow-version-1",
-          status: "running",
-          aggregate_version: 1,
-        },
-        cards: [],
-        action_availability: [],
-      }),
-      web_run_workbench: async () => ({
-        run: {
-          run_id: "run-1",
-          scenario_key: "example",
-          capability_key: "example_capability",
-          entrypoint_key: "authoring",
-          workflow_version_id: "workflow-version-1",
-          status: "running",
-          aggregate_version: 1,
-        },
-        artifacts: [],
-        action_availability: [],
-      }),
+      chat_dashboard_summary: unexpectedCall,
+      dashboard_card: unexpectedCall,
+      artifact_preview: unexpectedCall,
+      mobile_summary: unexpectedCall,
+      web_run_workbench: unexpectedCall,
     },
     policies: {},
     trusted_invocation_handlers: {},
@@ -373,11 +198,12 @@ function createScenarioModule(): WorkflowScenarioModule {
   };
 }
 
-function createFederatedScenarioModule(): WorkflowScenarioModule {
+function createScenarioContractModule(): WorkflowScenarioModule {
   const module = createScenarioModule();
-  module.manifest = {
+  const manifest: ScenarioManifestV2 = {
     ...module.manifest,
     manifest_version: 2,
+    allowed_user_classes: ["admin"],
     contract: {
       base_contract_version: "1.0.0",
       host_sdk_version: "1.0.0",
@@ -412,13 +238,6 @@ function createFederatedScenarioModule(): WorkflowScenarioModule {
       })),
     })),
   };
-  return module;
-}
-
-function createScenarioContractModule(): WorkflowScenarioModule {
-  const module = createFederatedScenarioModule();
-  const manifest = module.manifest as ScenarioManifestV2;
-  manifest.allowed_user_classes = ["admin"];
   manifest.scenario_contracts = {
     scenario_contracts_version: 1,
     source_dependencies: [
@@ -499,7 +318,7 @@ function createScenarioContractModule(): WorkflowScenarioModule {
       async () => ({ operation_key: operation.operation_key }),
     ]),
   );
-  return module;
+  return { ...module, manifest };
 }
 
 function createScenarioContractHostSnapshot(
@@ -552,6 +371,8 @@ describe("workflow module validation and loading", () => {
       activation_target: "dev",
     });
 
+    expect(originalReport.passed).toBe(true);
+    expect(changedReport.passed).toBe(true);
     expect(changedReport.contract_hash).not.toBe(originalReport.contract_hash);
   });
 

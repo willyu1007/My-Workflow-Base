@@ -1,34 +1,22 @@
-# Workbench core tests
+# Workbench tests
 
-Install with `pnpm install --ignore-workspace --frozen-lockfile`: this package has
-its own lockfile and is not a root workspace member. Run `pnpm test` here, or run
-`pnpm verify:workflow-contracts` at the repository root for the complete core and
-production artifact verification. CI installs both dependency populations first.
+Run from `templates/web-workbench` in the source checkout. The package has a separate lockfile.
 
-The permanent component core contains these independent interactions:
+```sh
+pnpm install --ignore-workspace --frozen-lockfile
+pnpm test
+pnpm typecheck
+pnpm tokens:check
+```
 
-- BA-30: an empty required form cannot submit and explains the missing values.
-- BA-31: one valid form submits the consumer values.
-- BA-32: a failed Settings save keeps its edited draft and dirty state.
-- BA-33: opening a Drawer receives focus; closing restores the opening control.
-- BA-34: Escape dismisses a nested Dialog without closing its parent Drawer.
-- BA-35: the second Queue row opens that row's details.
-- BA-36: arrow keys and Enter select the intended Select option.
-- BA-41: a selection pane skips disabled options, keeps focus separate from the
-  controlled value, and activates a choice with Enter/Space.
-- BA-42: one seven-day cross-year table retains merged cells, native editing and
-  disabled navigation.
-- BA-43: disabling or removing the focused choice restores focus within the pane
-  without submitting a value.
+From the repository root, `pnpm test:workbench` runs the component suite and `pnpm verify:workflow-contracts` includes it in the full checks. The package's `prepublishOnly` runs tests before the build.
 
-These tests use jsdom and import current `src/`, so no previous build is tested.
-Native dialog methods are stubbed because jsdom does not implement their focus
-lifecycle. They do not establish real-browser layout, top-layer behavior or
-physical-device accessibility. Consumer checks are still needed when those change.
+| Group | What must keep working |
+| --- | --- |
+| BA-30–32 | Empty required fields prevent submission, a valid form passes the entered values and a failed settings save preserves edits and dirty state. |
+| BA-33–36 | A Drawer takes and restores focus, Escape closes only its nested Dialog, a Queue row opens its own details, and the Select keyboard and listbox stay linked. |
+| BA-41–43 | Controlled selection skips disabled choices, recovers focus without changing the value and activates on Enter or Space. A cross-year week keeps spans, editors and navigation. |
+| Switchers and Sidebar | Scenario and identity menus manage focus and release listeners. Registration changes, highlight expiry, pointer dismissal, switching and the mobile drawer have distinct checks. |
+| Toast | The error action is reachable and invokes the callback. Parsed stylesheet declarations preserve the palette and action treatment. |
 
-Toast, list/filter/count outside the selection pane, small layout/copy, exhaustive constraints, error timing
-and additional overlay variants are no longer permanent regression coverage.
-Their old matrices and helpers were removed, rather than moved to another runner.
-The historical mutation campaign and old counts describe retired suites and are
-not current coverage claims. Production type checks and token generation checks
-remain separate. See [the repository policy](../../TESTING.md).
+Vitest imports `src/` directly. jsdom supplies the DOM, with dialog methods stubbed in the focus tests. Verify layout, top-layer ordering, real keyboard behavior and host integration separately in a browser. The published package contains built output and guides. Test sources stay in the repository.
