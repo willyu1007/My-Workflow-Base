@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { lstatSync, readFileSync, readdirSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { dirname, join, parse, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -212,8 +212,12 @@ function assertNoSymbolicLinkSegments(path) {
   return currentStat;
 }
 
+function normalizeText(source) {
+  return source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+}
+
 function normalizedSource(file, logicalRoot) {
-  let source = readFileSync(file, "utf8").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  let source = normalizeText(readFileSync(file, "utf8"));
   if (logicalRoot === "workflow-validator") {
     source = source.replace(
       /(\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s*)(["'])@(host|my-chat)\/workflow-contracts\2/g,
@@ -318,6 +322,36 @@ function assertExactKeys(value, keys, label) {
   }
 }
 
+// --batch headers are line-delimited; payloads are arbitrary bytes followed by one LF.
+export function parseBlobBatch(response, paths) {
+  let offset = 0;
+  const blobs = paths.map(path => {
+    const newline = response.indexOf(10, offset);
+    const header = newline < 0 ? "" : response.toString("latin1", offset, newline);
+    const match = /^[0-9a-f]{40} blob (0|[1-9][0-9]*)$/u.exec(header);
+    if (!match) throw new Error("missing or invalid Git blob for " + path);
+    const start = newline + 1;
+    const end = start + Number(match[1]);
+    if (!Number.isSafeInteger(end) || response[end] !== 10) {
+      throw new Error("truncated or invalid Git blob for " + path);
+    }
+    offset = end + 1;
+    return response.subarray(start, end);
+  });
+  if (offset !== response.length) throw new Error("unexpected trailing Git batch data");
+  return blobs;
+}
+
+export function readGitBlobs(revision, paths) {
+  const response = execFileSync("git", ["cat-file", "--batch", "-z"], {
+    cwd: repositoryRoot,
+    input: paths.map(path => revision + ":" + path + "\0").join(""),
+    // Preserve the previous execFileSync byte allowance per file, plus each header.
+    maxBuffer: paths.length * (1024 * 1024 + 128),
+  });
+  return parseBlobBatch(response, paths);
+}
+
 function assertLock(expected, actual, lockPath) {
   assertExactKeys(expected, [
     "schema_version", "algorithm", "normalization", "logical_roots", "source_hash",
@@ -352,35 +386,16 @@ function assertLock(expected, actual, lockPath) {
     ...actual.files.map((file) => file.path),
     ...actual.source_profiles.flatMap((profile) => profile.files.map((file) => file.path)),
   ]);
-  for (const path of lockedPaths) {
+  const sources = lockedPaths.map(path => {
     const { root, file } = resolveLogicalPath(path);
     const repositoryPath = `${root.repositoryRoot}/${path.slice(root.logicalRoot.length + 1)}`;
-    const committedSource = execFileSync(
-      "git",
-      ["show", `${expected.contract_source_revision}:${repositoryPath}`],
-      { cwd: repositoryRoot, encoding: "utf8" },
-    ).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-    const currentSource = readFileSync(file, "utf8")
-      .replace(/^\uFEFF/, "")
-      .replace(/\r\n?/g, "\n");
-    if (committedSource !== currentSource) {
-      throw new Error(
-        `workflow contract source revision does not contain current ${repositoryPath}: ${lockPath}`,
-      );
-    }
-  }
-  for (const repositoryPath of [
-    "conformance/scripts/compute-workflow-contract-source-hash.mjs",
-  ]) {
-    const committedSource = execFileSync(
-      "git",
-      ["show", `${expected.contract_source_revision}:${repositoryPath}`],
-      { cwd: repositoryRoot, encoding: "utf8" },
-    ).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-    const currentSource = readFileSync(join(repositoryRoot, repositoryPath), "utf8")
-      .replace(/^\uFEFF/, "")
-      .replace(/\r\n?/g, "\n");
-    if (committedSource !== currentSource) {
+    return { repositoryPath, file };
+  });
+  const script = "conformance/scripts/compute-workflow-contract-source-hash.mjs";
+  sources.push({ repositoryPath: script, file: join(repositoryRoot, script) });
+  const committed = readGitBlobs(expected.contract_source_revision, sources.map(source => source.repositoryPath));
+  for (const [index, { repositoryPath, file }] of sources.entries()) {
+    if (normalizeText(committed[index].toString("utf8")) !== normalizeText(readFileSync(file, "utf8"))) {
       throw new Error(
         `workflow contract source revision does not contain current ${repositoryPath}: ${lockPath}`,
       );
@@ -388,15 +403,17 @@ function assertLock(expected, actual, lockPath) {
   }
 }
 
-const manifest = computeManifest();
-const checkIndex = process.argv.indexOf("--check");
-if (checkIndex >= 0) {
-  const lockArgument = process.argv[checkIndex + 1];
-  if (!lockArgument) throw new Error("--check requires a lock-file path");
-  const lockPath = resolve(repositoryRoot, lockArgument);
-  const expected = JSON.parse(readFileSync(lockPath, "utf8"));
-  assertLock(expected, manifest, lockPath);
-  console.log(`workflow contract source lock ok: ${manifest.source_hash}`);
-} else {
-  console.log(JSON.stringify(manifest, null, 2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const manifest = computeManifest();
+  const checkIndex = process.argv.indexOf("--check");
+  if (checkIndex >= 0) {
+    const lockArgument = process.argv[checkIndex + 1];
+    if (!lockArgument) throw new Error("--check requires a lock-file path");
+    const lockPath = resolve(repositoryRoot, lockArgument);
+    const expected = JSON.parse(readFileSync(lockPath, "utf8"));
+    assertLock(expected, manifest, lockPath);
+    console.log(`workflow contract source lock ok: ${manifest.source_hash}`);
+  } else {
+    console.log(JSON.stringify(manifest, null, 2));
+  }
 }
