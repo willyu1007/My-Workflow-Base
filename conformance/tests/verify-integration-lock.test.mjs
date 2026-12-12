@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir,mkdtemp,rm,writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join,resolve } from "node:path";
 import test from "node:test";
@@ -85,3 +85,49 @@ test("BA-38 可变本地 package path 不能冒充已联合资格的 release", a
 });
 
 test("BA-37 不可变 commit 与实际 source identity 精确匹配的分发可通过", async () => { const value=await fixture(); try { await useGitPins(value); const result=run(value.lockPath); assert.equal(result.status,0,result.stderr); } finally { await rm(value.root,{recursive:true,force:true}); } });
+
+test("BA-44 generated CI verifies the scenario-specific lock through the installed command", async () => {
+  const value = await fixture();
+  try {
+    const target = join(value.root, "fresh");
+    const generator = join(verifier, "..", "generate-scenario-starter.mjs");
+    const generated = spawnSync(process.execPath, [
+      generator, "--target", target, "--scenario-key", "sample", "--package-name", "sample",
+    ], { encoding: "utf8" });
+    assert.equal(generated.status, 0, generated.stderr);
+    const workflow = await readFile(join(target, ".github/workflows/scenario-conformance.yml"), "utf8");
+    assert.match(workflow, /^\s*- run: pnpm verify:integration-lock\s*$/mu);
+    const lockPath = join(target, "integration-lock.sample.json");
+    const lock = JSON.parse(await readFile(lockPath, "utf8"));
+    assert.equal(lock.scenario_key, "sample");
+    // Supply local, pinned package fixtures in place of the scaffold's release placeholders.
+    for (const name of ["base_contract", "host_sdk", "scenario_artifact"]) {
+      const pin = value.lock[name];
+      lock[name] = { ...pin, artifact_path: resolve(value.root, pin.artifact_path) };
+    }
+    await writeFile(lockPath, JSON.stringify(lock));
+    const bin = join(target, "node_modules/.bin");
+    await mkdir(bin, { recursive: true });
+    await symlink(verifier, join(bin, "workflow-integration-lock"));
+    const result = spawnSync("pnpm", ["verify:integration-lock"], { cwd: target, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.match(result.stdout, /integration lock v3 verified/u);
+  } finally {
+    await rm(value.root, { recursive: true, force: true });
+  }
+});
+
+test("BA-45 a matching file cannot mask a missing logical path at the pinned revision", async () => {
+  const value = await fixture();
+  try {
+    await useGitPins(value);
+    // The existing index.js file must not match an absent index directory.
+    value.lock.host_sdk.logical_paths.push("index");
+    await writeFile(value.lockPath, JSON.stringify(value.lock));
+    const result = run(value.lockPath);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /host_sdk: .*index/u);
+  } finally {
+    await rm(value.root, { recursive: true, force: true });
+  }
+});

@@ -20,4 +20,4 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: node conformance/verify-integration-lock.mjs integration-lock.json
+      - run: pnpm verify:integration-lock

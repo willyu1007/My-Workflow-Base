@@ -13,10 +13,11 @@ const gitText = (repository, args) => execFileSync("git", ["-C", repository, ...
 const gitBytes = (repository, args) => execFileSync("git", ["-C", repository, ...args]);
 
 const assertLogicalPath = (value) => {
-  if (typeof value !== "string" || value.length === 0 || isAbsolute(value) || value.split(/[\\/]/u).includes("..")) {
+  const path = typeof value === "string" ? value.replaceAll("\\", "/") : "";
+  if (!path || path.includes("\0") || isAbsolute(path) || /^[A-Za-z]:\//u.test(path) || path.split("/").includes("..")) {
     throw new Error(`unsafe logical path: ${String(value)}`);
   }
-  return value.replaceAll("\\", "/").replace(/^\.\//u, "");
+  return path.replace(/^\.\//u, "") || ".";
 };
 
 export const INTEGRATION_SOURCE_HASH_ALGORITHM = "sha256-path-content-source-hash-normalized-v1";
@@ -46,24 +47,40 @@ const digest = (files) => {
 
 export const hashGitObject = (repository, revision, logicalPaths) => {
   const safePaths = logicalPaths.map(assertLogicalPath);
-  const output = gitText(repository, ["ls-tree", "-r", "--name-only", revision, "--", ...safePaths]);
-  const paths = output.length === 0 ? [] : output.split("\n").filter(Boolean);
-  if (paths.length === 0) throw new Error("logical paths resolve to no files at the pinned revision");
+  if (!safePaths.length) throw new Error("logical paths must name at least one file or directory");
+  const paths = gitBytes(repository, [
+    "--literal-pathspecs", "ls-tree", "-rz", "--name-only", revision, "--", ...safePaths,
+  ]).toString("utf8").split("\0").filter(Boolean);
+  // ls-tree silently ignores unmatched inputs. A sibling with the same prefix is not a descendant.
+  for (const path of safePaths) {
+    const directory = path.replace(/\/+$/u, "");
+    if (!paths.some(file => file === path || directory === "." || file.startsWith(directory + "/"))) {
+      throw new Error("logical path resolves to no files at the pinned revision: " + path);
+    }
+  }
   return digest(paths.map((path) => ({ path, content: gitBytes(repository, ["show", `${revision}:${path}`]) })));
 };
 
-const collectPackageFiles = async (root, logicalPath) => {
+const collectPackageFiles = async (root, logicalPath, parentChecked = false) => {
   const safePath = assertLogicalPath(logicalPath);
   const absolute = resolve(root, safePath);
   const rootPrefix = `${resolve(root)}${sep}`;
   if (absolute !== resolve(root) && !absolute.startsWith(rootPrefix)) throw new Error(`logical path escapes artifact: ${safePath}`);
+  // lstat checks only the last component. A declared nested path may cross a symlink above it.
+  if (!parentChecked) {
+    let parent = root;
+    for (const segment of safePath.split("/").slice(0, -1)) {
+      parent = resolve(parent, segment);
+      if ((await lstat(parent)).isSymbolicLink()) throw new Error("symlink is not a logical source: " + safePath);
+    }
+  }
   const metadata = await lstat(absolute);
   if (metadata.isSymbolicLink()) throw new Error(`symlink is not a logical source: ${safePath}`);
   if (metadata.isFile()) return [{ path: safePath, content: await readFile(absolute) }];
   if (!metadata.isDirectory()) throw new Error(`unsupported logical source: ${safePath}`);
   const files = [];
   for (const entry of (await readdir(absolute, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-    files.push(...await collectPackageFiles(root, `${safePath}/${entry.name}`));
+    files.push(...await collectPackageFiles(root, `${safePath}/${entry.name}`, true));
   }
   return files;
 };
@@ -71,7 +88,11 @@ const collectPackageFiles = async (root, logicalPath) => {
 export const hashPackageArtifact = async (artifactPath, logicalPaths) => {
   const root = resolve(artifactPath);
   const files = [];
-  for (const logicalPath of logicalPaths) files.push(...await collectPackageFiles(root, logicalPath));
+  for (const logicalPath of logicalPaths) {
+    const sources = await collectPackageFiles(root, logicalPath);
+    if (!sources.length) throw new Error("logical path resolves to no package files: " + logicalPath);
+    files.push(...sources);
+  }
   if (files.length === 0) throw new Error("logical paths resolve to no package files");
   return digest([...new Map(files.map((file) => [file.path, file])).values()]);
 };
