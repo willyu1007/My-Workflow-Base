@@ -57,6 +57,7 @@ export function AppShell({
   onSignOut,
   onSearch,
   topbarActions,
+  topbarTrailing,
   midRail,
   midRailLabel = "列表栏",
   midRailReady = true,
@@ -75,8 +76,10 @@ export function AppShell({
   readonly signOutHref?: string;
   readonly onSignOut?: () => void;
   readonly onSearch?: () => void;
-  /** Optional right-aligned topbar utility controls (e.g. search field, assistant, notifications). */
+  /** Optional right-aligned topbar utility controls paired with search (e.g. assistant trigger). */
   readonly topbarActions?: ReactNode;
+  /** Optional standalone trailing topbar utility control rendered between search and IdentitySwitcher (e.g. notifications). */
+  readonly topbarTrailing?: ReactNode;
   /** Optional 228px middle selection column rendered between left nav and main workspace. */
   readonly midRail?: ReactNode;
   /** Accessible label for the middle rail and its narrow-viewport drawer trigger. */
@@ -395,6 +398,7 @@ export function AppShell({
                 )}
               </>
             )}
+            {topbarTrailing && <div className="wb-topbar__trailing">{topbarTrailing}</div>}
             {nav.identity && <IdentitySwitcher identity={nav.identity} />}
           </header>
           <main className="wb-content wb-calm-scroll">{children}</main>

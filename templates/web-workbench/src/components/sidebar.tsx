@@ -13,7 +13,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import type { NavGroupDef, NavItemDef, ShellNav } from "../contracts/shell-nav.js";
 import { AccountMenu, type AccountMenuItem } from "./account-menu.js";
-import { IconCheck, IconChevronDown, IconGrid, IconHome, IconPlus, IconSidebar, IconX } from "./icons.js";
+import { IconCheck, IconChevronDown, IconGrid, IconHome, IconPin, IconPlus, IconSidebar, IconX } from "./icons.js";
 import { Link, usePathname } from "./nav.js";
 import { getVisibleTabbables, useModalInert } from "./overlay.js";
 import { SidebarCreate } from "./sidebar-create.js";
@@ -37,6 +37,40 @@ function isPlainLocalNavigation(event: ReactMouseEvent<HTMLAnchorElement>): stri
   } catch {
     return null;
   }
+}
+
+function loadList(key: string): readonly string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const entry of parsed) {
+      if (typeof entry === "string" && entry.length > 0 && !seen.has(entry)) {
+        seen.add(entry);
+        result.push(entry);
+      }
+    }
+    return result;
+  } catch {
+    return [];
+  }
+}
+
+function saveList(key: string, values: readonly string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(values));
+  } catch {
+    /* storage unavailable — best-effort persistence */
+  }
+}
+
+function itemPinKey(item: NavItemDef): string {
+  return item.pinKey ?? item.href;
 }
 
 function loadSet(key: string): ReadonlySet<string> {
@@ -138,6 +172,7 @@ export function Sidebar({
   const pathname = usePathname();
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
   const [lastByGroup, setLastByGroup] = useState<Readonly<Record<string, string>>>({});
+  const [pinnedKeys, setPinnedKeys] = useState<readonly string[]>([]);
   const [openFlyout, setOpenFlyout] = useState<{ key: string; top: number; left: number } | null>(null);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const railRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -362,6 +397,25 @@ export function Sidebar({
     }
   }, [nav.groups, pathname]);
 
+  const pinningKey = nav.pinning?.storageKey ?? null;
+
+  useEffect(() => {
+    if (!pinningKey) {
+      setPinnedKeys([]);
+      return;
+    }
+    setPinnedKeys(loadList(pinningKey));
+  }, [pinningKey]);
+
+  function togglePin(key: string): void {
+    if (!pinningKey) return;
+    setPinnedKeys((prev) => {
+      const next = prev.includes(key) ? prev.filter((entry) => entry !== key) : [...prev, key];
+      saveList(pinningKey, next);
+      return next;
+    });
+  }
+
   function toggleGroup(key: string): void {
     setCollapsedGroups((prev) => {
       const next = new Set(prev);
@@ -400,7 +454,14 @@ export function Sidebar({
     return <span className="wb-nav__icon">{showIcons && item.icon ? item.icon : null}</span>;
   }
 
-  function renderItem(item: NavItemDef, showIcons: boolean, inFlyout = false): React.ReactElement {
+  const pinnedSet = new Set(pinnedKeys);
+
+  function renderItem(
+    item: NavItemDef,
+    showIcons: boolean,
+    inFlyout = false,
+    options?: { readonly inPinned?: boolean; readonly suppressAriaCurrent?: boolean },
+  ): React.ReactElement {
     const active = isItemActive(item, pathname);
     const count = item.badgeKey ? (badges[item.badgeKey] ?? 0) : 0;
 
@@ -414,9 +475,15 @@ export function Sidebar({
       );
     }
     const pending = !active && pendingHref === item.href;
-    return (
+    const pinId = itemPinKey(item);
+    const pinnable = Boolean(pinningKey && !inFlyout);
+    const isPinned = pinnable && pinnedSet.has(pinId);
+    const inPinned = options?.inPinned === true;
+    const ariaCurrent = active && !options?.suppressAriaCurrent ? "page" : undefined;
+
+    const linkEl = (
       <Link
-        key={item.href}
+        key={pinnable ? undefined : item.href}
         href={item.href}
         onClick={(e) => {
           markPendingNav(e, item.href);
@@ -424,15 +491,53 @@ export function Sidebar({
           setOpenFlyout(null);
           onClose();
         }}
-        className={`wb-nav__item${active ? " wb-nav__item--active" : ""}${pending ? " wb-nav__item--pending" : ""}`}
-        aria-current={active ? "page" : undefined}
+        className={`wb-nav__item${inPinned || (!inFlyout && !showIcons && !item.status) ? " wb-nav__item--noicon" : ""}${active ? " wb-nav__item--active" : ""}${pending ? " wb-nav__item--pending" : ""}`}
+        aria-current={ariaCurrent}
       >
-        {!inFlyout && (showIcons || item.status) && lead(item, showIcons)}
+        {!inFlyout && !inPinned && (showIcons || item.status) && lead(item, showIcons)}
         <span className="wb-nav__label">{item.label}</span>
         {count > 0 && <span className="wb-nav__count">{count}</span>}
       </Link>
     );
+
+    if (!pinnable) return linkEl;
+    const pinActionLabel = isPinned ? `取消置顶${item.label}` : `置顶${item.label}`;
+    return (
+      <div key={`${inPinned ? "pin:" : ""}${pinId}`} className="wb-nav__row">
+        {linkEl}
+        <button
+          type="button"
+          className={`wb-nav__pin${isPinned ? " wb-nav__pin--active" : ""}`}
+          aria-pressed={isPinned}
+          aria-label={pinActionLabel}
+          title={isPinned ? "取消置顶" : "置顶到常用"}
+          onClick={() => togglePin(pinId)}
+        >
+          <IconPin size={12} filled={isPinned} />
+        </button>
+      </div>
+    );
   }
+
+  const pinnedItems: readonly { readonly item: NavItemDef; readonly groupCollapsed: boolean }[] = (() => {
+    if (!pinningKey || pinnedKeys.length === 0) return [];
+    const byKey = new Map<string, { readonly item: NavItemDef; readonly groupCollapsed: boolean }>();
+    for (const [gi, group] of nav.groups.entries()) {
+      const groupKey = group.label ?? `group-${gi}`;
+      const isCollapsed = Boolean(group.label) && collapsedGroups.has(groupKey);
+      for (const item of group.items) {
+        if (item.soon) continue;
+        const key = itemPinKey(item);
+        if (!byKey.has(key)) byKey.set(key, { item, groupCollapsed: isCollapsed });
+      }
+    }
+    const resolved: { readonly item: NavItemDef; readonly groupCollapsed: boolean }[] = [];
+    for (const key of pinnedKeys) {
+      const hit = byKey.get(key);
+      if (hit) resolved.push(hit);
+    }
+    return resolved;
+  })();
 
   const currentScenario =
     nav.scenario.registered.find((s) => s.key === nav.scenario.current) ?? nav.scenario.registered[0];
@@ -552,6 +657,23 @@ export function Sidebar({
             )}
 
             <div className="wb-nav__groups">
+              {pinnedItems.length > 0 && (
+                <div className="wb-nav__group wb-nav__group--pinned">
+                  <div className="wb-nav__grouphead">
+                    <p className="wb-nav__group-label wb-nav__group-label--pinned">
+                      {nav.pinning?.label ?? "常用"}
+                    </p>
+                  </div>
+                  <div className="wb-nav__list wb-nav__list--pinned">
+                    {pinnedItems.map(({ item, groupCollapsed }) =>
+                      renderItem(item, false, false, {
+                        inPinned: true,
+                        suppressAriaCurrent: !groupCollapsed,
+                      }),
+                    )}
+                  </div>
+                </div>
+              )}
               {nav.groups.map((group, gi) => {
                 const groupKey = group.label ?? `group-${gi}`;
                 const add = group.add;
