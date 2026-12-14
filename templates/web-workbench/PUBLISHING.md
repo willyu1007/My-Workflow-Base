@@ -44,7 +44,7 @@ Pin the approved version in the consuming project. This example matches the
 source manifest.
 
 ```sh
-pnpm add --save-exact @willyu1007/web-workbench@0.28.0-zinc.55
+pnpm add --save-exact @willyu1007/web-workbench@0.28.0-zinc.57
 ```
 
 Follow the [installation guide](./README.md#install) for styles, fonts and
