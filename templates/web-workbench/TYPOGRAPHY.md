@@ -10,12 +10,12 @@ vary the content.**
 | --- | --- | --- | --- |
 | Display | 56 / 1.05 / 800 | `.mt-display` | hero wordmark |
 | H1 | 40 / 1.1 / 700 | `.mt-h1` | page title |
-| H2 | 28 / 1.2 / 700 | `.mt-h2` | section title |
-| H3 | 20 / 1.3 / 600 | `.mt-h3` | subsection |
-| H4 | 16 / 1.35 / 600 | `.mt-h4` | card / block title |
-| Body | 15 / 1.55 / 400 | `.mt-body` | running text |
+| H2 | 21 / 1.25 / 600 | `.mt-h2` | section title |
+| H3 | 16 / 1.35 / 600 | `.mt-h3` | subsection |
+| H4 | 14 / 1.4 / 600 | `.mt-h4` | card / block title |
+| Body | 14 / 1.6 / 400 | `.mt-body` | running text |
 | Small | 13 / 1.5 | `.mt-small` | secondary / meta |
-| Caption | 12 / 1.4 / 600 · uppercase | `.mt-caption` | labels, eyebrows |
+| Caption | 12 / 1.4 / 600 | `.mt-caption` | labels, eyebrows |
 | Code | 13 (mono) | `.mt-code` | inline code / timestamps |
 
 The font **families** are declared once as token stacks (`--font-sans` / `--font-display`
@@ -130,8 +130,7 @@ clipping, or scaling finding.
 ### Why components may hold "off-scale" values but your app may not
 
 The scale governs **content** typography. A component legitimately needs fine-grained,
-tuned values for its own anatomy — an 11px uppercase table header, a 30px stat figure,
-the 13.5px breadcrumb path tier. Those live in the kit's `src/styles`, which is the
+tuned values for its own table headers, statistics and breadcrumb tiers. Those live in the kit's `src/styles`, which is the
 **definition layer** — one file, shipped identically to every consumer, so they never
 drift. Your app re-inventing `font-size: 17px` for a "card title", however, *is* drift:
 the same role renders differently in every project. That is exactly what the lint blocks.
@@ -169,9 +168,8 @@ a new step.**
 | Found literal | → Role |
 | --- | --- |
 | 11px / 12px | `.mt-caption` (12) |
-| 13px / 14px | `.mt-small` (13) |
-| 15px | `.mt-body` (15) |
-| 16px / 17px / 18px | `.mt-h4` (16) |
-| 19px / 20px / 22px | `.mt-h3` (20) |
-| 24px–28px | `.mt-h2` (28) |
+| 13px | `.mt-small` (13) for secondary text, `--label-size` for controls |
+| 14px / 15px | `.mt-body` (14) for content, `.mt-h4` (14) for a block title |
+| 16px / 17px / 18px | `.mt-h3` (16) |
+| 19px–28px | `.mt-h2` (21) |
 | weight 800 | reserve for `.mt-display`; titles use the role's own weight (700/600) |

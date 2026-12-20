@@ -201,86 +201,19 @@ is a review question, not a lint question.
 re-pin `upstream.revision` and the values here. Editing this side alone now
 fails the build rather than shipping a split.
 
-## D-A11 — `label` role adopted from the platform host (2026-08-03)
+## D-A11 — Control text, field labels and read-only values
 
-The host's Phase 1b added a `label` role — 14px, ratio 1.43 — for control text:
-button faces, field text, nav rows. This kit already rendered 14px in **seven**
-such places with no name for it, so the role was not an import so much as a name
-for something already here. Added as `--label-size` / `--label-lh`, and the seven
-sites now read the token.
+Control text (buttons, form values and navigation) uses `--label-size` and
+`--label-lh`. The generated tokens define the scale.
 
-**Corrected in 0.13.1 — no `.mt-label` class.** 0.13.0 shipped one, which was a
-mistake: `components.css` has owned `.mt-label` since long before, for the form
-*field* label (12px / 600). `tokens.css` imports first, so the new class lost the
-cascade and was dead on arrival — a documented class that could never apply. No
-visual regression reached anyone, because the pre-existing rule kept winning.
-Removed. Control text uses `font-size: var(--label-size)`, which is what the
-kit's own seven sites do.
+- Use `.mt-field-label` for the name of an input, including grouped controls.
+- Use `.mt-value-label` for the name of a displayed value.
+- Use `.mt-caption` for secondary captions. The type scale applies to both CJK and Latin.
 
-Two meanings under one name is the underlying problem: this kit's `.mt-label` is a
-12px field caption, while the `label` *role* is 14px control text. One names a
-control; the other is the text inside one.
-
-**Resolved 0.17.0 — and the earlier reasoning here was wrong twice.**
-
-It said the rename "waits for a major". First, a 0.x package does not need one:
-breaking changes go in the minor position, and neither consumer's pin crosses a
-minor (`0.15.2` exact, `^0.13.1` → `>=0.13.1 <0.14.0`), so even a hard rename
-would reach nobody unnoticed. Second, and more to the point, no break was needed
-at all.
-
-`.mt-field-label` is now the name; `.mt-label` remains in the same selector list
-and is deprecated.
-
-**Amended 2026-08-04, after actually migrating the consumer: `.mt-label` cannot
-be removed, and the premise that it would was wrong.** The-Education writes it 27
-times, and only **14** sit inside an `.mt-field` — the row this kit documents as
-label + control + help. The other **13** caption a value or a list (已验证, 题目,
-学生, 总分, 教师代传上传). Calling those `.mt-field-label` would assert they label a
-control when they do not.
-
-So the class carries two jobs, and the rename only named one. **Resolved in
-0.18.0**: `.mt-value-label` names the second — text that labels a displayed
-value rather than a control. Both roles now have a name, so `.mt-label` can
-finish deprecating.
-
-The two are identical CSS and deliberately separate names. Only one of them will
-ever grow required markers, error colouring and `htmlFor` semantics; merging them
-now would mean splitting them later, against consumers.
-
-**Why `.mt-caption` was not the answer**, which is the part worth keeping:
-`.mt-caption` is a **Latin eyebrow** — `text-transform: uppercase` plus tracking
-tuned for uppercase Latin. In Chinese the transform is a no-op while the tracking
-still applies, so it renders as loosened text with none of the eyebrow effect it
-exists for. A bilingual product therefore has no working caption role, which is
-exactly why the consumer captioned 13 Chinese values with the label class instead.
-That is a gap in the type scale, not consumer sloppiness.
-
-Worth recording how the classification was reached, because the first attempt was
-wrong: proximity to an `<input>` misses wrappers that take their control through
-`children` — three real field labels looked like captions. **Container membership
-(`.mt-field`) is the reliable signal**, and it is reliable because it is the kit's
-own documented contract rather than a guess about markup shape.
-
-**The token name did NOT change, deliberately.** `--label-size` is externally
-unused (0 consumer references) and would have been the cheapest thing to rename,
-which is exactly the trap: `label` is the role name shared with the platform
-host, and renaming it here would break the same-named/same-value rule at the top
-of this file. The collision is Base-local — the host has no `.mt-label` — so the
-Base-local name is the one that moves.
-
-Also tokenized on the way: the rule's `font-size: 12px` was exactly
-`--caption-size`, so it now reads the token (D-A5's arithmetic rule — free only
-because the numbers were equal).
-
-Two other 14px sites were deliberately left as literals: `.wb-stat__unit` (a
-unit suffix inside a figure) and `.wb-insight__summary` (running prose). They are
-14px by coincidence, not because they are control text. Folding them in would
-have been visually identical today and wrong the moment `label` is retuned.
-
-`body_lg` was **not** adopted. The host carries it at 16px alongside `h4` at
-16px — two names for one size, with no line height on `body_lg` — which is a
-leftover from the pre-Phase-1b naming rather than a role this kit lacks.
+The two label selectors share the caption size and foreground today. They are
+distinct roles so a field can gain a required mark or validation state without
+affecting read-only details. The ambiguous selector has been removed. Consumers
+must select a role before adopting this revision.
 
 ## D-A12 — brand colors exported as JS constants (2026-08-03)
 

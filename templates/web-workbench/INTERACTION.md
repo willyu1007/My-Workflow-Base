@@ -39,9 +39,9 @@ implementation-local value needs measured evidence and a DECISIONS.md entry.
 | Typography | Resolve per [TYPOGRAPHY.md](./TYPOGRAPHY.md). | Native system UI font unless an approved brand role applies. | Native system UI font unless an approved brand role applies. |
 
 The kit's overlay is the material-effect pattern worth copying: it paints
-`var(--scrim)` and *then* adds `backdrop-filter: blur(3px)`. Where blur is
+`var(--scrim)` and *then* adds `backdrop-filter: blur(4px)`. Where blur is
 unsupported or too expensive, the scrim alone still separates the layers — the
-enhancement can fail without taking legibility with it.
+enhancement can fail without taking legibility with it. A dialog over a drawer owns the single scrim. Clear the covered drawer’s background and blur while keeping its panel and focus restoration intact.
 
 ## Fluid interaction
 

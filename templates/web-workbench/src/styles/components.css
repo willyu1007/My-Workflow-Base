@@ -107,21 +107,9 @@
  * required markers, error colouring and `htmlFor` semantics. Pick by what the
  * text names, not by how it looks.
  *
- * Neither is `.mt-caption`. That role is a **Latin eyebrow** — uppercase plus
- * tracking tuned for uppercase Latin — and in CJK the transform is a no-op while
- * the tracking still applies, so it reads as loosened text with no eyebrow
- * effect. A bilingual product has no caption role that works in Chinese; these
- * two are it. That is why a live consumer captioned 13 Chinese values with the
- * label class rather than `.mt-caption`.
- *
- * `.mt-label` is the original name, kept working and deprecated. It covered both
- * roles, which is why it could not simply be renamed; see DECISIONS.md D-A11.
- *
- * 12px was exactly `--caption-size`, so it is now the token — an identifier
- * change with no design change (D-A5's arithmetic rule). */
+ * Use `.mt-caption` for secondary captions. A label names a form field or value. */
 .mt-field-label,
-.mt-value-label,
-.mt-label {
+.mt-value-label {
   font-size: var(--caption-size); font-weight: 600; color: var(--fg-2);
 }
 .mt-input, .mt-textarea, .mt-select {

@@ -39,3 +39,49 @@ it("keeps the error toast actionable and uses the semantic palette", () => {
   });
   expect(rules.has(".wb-toast__action:has(+ .wb-iconbtn)::after")).toBe(true);
 });
+
+it("sizes a structured dialog to its content in WebKit and hides discarded form fields", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(readFileSync("src/styles/workbench.css", "utf8"));
+  const rules = new Map(Array.from(sheet.cssRules)
+    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+    .map(rule => [rule.selectorText, rule.style]));
+  const selector = ".wb-dialog--structured > .wb-dialog__body";
+  expect(rules.get(selector)?.flex).toBe("1 1 auto");
+  expect(rules.get(selector)?.overflowY).toBe("auto");
+  expect(rules.get(selector + "[hidden]")?.display).toBe("none");
+});
+
+it("uses the shipped semantic scale and modal blur in the authoring guides", () => {
+  const type = readFileSync("TYPOGRAPHY.md", "utf8");
+  const tokens = readFileSync("src/styles/tokens.css", "utf8");
+  function token(key: string) {
+    const value = tokens.match(new RegExp("--" + key + ": +([0-9.]+)"))?.[1];
+    if (!value) throw new Error(key);
+    return value;
+  }
+  for (const role of ["Display", "H1", "H2", "H3", "H4", "Body"]) {
+    const scale = ["size", "lh", "weight"].map(k => token(role.toLowerCase() + "-" + k));
+    expect(type).toContain("| " + role + " | " + scale.join(" / ") + " |");
+  }
+  const css = readFileSync("src/styles/workbench.css", "utf8");
+  const blur = css.match(/\.wb-dialog\[open\]::backdrop\s*\{[^}]*?backdrop-filter:\s*(blur\([^)]+\))/)?.[1];
+  expect(blur).toBeTruthy();
+  expect(css).toMatch(/body:has\(\.wb-dialog\[open\]\) \.wb-overlay[^{}]*\{[^}]*background: transparent;[^}]*backdrop-filter: none;/);
+  for (const layer of ["mid", "sidebar"]) {
+    const single = css.match(/body:has\(\.wb-dialog\[open\]\) \.wb-overlay[^{}]*\{[^}]*\}/)?.[0];
+    expect(single).toContain(".wb-" + layer + "__backdrop");
+  }
+  expect(readFileSync("INTERACTION.md", "utf8")).toContain("backdrop-filter: " + blur);
+});
+
+it("distinguishes input labels from read-only value labels", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(readFileSync("src/styles/components.css", "utf8"));
+  const selectors = Array.from(sheet.cssRules)
+    .filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule)
+    .flatMap(rule => rule.selectorText.split(",").map(part => part.trim()));
+  expect(selectors).toContain(".mt-field-label");
+  expect(selectors).toContain(".mt-value-label");
+  expect(selectors).not.toContain(".mt-label");
+});

@@ -1771,6 +1771,17 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   animation: wb-fade-in var(--t-base) var(--ease-out);
 }
 .wb-overlay--right { justify-content: flex-end; }
+/* The foreground dialog owns the single scrim over the entire task, including its drawer. */
+body:has(.wb-dialog[open]) .wb-overlay,
+body:has(.wb-dialog[open], .wb-overlay) .wb-mid__backdrop,
+body:has(.wb-dialog[open], .wb-overlay) .wb-sidebar__backdrop,
+.wb-overlay[inert],
+.wb-overlay:has(.wb-overlay),
+.wb-dialog[open]:has(.wb-dialog[open], ~ .wb-dialog[open])::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 .wb-drawer {
   width: min(460px, 100%);
@@ -1927,7 +1938,8 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   color: var(--mt-ink-5);
 }
 .wb-dialog--structured > .wb-dialog__body {
-  flex: 1;
+  /* A zero flex basis collapses the body to its padding in auto-height WebKit dialogs. */
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: 6px 22px 18px;
@@ -1935,6 +1947,7 @@ button.mt-menu-item { width: 100%; background: transparent; border: 0; font: inh
   flex-direction: column;
   gap: 12px;
 }
+.wb-dialog--structured > .wb-dialog__body[hidden] { display: none; }
 .wb-dialog--structured > .wb-dialog__dirty-guard {
   padding: 4px 22px 20px;
 }

@@ -1,7 +1,7 @@
 /**
  * EntityTable — the table presentation of the List paradigm. Domain-agnostic:
  * it lays out columns × rows, handles header-click sorting, row hover and an
- * optional whole-row link, and nothing else. Scenarios supply columns + rows
+ * optional row detail action. Scenarios supply columns + rows
  * via a {@link TableModel}. Parallels EntityCard.
  */
 "use client";
@@ -12,7 +12,7 @@ import { IconChevronDown } from "./icons.js";
 import { useNavigate } from "./nav.js";
 
 export function EntityTable<T>({ model }: { readonly model: TableModel<T> }): React.ReactElement {
-  const { columns, rows, rowKey, rowHref } = model;
+  const { columns, rows, rowKey, rowHref, onRowOpen } = model;
   const navigate = useNavigate();
   const [sort, setSort] = useState<{ key: string; dir: SortDir } | null>(null);
 
@@ -75,19 +75,21 @@ export function EntityTable<T>({ model }: { readonly model: TableModel<T> }): Re
         <tbody>
           {display.map((row) => {
             const href = rowHref?.(row);
+            const open = href ? () => navigate(href) : onRowOpen && (() => onRowOpen(row));
             return (
               <tr
                 key={rowKey(row)}
-                className={`wb-table__row${href ? " wb-table__row--link" : ""}`}
-                onClick={href ? () => navigate(href) : undefined}
-                onKeyDown={
-                  href
-                    ? (e) => {
-                        if (e.key === "Enter") navigate(href);
-                      }
-                    : undefined
-                }
-                tabIndex={href ? 0 : undefined}
+                className={`wb-table__row${open ? " wb-table__row--link" : ""}`}
+                onClick={open && (event => {
+                  const origin = event.target;
+                  if (event.defaultPrevented || !(origin instanceof Element) || !event.currentTarget.contains(origin)) return;
+                  if (origin.closest("button, a, input, label, select, textarea, [role=button], [role=link], [contenteditable=true]")) return;
+                  open();
+                })}
+                onKeyDown={open && (event => {
+                  if (!event.defaultPrevented && event.key === "Enter" && event.target === event.currentTarget) open();
+                })}
+                tabIndex={open ? 0 : undefined}
               >
                 {columns.map((c) => (
                   <td key={c.key} className={c.align ? `wb-table__cell--${c.align}` : undefined}>
