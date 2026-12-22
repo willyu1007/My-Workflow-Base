@@ -121,9 +121,6 @@ import "@willyu1007/web-workbench/styles/index.css";
    `settings`, `form`, `hub`, `queue`, `record`, and `entry`. The root package entry remains for
    legacy consumers, but new code should avoid it.
 
-   See `examples/education-adapters` for worked adapters
-   (Insight readout, table status resolution).
-
 2. **Framework-agnostic router adapter** (`src/components/nav.tsx`):
    Every kit component consumes `Link`, `usePathname`, `useActiveRoute`, and `useNavigate`
    through `WorkbenchRouterContext` — core entries carry **zero `next/*` imports** and mark
