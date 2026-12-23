@@ -1,18 +1,4 @@
-/**
- * Breadcrumb — the single, locked implementation of the topbar trail.
- *
- * Model: `[scenario ⌄] › <active workflow/section> [› …page detail]`.
- *  - Root is ALWAYS the ScenarioSwitcher (muted "path" tier).
- *  - A separator sits between EVERY adjacent element, including root↔first.
- *  - Ancestors are muted links (`--link`); the last crumb is the bold anchor.
- *
- * `BreadcrumbProvider` + `SetBreadcrumb` let a page append crumbs beyond the
- * route-derived ones (e.g. a record name on a detail page). AppShell composes
- * the route-derived trail and renders <TopbarBreadcrumb>.
- *
- * NB: distinct from the in-page `Breadcrumb` primitive (`wb-breadcrumb`); this is
- * the global topbar trail (`wb-topbar__crumbs`) whose root is the scenario switcher.
- */
+/** Global topbar trail (`[scenario] > active [> detail]`), distinct from `wb-breadcrumb`. */
 "use client";
 
 import {
@@ -57,10 +43,7 @@ export function useBreadcrumbTrail(): readonly Crumb[] {
   return useContext(Ctx)?.trail ?? [];
 }
 
-/**
- * Pages render this (renders nothing) to append crumbs beyond the route-derived
- * section — e.g. a record name on a detail page. Clears on unmount.
- */
+/** Appends route detail crumbs; clears on unmount. */
 export function SetBreadcrumb({ items }: { readonly items: readonly Crumb[] }): null {
   const ctx = useContext(Ctx);
   const itemsRef = useRef(items);

@@ -1,19 +1,4 @@
-/**
- * SceneSkeleton — the loading placeholder that mirrors <Scene>.
- *
- * Server-safe by design (no hooks, no "use client"), so a Next.js App Router
- * route `loading.tsx` can render it directly. That gives every route an instant,
- * on-brand loading state the moment a link is clicked — the fix for "click a nav
- * tab, stare at the old page until the server responds". Its outer structure
- * matches Scene (bar → stats → body), so the swap to real content lands without
- * a layout jump.
- *
- *   // app/(section)/loading.tsx
- *   import { SceneSkeleton } from "@willyu1007/web-workbench/primitives";
- *   export default function Loading() {
- *     return <SceneSkeleton />;
- *   }
- */
+/** Server-safe loading placeholder mirroring `<Scene>` (no hooks/"use client"). */
 import type { ReactElement } from "react";
 import { LoadingAnnouncement } from "./loading-announcement.js";
 

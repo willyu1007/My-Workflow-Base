@@ -5,14 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** Duration of the one-shot landing highlight fade-out on topbar switchers. */
 export const SWITCHER_HIGHLIGHT_MS = 2000;
 
-/**
- * Coordinates a one-shot 2000ms highlight cue for topbar switchers.
- *
- * - Activates at most once per `highlight` truthy cycle, as soon as `eligible` is true
- *   (covering both SSR-populated lists and lists hydrated asynchronously right after landing).
- * - Never replays on unrelated re-renders once consumed or dismissed early.
- * - Cleans up timers on unmount or early interaction (`dismiss()`).
- */
+/** One-shot 2000ms switcher highlight cue; cleans up on unmount or `dismiss()`. */
 export function useSwitcherHighlight(
   highlight: boolean,
   eligible: boolean,

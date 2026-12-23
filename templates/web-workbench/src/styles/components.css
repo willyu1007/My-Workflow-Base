@@ -1,6 +1,5 @@
 /* morethan — component primitives (tokens imported via ./tokens.css) */
 
-/* ---------- Action button (tactile micro-bevel secondary, Cobalt primary & danger · 7.5px radius) ---------- */
 .wb-action {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-sans);
@@ -94,31 +93,10 @@
 .wb-action__icon { display: inline-flex; }
 .wb-action[disabled] { opacity: var(--state-disabled-opacity); cursor: not-allowed; pointer-events: none; }
 
-/* ---------- Inputs ---------- */
 .mt-field {
   display: flex; flex-direction: column; gap: 6px;
 }
-/* Small labels — 12px, semibold, secondary ink. Two roles, one appearance:
- *
- *   .mt-field-label  names a CONTROL  (inside .mt-field, beside an input)
- *   .mt-value-label  names a VALUE    (a read view: 总分 / 95, 已验证 / 张三)
- *
- * Identical today and deliberately separate, because only one of them will grow
- * required markers, error colouring and `htmlFor` semantics. Pick by what the
- * text names, not by how it looks.
- *
- * Neither is `.mt-caption`. That role is a **Latin eyebrow** — uppercase plus
- * tracking tuned for uppercase Latin — and in CJK the transform is a no-op while
- * the tracking still applies, so it reads as loosened text with no eyebrow
- * effect. A bilingual product has no caption role that works in Chinese; these
- * two are it. That is why a live consumer captioned 13 Chinese values with the
- * label class rather than `.mt-caption`.
- *
- * `.mt-label` is the original name, kept working and deprecated. It covered both
- * roles, which is why it could not simply be renamed; see DECISIONS.md D-A11.
- *
- * 12px was exactly `--caption-size`, so it is now the token — an identifier
- * change with no design change (D-A5's arithmetic rule). */
+/* .mt-field-label = control label (inside .mt-field); .mt-value-label = value caption; .mt-label deprecated. */
 .mt-field-label,
 .mt-value-label,
 .mt-label {
@@ -314,7 +292,6 @@
 .mt-help { font-size: 12px; color: var(--fg-3); }
 .mt-help--error { color: var(--mt-danger); }
 
-/* ---------- Badges ---------- */
 .mt-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 2px 9px;
@@ -331,7 +308,6 @@
 .mt-badge--accent  { background: var(--mt-orange-100); border-color: var(--mt-orange-300); color: var(--mt-orange-700); }
 .mt-badge--plain   { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 6px; font-weight: 600; }
 
-/* ---------- SurfaceCard (Ceramic Pure Zinc framed detail / settings panel) ---------- */
 .wb-surface-card {
   overflow: hidden;
   border: 0;
@@ -385,7 +361,6 @@
   border-radius: 0;
 }
 
-/* ---------- Avatar ---------- */
 .mt-avatar {
   flex-shrink: 0;
   width: 32px; height: 32px; border-radius: 999px;
@@ -430,7 +405,6 @@
   .mt-avatar { border: 1px solid CanvasText; }
 }
 
-/* ---------- Menu (Pure White Porcelain + subtle spring pop-in) ---------- */
 @keyframes wb-pop-in {
   from { opacity: 0; transform: translateY(-4px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -497,10 +471,6 @@
 .mt-menu-item--indent { padding-left: 24px; }
 .mt-menu-sep { height: 1px; background: var(--border-hairline); margin: 5px 6px; }
 
-/* ---------- Settings frame (Form paradigm) ----------
-   Locked chrome: left section nav + right field rows + sticky save bar. The
-   breadcrumb is the page identity, so the frame carries NO big title — the
-   active nav entry names the section. Field controls reuse the mt-* atoms. */
 .wb-settings {
   display: flex; flex-direction: column;
   background: var(--bg-surface);
@@ -608,7 +578,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-/* ---------- Select (custom listbox, opens below the trigger) ---------- */
 .mt-selectbox { position: relative; }
 .mt-select--trigger {
   display: inline-flex; align-items: center; justify-content: space-between;
@@ -771,7 +740,6 @@
   .wb-toggle--on .wb-toggle__knob { background: HighlightText; }
 }
 
-/* ---------- Ceramic Checkbox & Radio (zero-specificity :where so hidden/host inputs never collide) ---------- */
 :where(input[type="checkbox"]:not([switch]), input[type="radio"]) {
   appearance: none;
   -webkit-appearance: none;

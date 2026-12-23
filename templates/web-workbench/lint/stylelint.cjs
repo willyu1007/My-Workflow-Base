@@ -1,31 +1,9 @@
-/**
- * @willyu1007/web-workbench — shared stylelint preset (design-value lock).
- *
- * Consume in a host project:
- *   // .stylelintrc.json
- *   { "extends": ["@willyu1007/web-workbench/stylelint"] }
- *
- * Bans literal typography, color, and depth values in CONSUMER CSS — the design
- * system's tokens (see tokens.css, TYPOGRAPHY.md, DECISIONS.md) are the only
- * legal source. Allowed everywhere: var(--…) tokens and the CSS-wide resets.
- *
- * The kit's own src/styles is the DEFINITION layer (where the scale and the
- * component-tuned values legitimately live) and is intentionally not linted by this
- * preset — apply it to host-authored CSS only.
- */
 const TOKEN = "/^var\\(--/";
 const RESETS = ["inherit", "initial", "unset", "revert"];
 
 const FONT_VALUE_ALLOW = [TOKEN, ...RESETS];
 
-/**
- * Raw color literals, in every syntax CSS accepts.
- *
- * Each function form is anchored on its opening paren, which is what keeps
- * `color-mix(in oklab, var(--a) 50%, var(--b))` — a legitimate derivation from
- * tokens, and the exact shape hosts use for tinted surfaces — from being read as
- * the `oklab()` color form. Matching the bare word would reject it.
- */
+/** Anchored on `(` so `color-mix(in oklab, ...)` is allowed. */
 const COLOR_LITERAL = [
   "/#[0-9a-fA-F]{3,8}\\b/",
   "/\\brgba?\\(/",
@@ -33,7 +11,6 @@ const COLOR_LITERAL = [
   "/\\b(?:lab|lch|oklab|oklch|color)\\(/",
 ];
 
-/** Non-token color values a host may legitimately write. */
 const COLOR_ALLOW = [TOKEN, ...RESETS, "transparent", "currentColor", "none"];
 
 const COLOR_PROPERTIES = [

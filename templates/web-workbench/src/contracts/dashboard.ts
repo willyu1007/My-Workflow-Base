@@ -1,9 +1,3 @@
-/**
- * Dashboard (Hub) contribution contract. The Hub is an aggregation engine: each
- * workflow contributes stats / attention / a highlight section / quick actions,
- * and the dashboard composes them. Adding a workflow = adding a module; swapping
- * the scenario = swapping the module set — the Hub engine is unchanged.
- */
 import type { ReactNode } from "react";
 import type { CardTone } from "./card-model.js";
 

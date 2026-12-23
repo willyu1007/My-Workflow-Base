@@ -1,13 +1,4 @@
-/**
- * Sidebar — unified collapsible left navigation (60px icon rail <-> 208px group tree).
- * Driven entirely by ShellNav; carries no domain vocabulary.
- *
- * - Pure App Logo button toggles expanded/collapsed (`aria-expanded`), no corner badge.
- * - Single divider directly below `新增` (`SidebarCreate`).
- * - Collapsed 60px rail: clicking a group opens its last-visited (or first) item directly;
- *   hovering/focusing a multi-item group reveals a flyout menu (`ArrowDown` enters, `Escape` closes).
- * - Expanded 208px tree: collapsible groups, L2 elevated white active item with Plan 1 2px cobalt bar.
- */
+/** Collapsible left nav (60px rail <-> 208px tree) driven by `ShellNav`. */
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
@@ -800,8 +791,7 @@ export function Sidebar({
                     }
                   }}
                   onMouseEnter={(e) => {
-                    // Ignore compatibility mouseenter synthesized right after a touch pointerdown,
-                    // while immediately honoring genuine mouse events on hybrid displays.
+                    // Ignore touch-synthesized mouseenter; honor real mouse events.
                     if (isTouchGeneratedMouseEvent(e.nativeEvent)) return;
                     if (isConfirmedRealMouseEvent(e.nativeEvent)) suppressHoverUntilRef.current = 0;
                     else if (Date.now() < suppressHoverUntilRef.current) return;

@@ -1,9 +1,3 @@
-/**
- * EntityRow — the row presentation of the List paradigm (also used for Queue
- * rows). Domain-agnostic: it renders a {@link RowModel} onto the shared
- * `wb-list__row` skeleton. With `href` the whole row is a link (chevron, hover);
- * otherwise it is a static row that can host `trailing` action buttons (Queue).
- */
 import { Link } from "./nav.js";
 import { Fragment } from "react";
 import type { RowModel } from "../contracts/row-model.js";

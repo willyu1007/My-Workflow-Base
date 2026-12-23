@@ -1,28 +1,4 @@
-/**
- * FormFrame — the Form paradigm: create or edit ONE object.
- *
- * A single guided column of grouped fields, then one primary submit. Validates
- * before submitting; on failure it stays put with per-field messages and focuses
- * the first offender. It carries no page chrome of its own, so the same element
- * works inside a <Scene> or inside a <Drawer> — which PARADIGMS.md requires
- * ("whole page or in a Drawer").
- *
- * Not SettingsFrame. That one has a section nav and a sticky save bar and no
- * notion of required, because settings save whatever they hold. Using it to
- * create an object produces a "有未保存更改" bar for a thing that does not exist
- * yet. See contracts/form.ts for the full comparison.
- *
- * Controls reuse the kit's `mt-input` / `mt-select` / `mt-textarea` atoms and the
- * `mt-field` / `mt-field-label` / `mt-help` row, so a form looks like the rest of the
- * kit without new CSS.
- *
- * The toast in "validate → submit → toast" is the HOST's: firing one from here
- * would assume a <ToastProvider> above every form. Call `useToast` in your
- * `onSubmit` after the write succeeds.
- *
- * `onSubmit` must REJECT on failure — do not swallow the error inside it, or the
- * form will report success it did not have. Wire `onError` to surface it.
- */
+/** Declarative single-object form; `onSubmit` must reject on failure so `onError` runs. */
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -67,8 +43,7 @@ export function FormFrame({
 
   const setField = useCallback((key: string, value: FieldValue) => {
     setDraft((d) => ({ ...d, [key]: value }));
-    // Clear this field's error as soon as it is touched. Leaving it until the
-    // next submit means the user fixes the field and is still told it is wrong.
+    // Clear field error on edit.
     setErrors((e) => (key in e ? omit(e, key) : e));
   }, []);
 
@@ -135,20 +110,14 @@ export function FormFrame({
   );
 }
 
-/**
- * The grid class for a group. `--3` is a MODIFIER: it sets only
- * grid-template-columns, so used alone the element keeps `display: block` and
- * the fields stack — silently, and it looks like a layout that simply did not
- * apply. Always paired here; that pairing is why `columns` exists as an API
- * rather than a class the host remembers to write correctly.
- */
+/** Always pair `.wb-form__row` with `--3` (modifier sets columns only). */
 function fieldsClass(columns: 1 | 2 | 3 | undefined): string {
   if (columns === 3) return "wb-form__fields wb-form__row wb-form__row--3";
   if (columns === 2) return "wb-form__fields wb-form__row";
   return "wb-form__fields";
 }
 
-/** Seed every declared key so a control is never uncontrolled-then-controlled. */
+/** Keep controls controlled from mount. */
 function seed(fields: readonly Field[], values: FieldValues | undefined): FieldValues {
   const out: FieldValues = {};
   for (const f of fields) {
@@ -165,14 +134,7 @@ function omit(source: FormErrors, key: string): FormErrors {
 
 const isBlank = (v: FieldValue | undefined): boolean => v === undefined || v === "";
 
-/**
- * The declarative pass: required, length, range, pattern. A toggle is never
- * "blank" — false is a real answer — so `required` on a toggle would make it
- * un-submittable, and is ignored.
- *
- * Exported because it is the only part of this component with real logic, and
- * it is pure — testable without a DOM, which the kit has no harness for.
- */
+/** Built-in constraint pass; ignores `required` on toggles since `false` is valid. */
 export function checkConstraints(fields: readonly Field[], values: FieldValues): FormErrors {
   const errors: Record<string, string> = {};
   for (const f of fields) {

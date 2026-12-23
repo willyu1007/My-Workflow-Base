@@ -1,8 +1,4 @@
-/**
- * Drawer — the right-side panel for the paradigm 铁律 "do one thing → a Drawer,
- * never a page jump". Domain-agnostic: title / desc / body / footer + Escape and
- * backdrop close. Queue and Record use it for their sub-actions.
- */
+/** Right-side non-native modal drawer. */
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -62,8 +58,7 @@ function syncModalInert(): void {
   if (!top || !top.isConnected) return;
 
   const parents: HTMLElement[] = [];
-  // Walk from the topmost modal root up to document.body, marking every non-ancestor
-  // sibling inert so background chrome AND parent Drawers cannot receive pointer/keyboard/SR focus.
+  // Mark non-ancestor siblings inert up to body.
   let current: HTMLElement | null = top;
   while (current && current !== document.body && current.parentElement) {
     const parent: HTMLElement = current.parentElement;
@@ -80,7 +75,7 @@ function syncModalInert(): void {
     current = parent;
   }
 
-  // Keep newly mounted siblings inert while this modal stays open without observing the full subtree.
+  // Watch observed ancestor parents for dynamically added siblings.
   if (typeof MutationObserver !== "undefined" && parents.length > 0) {
     ancestorObserver = new MutationObserver(() => syncModalInert());
     observedParents = parents;
@@ -90,10 +85,7 @@ function syncModalInert(): void {
   }
 }
 
-/**
- * Isolates all non-ancestor DOM siblings outside `rootRef` while `active` is true,
- * including siblings inserted dynamically while the modal remains open.
- */
+/** Marks non-ancestor siblings outside `rootRef` inert while `active`. */
 export function useModalInert(
   active: boolean,
   rootRef: RefObject<HTMLElement | null>,
@@ -123,9 +115,7 @@ function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent): void => {
-      // An inner transient surface (an open Select popup) consumes Escape by
-      // preventing default — the drawer must survive that press and close on
-      // the next one. Under nested Drawers, only the topmost Drawer consumes Escape.
+      // Only topmost Drawer consumes Escape when inner transient surfaces did not.
       if (
         e.key === "Escape" &&
         !e.defaultPrevented &&
@@ -141,10 +131,7 @@ function useEscape(open: boolean, onClose: () => void, drawerId: string): void {
   }, [open, onClose, drawerId]);
 }
 
-/**
- * Returns genuinely visible, tab-reachable controls within `container`,
- * excluding disabled, hidden, inert, and collapsed `<details>` descendants.
- */
+/** Visible, tab-reachable controls excluding hidden/inert/collapsed `<details>`. */
 export function getVisibleTabbables(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(
@@ -181,9 +168,7 @@ function usePanelFocus(
     const previous = previousOverride?.current ?? document.activeElement;
     const controls = () => getVisibleTabbables(panel);
     const isNativeDialog = typeof HTMLDialogElement !== "undefined" && panel instanceof HTMLDialogElement;
-    // Honor an explicit autofocus target (`data-wb-autofocus` or HTML `autofocus`); for non-native Drawers
-    // also preserve focus if React `autoFocus` already focused a descendant on commit. Otherwise land on
-    // the dialog/drawer container so Safari never paints a blurry focus halo on a header button.
+    // Prefer explicit autofocus; preserve React autoFocus on non-native Drawers; else focus container.
     const autoTarget = panel.querySelector<HTMLElement>(
       "[data-wb-autofocus]:not([disabled]), [autofocus]:not([disabled])",
     );
@@ -206,7 +191,7 @@ function usePanelFocus(
       if (topDialog && topDialog !== panel) return;
       if (drawerId && !isTopDrawer(drawerId)) return;
       const active = document.activeElement;
-      // A FloatingPanel or portalled Menu above the scrim keeps its own Tab order (including Tab from an expanded menu trigger).
+      // Preserve Tab order inside FloatingPanel or portalled Menu.
       if (
         active instanceof Element &&
         (active.closest("[data-wb-float], .wb-menu2__pop--floating") ||
@@ -385,15 +370,12 @@ export function hasOpenModalLayer(): boolean {
 }
 
 export interface DialogProps extends Pick<PanelProps, "open" | "title" | "onClose" | "children" | "dirty" | "dirtyPrompt"> {
-  /** Supported surface layouts: `command` anchors top-of-viewport without chrome padding and visually hides the heading; `form` widens to 32rem with compact heading spacing. */
+  /** `command` anchors top without chrome; `form` widens to 32rem. */
   readonly variant?: "default" | "command" | "form" | undefined;
-  /** Optional quiet eyebrow line rendered above the primary `title` (3-slot layout). */
   readonly eyebrow?: ReactNode;
-  /** Optional compact description directly beneath `title` (3-slot layout). */
   readonly desc?: ReactNode;
-  /** Optional unified bottom decision bar (3-slot layout; continuous porcelain surface). */
   readonly footer?: ReactNode;
-  /** Renders the quiet top-right close trigger when true (defaults to true when any 3-slot prop is set, false for command). */
+  /** Defaults true for 3-slot layout, false for `command`. */
   readonly showClose?: boolean;
 }
 
@@ -461,7 +443,7 @@ export function Dialog({
   useEffect(() => {
     const element = dialog.current;
     if (!open || !element) return;
-    // Capture focus BEFORE showModal(), because native showModal() moves focus into the dialog.
+    // Capture opener before showModal() moves focus.
     openerFocus.current = document.activeElement;
     element.showModal();
     openDialogStack.push(element);
@@ -495,7 +477,7 @@ export function Dialog({
       if (composing.current) return;
       requestClose();
     }}
-    // Bubble phase, so an inner transient surface (an open Select) consumes Escape first.
+    // Bubble phase so inner transient surfaces consume Escape first.
     onKeyDown={event => {
       if (event.nativeEvent.isComposing || event.keyCode === 229 || composing.current) return;
       if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); requestClose(); }

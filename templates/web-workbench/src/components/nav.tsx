@@ -1,17 +1,4 @@
-/**
- * nav.tsx — the ONLY router touchpoint in this kit.
- *
- * Framework-agnostic by default: components consume `Link`, `usePathname`,
- * `useActiveRoute`, and `useNavigate` through `WorkbenchRouterContext`.
- *
- * - Without a provider, falls back to plain `<a href>`, `window.location.pathname`,
- *   and `window.location.assign(href)` — works in static renders, unit tests, and
- *   plain browser pages with zero Next.js dependency.
- * - Next.js hosts wrap their root layout with `<NextWorkbenchRouterProvider>` from
- *   `@willyu1007/web-workbench/next`.
- * - Vite / SPA / Remix / TanStack Router hosts wrap their app root with
- *   `<WorkbenchRouterProvider adapter={...}>`.
- */
+/** Sole router touchpoint; falls back to native `<a>`/`window.location` without provider. */
 "use client";
 
 import {

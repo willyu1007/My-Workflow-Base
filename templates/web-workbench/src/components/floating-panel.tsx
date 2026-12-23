@@ -1,15 +1,4 @@
-/**
- * FloatingPanel — a non-modal companion that stays beside the work instead of
- * replacing it. Collapsed it is a round button pinned bottom-right; open it is a
- * panel the user can drag by its header. It sits above the Drawer scrim (layer
- * 85) so it stays usable while a Drawer task is open, and the Drawer's focus
- * loop leaves it alone. A native Dialog still covers it.
- *
- * The host owns `open` and the content; the kit owns placement, dragging,
- * Escape/collapse and focus return. Position lives in component memory only.
- * At ≤920px the panel becomes a bottom sheet and does not drag; collapsing is
- * the non-gesture way to move it out of the way.
- */
+/** Non-modal draggable companion above Drawer scrim (z-85); bottom sheet at <=920px. */
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
@@ -18,19 +7,13 @@ import { IconChevronDown } from "./icons.js";
 export interface FloatingPanelProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  /** Header title, the collapsed button's name and its tooltip. */
   readonly title: string;
-  /** Decorative mark shown in the button and the header. */
   readonly icon: ReactNode;
-  /** Collapsed only: shows the attention dot and joins the button's name, e.g. "有新回答". */
   readonly notice?: string | undefined;
-  /** Collapsed only: work in progress. */
   readonly busy?: boolean | undefined;
-  /** Suppress the bottom-right floating bubble when the host owns its own trigger (e.g. topbar action). */
   readonly hideLauncher?: boolean | undefined;
-  /** External trigger to restore focus to on collapse when `hideLauncher` is set and panel content uses `autoFocus`. */
+  /** Focus target on collapse when `hideLauncher` is set. */
   readonly returnFocusTo?: RefObject<HTMLElement | null> | undefined;
-  /** Controls placed before the collapse button. */
   readonly headerActions?: ReactNode;
   readonly footer?: ReactNode;
   readonly children: ReactNode;
@@ -57,7 +40,6 @@ export function hasOpenFloat(): boolean {
   return openFloatCount > 0;
 }
 
-/** Subscribe to FloatingPanel open/close transitions (used by ToastProvider on compact mobile viewports). */
 export function subscribeOpenFloats(listener: () => void): () => void {
   floatListeners.add(listener);
   return () => { floatListeners.delete(listener); };
@@ -89,7 +71,7 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   const [resizing, setResizing] = useState(false);
   const wasOpen = useRef(open);
 
-  // Capture the active opener BEFORE commit so child `autoFocus` cannot overwrite `document.activeElement` first.
+  // Capture opener before commit so child autoFocus cannot overwrite it.
   if (open && !wasOpen.current && typeof document !== "undefined") {
     const current = document.activeElement;
     if (current instanceof HTMLElement && !panel.current?.contains(current)) {
@@ -163,8 +145,7 @@ export function FloatingPanel({ open, onOpenChange, title, icon, notice, busy, h
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // An inner popup that consumed Escape keeps the panel; otherwise collapse,
-    // and claim the key so an open Drawer underneath stays open.
+    // Claim Escape so underlying Drawer stays open unless inner popup consumed it.
     if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
     onOpenChange(false);

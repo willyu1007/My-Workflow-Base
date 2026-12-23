@@ -1,16 +1,4 @@
-/**
- * Hub paradigm — the aggregation台 renderer. Domain-agnostic: it takes the
- * enabled `WorkflowModule[]` and renders the canonical Hub structure, so the
- * shape is enforced by the component (not re-assembled per project):
- *   - per-workflow stat rows (line-free StatStrip)
- *   - a workflow-scope filter + quick-actions menu in the scene toolbar
- *   - a UNIFIED to-do list rendered as `EntityRow` (never cards — Hub 铁律:
- *     to-dos are rows with a `cta`, card = 去看 / row = 去做)
- *   - named highlight blocks (each a Section with the module-supplied body)
- *
- * A host writes `() => WorkflowModule` contributors and passes the resolved
- * modules; it cannot deviate from the Hub layout.
- */
+/** Hub renderer: stat rows, scope filter, EntityRow to-dos, highlight blocks. */
 "use client";
 
 import { useState } from "react";
@@ -45,9 +33,7 @@ export function Hub({
 }): React.ReactElement {
   const [active, setActive] = useState<string>("all");
 
-  // The stat strip always shows every workflow: it is the overview, and losing
-  // half of it while filtering is what the filter is meant to avoid. Only the
-  // content below narrows.
+  // Stat strip stays unfiltered; only lower content narrows.
   const visible = active === "all" ? modules : modules.filter((m) => m.key === active);
   const attention = visible.flatMap((m) => m.attention);
   const highlights = visible.flatMap((m) => m.highlights.map((h) => ({ h, accent: m.accent })));
@@ -61,17 +47,12 @@ export function Hub({
             <div className="wb-statrow" key={m.key}>
               <button
                 type="button"
-                // Neutral, not the workflow's own colour: `--emph` is a fill
-                // palette and fails text contrast at this size for four of its
-                // six tones. The colour identity moves to the dot beside it,
-                // which is what a fill colour is for, and the selected state is
-                // a pill rather than a lightness step.
+                // Neutral text for contrast; dot carries workflow tone.
                 className={`wb-statrow__label${
                   active === m.key ? " wb-statrow__label--on" : ""
                 }`}
                 aria-pressed={active === m.key}
-                // Selecting the active one again clears the filter, so the
-                // control that narrows is also the one that restores.
+                // Clicking active chip clears filter.
                 onClick={() => setActive((a) => (a === m.key ? "all" : m.key))}
               >
                 <span className={`wb-statrow__dot wb-emph--${m.accent}`} aria-hidden="true" />

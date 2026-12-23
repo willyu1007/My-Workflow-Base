@@ -1,9 +1,3 @@
-/**
- * TableModel — the scenario-agnostic contract for the List paradigm's table
- * presentation (for dense, columnar, comparable data). A scenario declares its
- * columns + rows; the presentational `EntityTable` renders + sorts them and
- * carries no domain vocabulary. Parallels CardModel / EntityCard.
- */
 import type { ReactNode } from "react";
 
 export type ColumnAlign = "start" | "end" | "center";

@@ -20,10 +20,7 @@ export interface SegmentedControlProps<T extends string> {
   readonly className?: string;
 }
 
-/**
- * Radio-semantics segmented choice control with roving tabIndex and arrow-key
- * navigation over the shared `.wb-segmented` surface.
- */
+/** Radio-semantics segmented control with roving tabIndex and arrow keys. */
 export function SegmentedControl<T extends string>({
   label,
   value,
@@ -36,8 +33,7 @@ export function SegmentedControl<T extends string>({
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedIndex = options.findIndex((option) => option.value === value);
   const firstEnabled = options.findIndex((option) => !option.disabled);
-  // Keep tabIndex=0 on the active radio even while whole-group `disabled` (e.g. saving/busy) is true
-  // so keyboard focus never drops to document.body during async saves.
+  // Keep tabIndex=0 on active radio while disabled so focus does not drop to body.
   const focusableIndex = selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabled;
 
   const move = (from: number, delta: 1 | -1): void => {

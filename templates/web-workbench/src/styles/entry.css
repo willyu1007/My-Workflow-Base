@@ -1,7 +1,4 @@
-/* Pre-shell entry chrome. Pure Zinc canvas shared across workbenches and unified
-   sign-in: two-colour geometric wordmark, crisp white cards, and a C1-continuous
-   brand-orange route across the lower third strictly layered behind content.
-   Not a Scene, not .wb-centered. */
+/* Pre-shell entry chrome (not a Scene or .wb-centered). */
 
 .wb-entry {
   --wb-entry-muted: var(--fg-3);

@@ -1,10 +1,4 @@
-/**
- * `@willyu1007/web-workbench/next` — Next.js App Router adapter.
- *
- * Mount `<NextWorkbenchRouterProvider>` once in your root `app/layout.tsx`
- * wrapping `{children}` so every kit `<Link>`, `usePathname`, and `useNavigate`
- * delegates to `next/link` and `next/navigation`.
- */
+/** Next.js App Router adapter wrapping children in `NextWorkbenchRouterProvider`. */
 "use client";
 
 import NextLink from "next/link.js";

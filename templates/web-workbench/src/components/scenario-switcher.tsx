@@ -1,14 +1,4 @@
-/**
- * ScenarioSwitcher — the breadcrumb root. Switches between the account's
- * registered My-Chat scenarios. Presentational: the host injects the scenario
- * list + `onSwitch`/`onRegister`; routing and toasts stay host-side.
- *
- * Renders at the muted "path" tier (`wb-scenario__name`); the current page (last
- * crumb) is the only bold anchor. See <Breadcrumb>.
- *
- * When the account has at most one registered scenario and no `onRegister`
- * handler, collapses to a static breadcrumb root (no chevron, no popup).
- */
+/** Collapses to static root when `<=1` scenario and no `onRegister`. */
 "use client";
 
 import { useEffect } from "react";

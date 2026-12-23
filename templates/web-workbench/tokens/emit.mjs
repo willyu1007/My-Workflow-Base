@@ -1,22 +1,5 @@
 #!/usr/bin/env node
-/**
- * Emit src/styles/tokens.css from tokens/base.json.
- *
- *   node tokens/emit.mjs            # write
- *   node tokens/emit.mjs --check    # verify the committed CSS matches the source
- *
- * Only the `:root` block is generated. Everything after it in tokens.css — the
- * base resets and the `.mt-*` typography classes — is real CSS rather than token
- * data, so it lives in `tokens/tail.css` and is appended verbatim.
- *
- * `elevation` and `state` are deliberately NOT emitted; see their `meta` notes in
- * base.json. They are the platform-neutral source for a future native kit, and
- * the web already has --shadow-* and component-level state rules.
- *
- * Both modes also verify the Motion section against `tokens/motion-role-lock.json`
- * — the cross-repo name mapping onto the platform host's motion roles. See
- * `verifyMotionRoles` below and DECISIONS.md D-A10.
- */
+// Usage: node tokens/emit.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -45,17 +28,6 @@ const HEADER = `/* =========================================================
    loads the actual faces. See TYPOGRAPHY.md → "Fonts (host-provided)". */
 `;
 
-/**
- * Hold the Motion section to `tokens/motion-role-lock.json`.
- *
- * The kit's motion values are the platform host's, under kit names. Nothing else
- * enforces that: the cross-repo rule in DECISIONS.md keys on same-named roles, and
- * `--t-base` is not named `duration_normal`. Without this, a curve tuned here and a
- * curve tuned in the host drift apart silently and the diff shows nothing wrong.
- *
- * Runs in both write and check mode — a drifted value must not be emittable, only
- * reportable.
- */
 function verifyMotionRoles() {
   const section = source.sections.find((s) => s.title === "Motion");
   const errors = [];

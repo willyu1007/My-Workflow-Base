@@ -1,11 +1,3 @@
-/**
- * SidebarCreate — the quick-entry item that opens its menu. Items are supplied
- * by the scenario via ShellNav.create.
- *
- * The label defaults to 「新增」 for callers that only create; a scenario whose
- * menu also navigates passes its own, and each row carries a trailing mark
- * saying which it is.
- */
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -14,10 +6,6 @@ import type { CreateItemDef } from "../contracts/shell-nav.js";
 import { IconArrowRight, IconList, IconPlus } from "./icons.js";
 import { Link } from "./nav.js";
 
-/**
- * The trailing affordance. The menu mixes making something with going
- * somewhere, and the two read identically without it.
- */
 function KindMark({
   kind = "create",
 }: {

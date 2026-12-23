@@ -1,10 +1,3 @@
-/**
- * Record paradigm — "see one object whole, act on it". Structure is
- * component-locked: a `Scene` (intro + primary action top-right) hosting
- * required `Tabs` (facets), with sub-actions in a right-side `Drawer` (never a
- * page jump). A host supplies the intro, the action, the tab contents, and the
- * drawer body; it cannot deviate from intro + tabs + top-right action + drawer.
- */
 "use client";
 
 import type { ReactNode } from "react";

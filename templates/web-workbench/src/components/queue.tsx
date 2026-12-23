@@ -1,12 +1,3 @@
-/**
- * Queue paradigm — "work a pile down, one by one". Structure is component-locked:
- *   - items render as `EntityRow` rows (never cards),
- *   - each row gets a trailing **action button** (去做),
- *   - the action opens a right-side `Drawer` (never a page jump).
- *
- * A host supplies the row data, the action label, and the drawer content; it
- * cannot deviate from the rows-with-action-in-a-drawer shape.
- */
 "use client";
 
 import { useState, type ReactNode } from "react";

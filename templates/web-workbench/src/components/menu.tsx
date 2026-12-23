@@ -96,8 +96,7 @@ export function Menu(props: MenuProps): React.ReactElement {
         const leaving = !inside || focusables.length === 0 || (event.shiftKey ? active === focusables[0] : active === focusables.at(-1));
         if (leaving) {
           setOpen(false);
-          // A body-portalled trigger menu sits outside its initiator's DOM slot (and outside a Drawer/midRail);
-          // return focus to the trigger so Tab never escapes to document.body or an inert sibling.
+          // Return focus to trigger on close since body-portalled menu leaves its DOM slot.
           if (portalled && host !== "inline" && !context && inside) {
             event.preventDefault();
             root.current?.querySelector("button")?.focus();

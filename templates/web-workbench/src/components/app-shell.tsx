@@ -1,11 +1,4 @@
-/**
- * AppShell — unified 3-zone Pure Zinc workbench shell:
- * 60px/208px collapsible left navigation + optional 228px middle rail + pure main workspace.
- *
- * - Pure topbar starts directly at the breadcrumb (no back button, no middle-rail collapse chrome).
- * - Middle rail owns its own collapse trigger; when hidden it sets `inert` and shows a seam handle.
- * - Driven by one ShellNav; carries no domain vocabulary.
- */
+/** 3-zone workbench shell driven by `ShellNav`. */
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -76,26 +69,17 @@ export function AppShell({
   readonly signOutHref?: string;
   readonly onSignOut?: () => void;
   readonly onSearch?: () => void;
-  /** Optional right-aligned topbar utility controls paired with search (e.g. assistant trigger). */
   readonly topbarActions?: ReactNode;
-  /** Optional standalone trailing topbar utility control rendered between search and IdentitySwitcher (e.g. notifications). */
   readonly topbarTrailing?: ReactNode;
-  /** Optional 228px middle selection column rendered between left nav and main workspace. */
   readonly midRail?: ReactNode;
-  /** Accessible label for the middle rail and its narrow-viewport drawer trigger. */
   readonly midRailLabel?: string;
-  /** Whether the middle rail currently carries usable content (gates the narrow-viewport drawer trigger). */
   readonly midRailReady?: boolean;
-  /** Whether `midRail` is currently collapsed (sets `inert` and reveals the seam open handle). */
   readonly midRailCollapsed?: boolean;
-  /** Called when the user clicks the seam-docked `›` handle to reopen `midRail`. */
   readonly onMidRailExpand?: () => void;
-  /** Optional controlled open state for the narrow-viewport (`≤920px`) middle-rail drawer. */
   readonly midRailMobileOpen?: boolean;
   readonly onMidRailMobileOpenChange?: (open: boolean) => void;
-  /** Initial expanded state before client localStorage hydration. Defaults to `false` (60px rail). */
   readonly defaultExpanded?: boolean;
-  /** True when `defaultExpanded` was read from a server cookie so client hydration must not snap from localStorage. */
+  /** Skip localStorage override when hydrated from server cookie. */
   readonly expandedFromServer?: boolean;
   readonly children: ReactNode;
 }): React.ReactElement {
@@ -142,7 +126,7 @@ export function AppShell({
       const stored = window.localStorage.getItem(EXPANDED_KEY);
       if (stored === "1" || stored === "0") {
         setExpanded(stored === "1");
-        // Seed missing cookie once from legacy localStorage so subsequent page loads are SSR-stable.
+        // Seed cookie once from legacy localStorage for SSR stability.
         if (typeof document !== "undefined") {
           document.cookie = `${EXPANDED_KEY}=${stored}; path=/; max-age=31536000; samesite=lax`;
         }
@@ -167,8 +151,7 @@ export function AppShell({
   const mobileMidActive = hasMid && midRailReady && isMobile && mobileMidOpen;
   useModalInert(mobileMidActive, midRef, { includeFloats: true });
 
-  // Restore focus to the mobile mid-rail opener after ANY dismissal (Escape, backdrop, link, or host selection)
-  // unless another modal or detail surface already claimed focus.
+  // Restore mid-rail opener focus on dismissal unless another surface claimed it.
   useEffect(() => {
     const wasActive = prevMobileMidActiveRef.current;
     prevMobileMidActiveRef.current = mobileMidActive;
@@ -186,7 +169,7 @@ export function AppShell({
     });
   }, [mobileMidActive, isMobile]);
 
-  // Mobile middle-rail drawer modal focus lifecycle: focus entry, Tab trap (excluding closed <details>), Escape dismissal.
+  // Mobile mid-rail modal focus trap and Escape dismissal.
   useEffect(() => {
     if (!mobileMidActive) return;
     const aside = midRef.current;
@@ -224,7 +207,7 @@ export function AppShell({
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileMidActive]);
 
-  // Carry keyboard focus cleanly across desktop middle-rail collapse and reopen toggles.
+  // Move focus across desktop mid-rail collapse/expand.
   useEffect(() => {
     const prev = prevCollapsedRef.current;
     prevCollapsedRef.current = midRailCollapsed;

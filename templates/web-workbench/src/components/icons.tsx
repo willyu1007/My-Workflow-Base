@@ -1,7 +1,3 @@
-/**
- * Inline stroke icons (lucide-style), 24x24 viewBox, currentColor.
- * Pure presentational — safe in both server and client components.
- */
 import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement> & { readonly size?: number };

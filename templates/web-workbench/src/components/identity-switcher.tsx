@@ -1,12 +1,4 @@
-/**
- * IdentitySwitcher — the topbar-right chip naming the role this session is bound
- * to. Presentational: the host injects the roles and `onSwitch`; binding and
- * routing stay host-side.
- *
- * Sits opposite the scenario switcher so the topbar reads as one identity line
- * (场景 › 页面 … 角色). A role is not a permission — the chip states which
- * viewpoint the page is rendered from, nothing more.
- */
+/** Topbar bound-role switcher (viewpoint context, not authz). */
 "use client";
 
 import type { IdentityConfig, IdentityRef } from "../contracts/shell-nav.js";

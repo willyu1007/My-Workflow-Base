@@ -43,7 +43,7 @@
 
 | Task | Status | Dev Docs |
 | --- | --- | --- |
-| T-004 ui-kit-convergence | done | dev-docs/active/ui-kit-convergence |
+| T-004 ui-kit-convergence | archived | dev-docs/archive/ui-kit-convergence |
 
 ### F-003 Pre-shell workbench entry
 
@@ -52,6 +52,6 @@
 
 | Task | Status | Dev Docs |
 | --- | --- | --- |
-| T-006 web-workbench-entry-frame | done | dev-docs/active/web-workbench-entry-frame |
+| T-006 web-workbench-entry-frame | archived | dev-docs/archive/web-workbench-entry-frame |
 
 <!-- AUTO-GENERATED:END feature-map -->

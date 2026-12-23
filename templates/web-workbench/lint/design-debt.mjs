@@ -1,46 +1,5 @@
 #!/usr/bin/env node
-/**
- * @willyu1007/web-workbench — design-debt gate.
- *
- * Lets a host adopt the strict design-value lock without fixing every existing
- * violation the same day, while making sure the exceptions cannot rot: each one
- * names an owner, states a reason, and expires.
- *
- * Consume in a host project:
- *   stylelint "src/**\/*.css" -f json > .lint/style.json || true
- *   node node_modules/@willyu1007/web-workbench/dist/lint/design-debt.mjs \
- *     --report .lint/style.json --debt design-debt.json
- *
- * Reads a lint report (stylelint or ESLint JSON — the shape is auto-detected)
- * and a debt registry, then exits non-zero unless every violation is covered by
- * a live entry.
- *
- * Registry shape — all five fields are required on every entry, because an
- * exception without an owner or a deadline is just a silent permanent hole:
- *
- *   {
- *     "entries": [
- *       {
- *         "path": "apps/web/src/styles/app.css",
- *         "rules": ["declaration-property-value-disallowed-list"],
- *         "owner": "T-032",
- *         "expires_at_utc": "2026-12-31T00:00:00Z",
- *         "reason": "Why this is not being fixed now, and what will fix it."
- *       }
- *     ]
- *   }
- *
- * `rules` is a list, so an entry suppresses one rule in one file rather than
- * exempting the file wholesale. Paths are repo-relative and matched by suffix,
- * so a report holding absolute paths still resolves.
- *
- * Three failure modes are deliberate, and none of them is "quietly pass":
- *   - a violation with no entry            -> error (the point of the gate)
- *   - an entry missing a field / malformed -> error (debt-invalid)
- *   - an entry past expiry                 -> error, and it stops suppressing
- * An entry that matches nothing is reported as needless, but does not fail the
- * run: a host that fixed its debt early should not be punished for it.
- */
+// Usage: node design-debt.mjs --report <stylelint-or-eslint.json> --debt <design-debt.json>
 import { readFileSync } from "node:fs";
 
 const REQUIRED = ["path", "rules", "owner", "expires_at_utc", "reason"];

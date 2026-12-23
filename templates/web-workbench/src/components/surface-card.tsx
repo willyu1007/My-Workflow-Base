@@ -15,10 +15,6 @@ export interface SurfaceCardProps {
   readonly children: ReactNode;
 }
 
-/**
- * Framed Ceramic Pure Zinc surface container with a pure-white seamless header strip.
- * Used for structured detail sections, permission matrices, and profile cards.
- */
 export function SurfaceCard({
   title,
   desc,

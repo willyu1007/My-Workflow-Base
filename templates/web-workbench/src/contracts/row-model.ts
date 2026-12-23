@@ -1,12 +1,4 @@
-/**
- * RowModel — the scenario-agnostic contract for the List paradigm's row
- * presentation (and Queue rows). A scenario maps its object to this shape; the
- * presentational `EntityRow` renders it. Parallels CardModel / TableModel.
- *
- * `href` (List: whole-row → detail, renders a chevron) and `trailing` (Queue:
- * inline action buttons) are mutually exclusive in practice — that is exactly
- * the paradigm 铁律 "chevron = 去看 / button = 去做".
- */
+/** List/Queue row contract; `href` (link) and `trailing` (actions) are mutually exclusive. */
 import type { ReactNode } from "react";
 import type { CardTone } from "./card-model.js";
 

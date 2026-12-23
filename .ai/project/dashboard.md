@@ -18,16 +18,16 @@ next step here.
 <!-- AUTO-GENERATED:START dashboard -->
 ## Summary
 
-- Tasks: 6 (planned: 0, in-progress: 1, blocked: 0, done: 2, archived: 3)
+- Tasks: 6 (planned: 0, in-progress: 1, blocked: 0, done: 0, archived: 5)
 
 ## Recently registered or status-changed tasks
 
 | Task | Status | Feature | Dev Docs |
 | --- | --- | --- | --- |
+| T-004 ui-kit-convergence | archived | F-002 | dev-docs/archive/ui-kit-convergence |
+| T-006 web-workbench-entry-frame | archived | F-003 | dev-docs/archive/web-workbench-entry-frame |
 | T-082 workbench-selection-week | archived | F-000 | dev-docs/archive/workbench-selection-week |
-| T-006 web-workbench-entry-frame | done | F-003 | dev-docs/active/web-workbench-entry-frame |
 | T-003 workflow-batch-execution-control | archived | F-001 | dev-docs/archive/workflow-batch-execution-control |
 | T-001 workflow-base | in-progress | F-001 | dev-docs/active/workflow-base |
-| T-004 ui-kit-convergence | done | F-002 | dev-docs/active/ui-kit-convergence |
 | T-005 repository-governance-convergence | archived | F-000 | dev-docs/archive/repository-governance-convergence |
 <!-- AUTO-GENERATED:END dashboard -->

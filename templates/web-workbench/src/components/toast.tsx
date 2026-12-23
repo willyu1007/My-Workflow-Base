@@ -1,12 +1,4 @@
-/**
- * Toast — the host notification chrome. `notify()` pushes a toast (auto-closes
- * 3.8s, errors 6s); `run()` wraps an async action (busy → success / error). Tones
- * map to the wb-toast palette. Provide once near the app root (wrap your shell),
- * then call `useToast()` anywhere below it.
- *
- * NB: provide this OUTSIDE <AppShell> if your nav callbacks (onSwitch / add.onClick)
- * toast — they need useToast() in scope, so AppShell deliberately does not embed it.
- */
+/** Toast provider (mount outside `<AppShell>` so nav callbacks can call `useToast`). */
 "use client";
 
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type Context, type ReactNode } from "react";
@@ -35,10 +27,7 @@ const MAX_VISIBLE_TOASTS = 3;
 
 export interface ToastApi {
   notify: (tone: ToastTone, title: string, msg?: string, opts?: { readonly action?: ToastAction }) => number;
-  /**
-   * Show a busy toast, run `fn`, then resolve to success or error. Labels default
-   * to Chinese ("操作已完成" / "操作失败"); override via `opts` for i18n / custom copy.
-   */
+  /** Busy -> success/error wrapper; defaults to Chinese copy unless overridden in `opts`. */
   run: <T>(
     busyTitle: string,
     fn: () => Promise<T>,
@@ -73,7 +62,6 @@ export function useToast(): ToastApi {
 
 export function ToastProvider({ children, durationMs }: {
   readonly children: ReactNode;
-  /** Consumer-specific notification duration; busy work still ends with its operation. */
   readonly durationMs?: number;
 }): React.ReactElement {
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
@@ -85,7 +73,7 @@ export function ToastProvider({ children, durationMs }: {
   const idRef = useRef(0);
 
   useLayoutEffect(() => {
-    // Existing feedback follows kit modals via the Dialog registry (no document.body MutationObserver).
+    // Follow kit modals via Dialog registry (no body MutationObserver).
     const update = () => setDialog(currentToastDialog());
     update();
     return subscribeOpenDialogs(update);
@@ -93,8 +81,7 @@ export function ToastProvider({ children, durationMs }: {
 
   const updateCompactFloat = useCallback((nextCompact: boolean) => {
     if (compactFloatRef.current && !nextCompact) {
-      // Leaving compact mode removes reading-pane tabIndex; hand off focus to a surviving button
-      // inside the same toast before React commits so focus never falls to document.body (R14-2).
+      // Hand off focus before leaving compact mode removes reading-pane tabIndex.
       const active = document.activeElement;
       if (
         active instanceof HTMLElement &&
@@ -151,7 +138,7 @@ export function ToastProvider({ children, durationMs }: {
       };
       setToasts((prev) => {
         if (prev.length < MAX_VISIBLE_TOASTS) return [...prev, entry];
-        // Never evict the newly pushed entry: evict oldest non-busy prior toast, or oldest prior toast if all are busy.
+        // Evict oldest non-busy prior toast (or oldest prior) instead of the new entry.
         const prior = [...prev];
         const evictIdx = prior.findIndex((item) => item.tone !== "busy");
         if (evictIdx !== -1) prior.splice(evictIdx, 1);
@@ -195,8 +182,7 @@ export function ToastProvider({ children, durationMs }: {
   const cardGeomRef = useRef<Map<number, { readonly top: number; readonly height: number }>>(new Map());
   const lastScrollTopRef = useRef(0);
   const collapsedBurst = compactFloat && !overflowExpanded && toasts.length > 1;
-  // In compact mobile float mode, expanded bursts render newest-first so the latest notification
-  // and its action stay at scrollTop=0 while older notifications scroll beneath it.
+  // Compact expanded bursts render newest-first so latest stays at scrollTop=0.
   const visibleToasts = collapsedBurst
     ? toasts.slice(-1)
     : compactFloat && overflowExpanded
@@ -220,8 +206,7 @@ export function ToastProvider({ children, durationMs }: {
     if (!list) return;
     const active = document.activeElement;
     if (!(active instanceof HTMLElement) || !list.contains(active)) return;
-    // Keep any retained focused control (e.g. Retry) and its card inside the scrollport across
-    // toast arrivals and viewport resizes (S14 / R10-B).
+    // Keep focused control and its card inside scrollport on reflow.
     const reveal = (node: HTMLElement) => {
       const listRect = list.getBoundingClientRect();
       const rect = node.getBoundingClientRect();
@@ -247,7 +232,7 @@ export function ToastProvider({ children, durationMs }: {
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    // Monotonically increasing toast IDs distinguish genuine insertions from expiries/removals (R11-1).
+    // Monotonic IDs distinguish insertions from removals.
     const hadInsertion = latestId > maxSeenIdRef.current;
     if (latestId > maxSeenIdRef.current) maxSeenIdRef.current = latestId;
     if (!list) return;
@@ -255,12 +240,10 @@ export function ToastProvider({ children, durationMs }: {
     if (active instanceof HTMLElement && list.contains(active)) {
       revealFocusedControl();
     } else if (hadInsertion) {
-      // Only reset scroll on genuine insertions: newest-first compact stacks live at top (0);
-      // oldest-first stacks live at bottom (scrollHeight) so new errors stay visible without moving focus.
+      // Reset scroll only on insertions: compact=0, desktop=scrollHeight.
       list.scrollTop = compactFloat ? 0 : list.scrollHeight;
     } else {
-      // Expiry/removal without a new insertion: anchor the topmost surviving visible card to its
-      // exact viewport offset so removing a toast above a card being read never shifts it out of view (R12-1).
+      // Anchor topmost surviving card on removal to prevent viewport jump.
       const prevScrollTop = lastScrollTopRef.current || list.scrollTop;
       const prevGeom = cardGeomRef.current;
       if (prevScrollTop > 0 && prevGeom.size > 0) {
@@ -315,8 +298,7 @@ export function ToastProvider({ children, durationMs }: {
     };
   }, [revealFocusedControl, snapshotCardGeometry]);
 
-  // One permanent disclosure sibling (never reparented across toast arrivals, removals, or viewport resizes)
-  // paired with one flat keyed toast scroller so neither the disclosure nor retained Retry buttons ever lose focus.
+  // Keep disclosure sibling permanent outside keyed list to preserve focus.
   const showOverflow = compactFloat && toasts.length > 1;
   const feedback = <div className="wb-toasts">
     {showOverflow ? (
@@ -469,8 +451,7 @@ function ToastView({
             (hasOpenFloat() || document.querySelector(".wb-float") !== null)
           : compact;
       if (toast.msg && titleEl) {
-        // Compare inner content height against the cap with a >2px threshold so sub-pixel
-        // glyph ascenders never create phantom scrollers or implicit Chromium Tab stops (R14-2).
+        // >2px threshold avoids sub-pixel phantom scrollbars and extra Tab stops.
         const contentHeight = Math.max(titleEl.scrollHeight, titleInner?.getBoundingClientRect().height ?? 0);
         const nextTitleOverflow = contentHeight > titleEl.clientHeight + 2;
         const msgHeight = msgEl ? Math.max(msgEl.scrollHeight, msgInner?.getBoundingClientRect().height ?? 0) : 0;
@@ -491,8 +472,7 @@ function ToastView({
         setMsgOverflows(nextMsgOverflow);
         setBodyOverflows(false);
       } else if (!toast.msg && bodyEl) {
-        // Only turn title-only bodies into scroll containers when they meaningfully overflow (>2px),
-        // keeping short titles non-scrollable so the first wheel/touch gesture scrolls the list (R14-1).
+        // >2px threshold keeps short titles non-scrollable so gestures scroll the list.
         const contentHeight = Math.max(bodyEl.scrollHeight, titleInner?.getBoundingClientRect().height ?? 0);
         const nextBodyOverflow = contentHeight > bodyEl.clientHeight + 2;
         if (!nextBodyOverflow) {
@@ -526,7 +506,7 @@ function ToastView({
     const container = containerRef.current;
     return () => {
       if (focusHandledRef.current) return;
-      // Removing a toast whose close or action control holds focus must restore a viable prior control.
+      // Restore prior viable focus when focused toast unmounts.
       if (!container || !container.contains(document.activeElement)) return;
       restoreViableFocus(previousFocus.current);
     };
@@ -591,7 +571,7 @@ function ToastView({
             const prev = previousFocus.current;
             const fn = toast.action?.onClick;
             fn?.();
-            // Respect focus deliberately set by the callback; only restore prior focus if still inside this toast or lost to body.
+            // Preserve focus moved by callback; only restore if still inside toast or lost to body.
             const active = document.activeElement;
             const callbackMovedFocus =
               active instanceof HTMLElement &&

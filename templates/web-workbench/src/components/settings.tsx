@@ -1,18 +1,4 @@
-/**
- * SettingsFrame — the locked settings chrome: left section nav + right field
- * content + sticky save bar. Driven by a data SettingsSchema; the kit owns the
- * draft / dirty / save lifecycle for declared fields. Bespoke panels plug in via
- * the `slots` prop (key → ReactNode) and self-manage their own saving, so they
- * are framed but NOT counted by the unified save bar.
- *
- * Field controls reuse the kit's `mt-input` / `mt-select` / `mt-textarea` atoms;
- * the save bar reuses <ActionButton>. The breadcrumb is the page identity — the
- * frame deliberately carries no big title; the active nav entry names the section.
- *
- * State: `values` seeds the draft on mount. `onSave` should REJECT on failure so
- * the form stays dirty (do NOT swallow the error inside onSave); wire `onError`
- * to surface it. To reset the form to new external values, remount with a `key`.
- */
+/** Settings chrome; `onSave` must reject on failure so dirty state persists. */
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";

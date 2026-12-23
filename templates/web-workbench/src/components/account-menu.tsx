@@ -1,7 +1,3 @@
-/**
- * AccountMenu — bottom-of-sidebar account control. Sign-out is host-injected
- * (`signOutHref`); the kit owns the look, the host owns auth/routing.
- */
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";

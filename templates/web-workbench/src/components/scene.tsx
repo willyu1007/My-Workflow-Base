@@ -1,11 +1,3 @@
-/**
- * Scene — the unified content-area shell for every workbench scenario.
- *
- * Domain-agnostic by design: it owns layout only (scene bar, intro, stats,
- * toolbar, body) and carries no domain vocabulary. A scenario supplies the slot
- * contents (nav items, actions, stats, …), so the same shell renders any
- * workflow scene and stays a reusable template.
- */
 "use client";
 
 import type { ReactNode } from "react";
@@ -60,11 +52,6 @@ export interface SceneNavItem {
   readonly count?: number;
 }
 
-/**
- * SceneNav — segmented secondary navigation, active by pathname or explicit href.
- * Generalised from the assignment-workflow nav; driven by a plain item list so
- * any scenario can declare its own workflow steps in configuration.
- */
 export function SceneNav({
   items,
   ariaLabel,

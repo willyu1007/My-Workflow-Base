@@ -1,19 +1,9 @@
 # Workflow module contract
 
-Status: mixed; implemented sections are bound to the template source, and
-target sections are explicitly labelled.
-
-Status convention: `../ecosystem/contract-status.md`
-
-## Purpose
-This document defines how a concrete workflow module adopts the base template.
-The base repository does not load or run the module. A module is not a plugin
-marketplace package and does not execute arbitrary code from users. It is a
-controlled product module authored in the host repo or approved distribution.
+Status: mixed (implemented vs target labelled explicitly). Convention: `../ecosystem/contract-status.md`.
+Modules are controlled product modules (not user code or marketplace plugins); the base repo never loads or executes them.
 
 ## Implemented module shape
-
-The copyable contract package currently exports this exact shape:
 
 ```ts
 export type WorkflowScenarioModule = {
@@ -29,37 +19,16 @@ export type WorkflowScenarioModule = {
   trusted_invocation_handlers: WorkflowTrustedInvocationHandlerRegistry;
   internal_api_handlers: WorkflowInternalApiRegistry;
 };
-```
-
-If the host application uses a registry loader, it registers scenario modules at
-boot:
-
-```ts
-registerWorkflowScenario(exampleScenarioModule);
-registerWorkflowScenario(secondScenarioModule);
-```
-
-Registration and CI validation enforce the implemented rules listed below.
-Broader activation requirements remain target rules until the template
-validator emits them.
-
-YAML is the default declarative contract artifact. A concrete workflow may use
-an equivalent TypeScript contract constant when it does not need YAML. TypeScript
-registries are the executable binding. The platform must never dynamically
-execute user-authored YAML as code.
-
-```ts
 export type WorkflowHandlerRegistry = Record<string, WorkflowStepHandler>;
 export type WorkflowActionRegistry = Record<string, WorkflowActionHandler>;
 export type WorkflowPresenterRegistry = Record<string, unknown>;
-export type WorkflowTrustedInvocationHandlerRegistry =
-  Record<string, WorkflowTrustedInvocationHandler>;
+export type WorkflowTrustedInvocationHandlerRegistry = Record<string, WorkflowTrustedInvocationHandler>;
 export type WorkflowInternalApiRegistry = Record<string, unknown>;
 ```
 
-Every registry key must be declared in the manifest or equivalent TS contract.
-Every declared handler, action, adapter, presenter, policy, trusted invocation,
-and internal route key must have a registry binding.
+Boot registration: `registerWorkflowScenario(exampleScenarioModule);`.
+- YAML (default) or equivalent TS constant declares keys; TS registries provide executable bindings. Never dynamically execute YAML.
+- Manifest and registries must match 1:1 for every handler, action, adapter, presenter, policy, trusted invocation, and internal route key.
 
 ## Scenario manifest
 
@@ -81,14 +50,12 @@ export type ScenarioManifest = {
   event_registry: EventRegistryManifest;
   governance: GovernanceManifest;
 };
-
 export type ScenarioRecordBinding = {
   required_status: "draft" | "active" | "disabled" | "archived";
   display_name: string;
   owner_team: string;
   policy_version: number;
 };
-
 export type CapabilityManifest = {
   capability_key: string;
   label: string;
@@ -96,7 +63,6 @@ export type CapabilityManifest = {
   enablement_policy: "requires_workspace_activation" | "disabled";
   entrypoints: WorkflowEntrypointManifest[];
 };
-
 export type WorkflowEntrypointManifest = {
   entrypoint_key: string;
   label: string;
@@ -106,7 +72,6 @@ export type WorkflowEntrypointManifest = {
   allowed_step_types: WorkflowStepType[];
   steps: WorkflowStepManifest[];
 };
-
 export type WorkflowStepManifest = {
   step_key: string;
   step_type: WorkflowStepType;
@@ -115,17 +80,9 @@ export type WorkflowStepManifest = {
   retry_policy: "none" | "bounded_exponential" | "manual_only";
   timeout_ms?: number;
 };
-
 export type WorkflowStepType =
-  | "domain_action"
-  | "llm_generate"
-  | "ocr_extract"
-  | "structured_transform"
-  | "evaluate"
-  | "artifact_write"
-  | "approval_gate"
-  | "emit_event";
-
+  | "domain_action" | "llm_generate" | "ocr_extract" | "structured_transform"
+  | "evaluate" | "artifact_write" | "approval_gate" | "emit_event";
 export type CanonicalRef = {
   schema_version: 1;
   namespace: string;
@@ -133,15 +90,10 @@ export type CanonicalRef = {
   object_id: string;
   version?: number;
 };
-
 export type CanonicalRefResolver = {
   resolve(input: {
     refs: CanonicalRef[];
-    purpose:
-      | "workflow_start"
-      | "step_execution"
-      | "artifact_generation"
-      | "handoff";
+    purpose: "workflow_start" | "step_execution" | "artifact_generation" | "handoff";
     actor_id?: string;
     workspace_id: string;
     expected_versions?: Record<string, number>;
@@ -153,7 +105,6 @@ export type CanonicalRefResolver = {
     safe_payload: unknown;
   }>>;
 };
-
 export type ScenarioDataManifest = {
   context_ref_types: Array<{
     namespace: string;
@@ -179,19 +130,16 @@ export type ScenarioDataManifest = {
     handler_key: string;
   }>;
 };
-
 export type ArtifactPolicyManifest = {
   artifact_types: string[];
   exposure_levels: Record<"L0" | "L1" | "L2" | "L3" | "L4", string[]>;
   handoff_eligible: Record<string, string[]>;
 };
-
 export type ActionPolicyManifest = {
   shared_actions: string[];
   scenario_actions: string[];
   expected_version_required: boolean;
 };
-
 export type SurfaceMappingManifest = {
   chat_workflow_control?: Record<string, unknown>;
   chat_dashboard_summary?: Record<string, unknown>;
@@ -204,7 +152,6 @@ export type SurfaceMappingManifest = {
   notification_push?: Record<string, unknown>;
   admin_operator?: Record<string, unknown>;
 };
-
 export type GovernanceManifest = {
   admin_actions: string[];
   rollback: string;
@@ -212,7 +159,6 @@ export type GovernanceManifest = {
   evidence_records: string[];
   outbox_events: string[];
 };
-
 export type EventRegistryManifest = {
   standard_workflow_events: string[];
   scenario_internal_events: string[];
@@ -226,26 +172,12 @@ export type EventRegistryManifest = {
   };
   producers: Record<string, {
     owner:
-      | "workflow_ledger"
-      | "approval_service"
-      | "artifact_service"
-      | "handoff_ledger"
-      | "context_binding_owner"
-      | "evidence_writer"
-      | "platform_owner"
-      | "scenario_module";
-    write_boundary:
-      | "same_transaction"
-      | "owner_api"
-      | "handoff_receipt"
-      | "scenario_internal";
+      | "workflow_ledger" | "approval_service" | "artifact_service" | "handoff_ledger"
+      | "context_binding_owner" | "evidence_writer" | "platform_owner" | "scenario_module";
+    write_boundary: "same_transaction" | "owner_api" | "handoff_receipt" | "scenario_internal";
   }>;
-  consumers: Record<string, {
-    allowed_events: string[];
-    forbidden_events: string[];
-  }>;
+  consumers: Record<string, { allowed_events: string[]; forbidden_events: string[] }>;
 };
-
 export type InternalApiManifest = {
   routes: Array<{
     method: "GET" | "POST" | "PATCH" | "DELETE";
@@ -256,7 +188,6 @@ export type InternalApiManifest = {
     handler_key: string;
   }>;
 };
-
 export type HandoffManifest = {
   handoff_type: string;
   source_artifact_types: string[];
@@ -265,42 +196,29 @@ export type HandoffManifest = {
   policy_key: string;
   receipt_required: boolean;
   handoff_key?: string;
-  source_context_ref_types?: Array<{
-    namespace: string;
-    object_type: string;
-  }>;
+  source_context_ref_types?: Array<{ namespace: string; object_type: string }>;
   materialization_mode: "workflow_step_complete_v1";
 };
 ```
 
-Every handoff declares `materialization_mode`; X0-C defines the fatal
-activation rules that also require a stable `handoff_key` and a declared
-source.
+Every handoff declares `materialization_mode`; X0-C fatal activation rules also require a stable `handoff_key` and a declared source.
 
 ## Scenario canonical record
-`Scenario` is a database object. A module cannot activate itself with YAML only.
 
-Required publish flow:
-
-1. Create or update the canonical `Scenario` record through admin workflow APIs.
-2. Validate `scenario.manifest.yaml` or equivalent TS contract against the
-   module schema.
-3. Verify contract `scenario_key` and `scenario_record` match canonical state.
-4. Verify every contract registry key exists in TypeScript.
-5. Verify every TypeScript registry key is declared by the contract.
+`Scenario` is a DB object; YAML alone cannot self-activate. Publish flow:
+1. Create/update canonical `Scenario` via admin workflow APIs.
+2. Validate `scenario.manifest.yaml` (or TS contract) against the module schema.
+3. Verify `scenario_key` and `scenario_record` match canonical state.
+4. Verify every contract registry key exists in TS and (5) every TS registry key is declared in the contract.
 6. Run deterministic contract and journey tests.
 7. Compute `contract_hash`.
-8. Publish by updating `current_manifest_version`,
-   `current_manifest_hash`, `policy_version`, and `aggregate_version`.
+8. Update `current_manifest_version`, `current_manifest_hash`, `policy_version`, `aggregate_version`.
 
-Concrete workflow runtime APIs reject disabled scenarios, unknown contract
-hashes, stale expected versions, and modules whose boot-time registry does not
-match the published contract.
+Runtime rejects disabled scenarios, unknown contract hashes, stale expected versions, and boot-time registry mismatches.
 
 ## Target repository boundary
-Scenario repositories hide persistence and return domain entities. Business
-services, controllers, presenters, and handlers must not import ORM clients
-directly.
+
+No direct ORM imports in services, controllers, presenters, or handlers.
 
 ```ts
 export type ScenarioRepositoryFactory = (deps: {
@@ -308,7 +226,6 @@ export type ScenarioRepositoryFactory = (deps: {
   outbox: OutboxAppender;
   clock: Clock;
 }) => ScenarioRepositories;
-
 export type ScenarioRepositories = {
   capability: CapabilityRepository;
   runs: WorkflowRunRepository;
@@ -319,15 +236,11 @@ export type ScenarioRepositories = {
 
 ## Step handler contract
 
-Queue payloads contain ids only. Handlers must strong-read canonical inputs
-through repositories.
-
 ```ts
 export type WorkflowStepHandler = (
   input: WorkflowStepHandlerInput,
   deps: WorkflowStepHandlerDeps,
 ) => Promise<WorkflowStepHandlerResult>;
-
 export type WorkflowStepHandlerInput = {
   workspace_id: string;
   actor_id?: string;
@@ -348,7 +261,6 @@ export type WorkflowStepHandlerInput = {
   correlation_id: string;
   causation_id?: string;
 };
-
 export type WorkflowStepHandlerDeps = {
   repositories: ScenarioRepositories;
   llm?: LlmGateway;
@@ -357,7 +269,6 @@ export type WorkflowStepHandlerDeps = {
   clock: Clock;
   logger: SafeLogger;
 };
-
 export type WorkflowStepHandlerResult =
   | {
       status: "succeeded";
@@ -380,41 +291,26 @@ export type WorkflowStepHandlerResult =
     };
 ```
 
-Handler rules:
-- Do not trust queue payloads for business state.
-- Do not write projection/search/vector/notification systems directly.
-- Do not include raw private bodies in logs, metrics, queue payloads, or outbox
-  payloads.
-- External provider calls happen outside DB transactions.
-- Result writes must reread current run/step status and expected versions.
+- Queue payloads carry IDs only; strong-read canonical state via repositories.
+- Never write projection/search/vector/notification systems directly.
+- Never put raw private bodies in logs, metrics, queue payloads, or outbox payloads.
+- External provider calls run outside DB transactions.
+- Result writes reread current run/step status and expected versions.
 
 ## Action handler contract
 
-Shared product surfaces call `/api/workflow/actions`. Scenario modules may
-register domain action handlers behind shared action classes.
+Shared surfaces call `/api/workflow/actions`; handlers must return updated refs, aggregate versions, action availability, and outbox IDs.
 
 ```ts
 export type WorkflowActionHandler = (
   input: WorkflowActionInput,
   deps: WorkflowActionDeps,
 ) => Promise<WorkflowActionResult>;
-
 export type WorkflowActionInput = {
   action:
-    | "start_run"
-    | "submit_start_requirements"
-    | "approve"
-    | "reject"
-    | "confirm"
-    | "step_intervention"
-    | "retry"
-    | "request_manual_review"
-    | "cancel"
-    | "close"
-    | "suppress"
-    | "release"
-    | "create_handoff"
-    | string;
+    | "start_run" | "submit_start_requirements" | "approve" | "reject" | "confirm"
+    | "step_intervention" | "retry" | "request_manual_review" | "cancel" | "close"
+    | "suppress" | "release" | "create_handoff" | string;
   target_type: string;
   target_id: string;
   expected_version?: number;
@@ -429,60 +325,37 @@ export type WorkflowActionInput = {
 };
 ```
 
-Action handlers must return updated refs, aggregate versions, action
-availability, and outbox ids.
-
 ## Internal API handler contract
-Internal APIs are optional and Web/Admin-only. They are for scenario-specific
-operator functions that do not belong in the shared product API.
 
-Rules:
-- Every route must be declared in `internal_api.routes`.
-- Every route must bind to an `internal_api` registry key.
-- Routes that write workflow facts must use expected versions, canonical
-  repositories, evidence logging, and outbox.
-- Routes must not be callable by chat, mobile dashboard, forum, RAG,
-  notification, public links, or external clients.
-- Routes must not create private run, approval, artifact, or handoff identities.
+Optional, Web/Admin-only routes:
+- Declare every route in `internal_api.routes` and bind to an `internal_api` registry key.
+- Fact-writing routes use expected versions, canonical repositories, evidence logging, and outbox.
+- Forbidden for chat, mobile dashboard, forum, RAG, notification, public links, or external clients.
+- Must not mint private run, approval, artifact, or handoff identities.
 
 ## Trusted invocation handler contract
 
-`scenario_contracts.trusted_invocation.operations` bind only to the dedicated
-`trusted_invocation_handlers` registry. They MUST NOT resolve through step,
-action, presenter, policy, adapter, or ordinary `internal_api_handlers`
-registries.
-
-The transport adapter MUST finish service-credential authentication, detached
-signature verification, exact route declaration lookup, clock-window checks,
-and one-time nonce consumption before it constructs
-`WorkflowVerifiedScenarioInvocationV1`. The dispatcher does not perform or
-replace those transport-authentication checks. It revalidates the closed
-invocation body, contract hash, manifest operation, ingress and handler binding,
-then passes a sanitized `{ invocation, declaration }` object to the handler.
-Detached signatures, transport credentials, trust policies, public keys and
-other raw authentication material MUST NOT reach the handler.
+- `scenario_contracts.trusted_invocation.operations` bind exclusively to `trusted_invocation_handlers` (never step/action/presenter/policy/adapter/`internal_api_handlers`).
+- Transport adapter MUST complete service-credential auth, detached signature verification, exact route lookup, clock-window checks, and one-time nonce consumption before building `WorkflowVerifiedScenarioInvocationV1`.
+- Host MUST call `dispatchTrustedScenarioInvocation` only with verifier output; dispatcher revalidates closed invocation body, contract hash, manifest operation, ingress, and handler binding, strips auth/verification metadata (signatures, credentials, trust policies, public keys), and passes sanitized `{ invocation, declaration }`.
 
 ```ts
 export type WorkflowVerifiedScenarioInvocationV1<TInput = unknown> = {
   invocation: ScenarioPrivateInvocationV1<TInput>;
   declaration: ScenarioTrustedInvocationDeclarationV1;
 };
-
 export type WorkflowTrustedInvocationHandler = (
   verified: WorkflowVerifiedScenarioInvocationV1,
 ) => Promise<unknown>;
 ```
 
-The host MUST call `dispatchTrustedScenarioInvocation` only with the verifier's
-output. The dispatcher requires one exact manifest operation and one exact
-ingress, resolves only `trusted_invocation_handlers`, and strips any additional
-verification metadata before calling scenario code.
+## Presenter contract & surface adapters
 
-## Presenter contract
-
-Presenters convert canonical state into safe surface payloads.
+`WorkflowRuntimePort` follows `api-contract.md`. `CanonicalRef` is defined in Scenario manifest above.
 
 ```ts
+import type { WorkflowRuntimePort } from "@workflow/contracts/api";
+
 export type WorkflowPresenters = {
   chat_workflow_control(input: ChatWorkflowControlInput): Promise<WorkflowControlView>;
   chat_dashboard_summary(input: PresenterInput): Promise<WorkflowDashboardSummary>;
@@ -493,333 +366,126 @@ export type WorkflowPresenters = {
   mobile_summary(input: PresenterInput): Promise<WorkflowMobileSummary>;
   admin_summary(input: PresenterInput): Promise<WorkflowAdminSummary>;
 };
-```
-
-Concrete workflows expose these presenters through standard surface adapters or
-equivalent route groups. Chat must depend on the chat adapter shape, not on
-workflow-private handlers.
-
-The standard adapter closure is intentionally small. A concrete workflow may
-implement these as REST routes, RPC handlers, or in-process ports, but shared
-product surfaces depend on these shapes rather than scenario-private APIs.
-`WorkflowRuntimePort` follows the worker runtime port defined in
-`api-contract.md`.
-
-In host code, these DTOs should live in one workflow contract package and be
-re-exported by API, module, and surface adapters. They are listed here only to
-keep the scenario-module scaffold self-contained.
-
-```ts
-import type { WorkflowRuntimePort } from "@workflow/contracts/api";
-
-export type CanonicalRef = {
-  schema_version: 1;
-  namespace: string;
-  object_type: string;
-  object_id: string;
-  version?: number;
-};
-
 export type WorkflowActionAvailability = {
-  action: string;
-  available: boolean;
-  reason_code: string;
-  target_type: string;
-  target_id: string;
-  expected_version?: number;
+  action: string; available: boolean; reason_code: string;
+  target_type: string; target_id: string; expected_version?: number;
 };
-
 export type WorkflowRunRef = {
-  run_id: string;
-  scenario_key: string;
-  capability_key: string;
-  entrypoint_key: string;
-  workflow_version_id: string;
-  status: string;
-  aggregate_version: number;
+  run_id: string; scenario_key: string; capability_key: string; entrypoint_key: string;
+  workflow_version_id: string; status: string; aggregate_version: number;
 };
-
-export type PresenterInput = {
-  workspace_id: string;
-  actor_id?: string;
-  target_ref: CanonicalRef;
-  client_surface: string;
-};
-
-export type ChatWorkflowControlInput = PresenterInput & {
-  thread_id?: string;
-  message_id?: string;
-};
-
-export type CitationInput = {
-  workspace_id: string;
-  actor_id?: string;
-  source_refs: CanonicalRef[];
-  purpose: string;
-};
-
+export type PresenterInput = { workspace_id: string; actor_id?: string; target_ref: CanonicalRef; client_surface: string };
+export type ChatWorkflowControlInput = PresenterInput & { thread_id?: string; message_id?: string };
+export type CitationInput = { workspace_id: string; actor_id?: string; source_refs: CanonicalRef[]; purpose: string };
 export type ChatRecommendInput = {
-  workspace_id: string;
-  actor_id?: string;
-  thread_id: string;
-  message_id?: string;
-  purpose: string;
-  max_results?: number;
+  workspace_id: string; actor_id?: string; thread_id: string;
+  message_id?: string; purpose: string; max_results?: number;
 };
-
 export type ChatWorkflowRecommendation = {
-  scenario_key: string;
-  capability_key: string;
-  entrypoint_key: string;
-  safe_title: string;
-  safe_summary?: string;
-  start_requirements: WorkflowStartRequirement[];
+  scenario_key: string; capability_key: string; entrypoint_key: string;
+  safe_title: string; safe_summary?: string; start_requirements: WorkflowStartRequirement[];
 };
-
 export type WorkflowStartRequirement = {
-  requirement_key: string;
-  schema_version: number;
-  required: boolean;
-  safe_label: string;
-  safe_help?: string;
+  requirement_key: string; schema_version: number; required: boolean; safe_label: string; safe_help?: string;
 };
-
 export type ChatStartRequirementsInput = {
-  workspace_id: string;
-  actor_id?: string;
-  scenario_key: string;
-  capability_key: string;
-  entrypoint_key: string;
-  input: Record<string, unknown>;
+  workspace_id: string; actor_id?: string; scenario_key: string;
+  capability_key: string; entrypoint_key: string; input: Record<string, unknown>;
 };
-
 export type WorkflowRunPreview = {
-  scenario_key: string;
-  capability_key: string;
-  entrypoint_key: string;
-  input_refs: CanonicalRef[];
-  action_availability: WorkflowActionAvailability[];
+  scenario_key: string; capability_key: string; entrypoint_key: string;
+  input_refs: CanonicalRef[]; action_availability: WorkflowActionAvailability[];
 };
-
 export type ChatStartRunInput = ChatStartRequirementsInput & {
-  idempotency_key: string;
-  correlation_id: string;
-  expected_workflow_version?: number;
+  idempotency_key: string; correlation_id: string; expected_workflow_version?: number;
 };
-
 export type StrongConfirmActionInput = {
-  workspace_id: string;
-  actor_id?: string;
-  action: string;
-  target_type: string;
-  target_id: string;
-  expected_version: number;
-  idempotency_key: string;
-  correlation_id: string;
-  reason_code: string;
+  workspace_id: string; actor_id?: string; action: string; target_type: string; target_id: string;
+  expected_version: number; idempotency_key: string; correlation_id: string; reason_code: string;
 };
-
-export type ChatDashboardSummaryInput = {
-  workspace_id: string;
-  actor_id?: string;
-  limit?: number;
-};
-
-export type WorkflowActionCommand = StrongConfirmActionInput & {
-  client_surface: string;
-  reason_text?: string;
-};
-
+export type ChatDashboardSummaryInput = { workspace_id: string; actor_id?: string; limit?: number };
+export type WorkflowActionCommand = StrongConfirmActionInput & { client_surface: string; reason_text?: string };
 export type WorkflowActionResult = {
-  target: CanonicalRef;
-  run?: WorkflowRunRef;
-  affected_refs: CanonicalRef[];
-  action_availability: WorkflowActionAvailability[];
+  target: CanonicalRef; run?: WorkflowRunRef;
+  affected_refs: CanonicalRef[]; action_availability: WorkflowActionAvailability[];
 };
-
-export type RunDetailInput = {
-  workspace_id: string;
-  actor_id?: string;
-  run_id: string;
-};
-
+export type RunDetailInput = { workspace_id: string; actor_id?: string; run_id: string };
 export type ArtifactPreviewInput = {
-  workspace_id: string;
-  actor_id?: string;
-  artifact_id: string;
+  workspace_id: string; actor_id?: string; artifact_id: string;
   requested_level: "L0" | "L1" | "L2" | "L3" | "L4";
 };
-
 export type WorkflowArtifactPreview = {
-  artifact_id: string;
-  run_id: string;
-  artifact_type: string;
+  artifact_id: string; run_id: string; artifact_type: string;
   exposure_level: "L0" | "L1" | "L2" | "L3" | "L4";
-  safe_title?: string;
-  safe_summary?: string;
-  safe_preview?: string;
-  unavailable_reason?: string;
-  aggregate_version: number;
+  safe_title?: string; safe_summary?: string; safe_preview?: string;
+  unavailable_reason?: string; aggregate_version: number;
 };
-
 export type HandoffRequestInput = {
-  workspace_id: string;
-  actor_id?: string;
-  handoff_type: string;
-  source_refs: CanonicalRef[];
-  requested_purpose: string;
-  expected_versions?: Record<string, number>;
-  idempotency_key: string;
-  correlation_id: string;
-  client_surface: string;
+  workspace_id: string; actor_id?: string; handoff_type: string; source_refs: CanonicalRef[];
+  requested_purpose: string; expected_versions?: Record<string, number>;
+  idempotency_key: string; correlation_id: string; client_surface: string;
 };
-
 export type WorkflowHandoffResult = {
-  handoff_id: string;
-  handoff_type: string;
+  handoff_id: string; handoff_type: string;
   status: "requested" | "accepted" | "rejected" | "duplicate" | "completed" | "failed";
-  source_refs: CanonicalRef[];
-  downstream_refs: CanonicalRef[];
-  reason_code?: string;
-  aggregate_version: number;
+  source_refs: CanonicalRef[]; downstream_refs: CanonicalRef[];
+  reason_code?: string; aggregate_version: number;
 };
-
 export type ScenarioHandoffRequestSnapshot = {
-  requestId: string;
-  handoffKey: string;
-  requestedPurpose: string;
-  sourceContextRefs?: CanonicalRef[];
-  sourceArtifactRefs?: CanonicalRef[];
-  expiresAt?: string;
+  requestId: string; handoffKey: string; requestedPurpose: string;
+  sourceContextRefs?: CanonicalRef[]; sourceArtifactRefs?: CanonicalRef[]; expiresAt?: string;
 };
-
 export type WorkflowHandoffDraft = {
-  draft_key: string;
-  handoff_key: string;
-  requested_purpose: string;
-  source_context_refs?: CanonicalRef[];
-  source_refs?: CanonicalRef[];
-  expected_versions?: Record<string, number>;
-  expires_at?: string;
+  draft_key: string; handoff_key: string; requested_purpose: string;
+  source_context_refs?: CanonicalRef[]; source_refs?: CanonicalRef[];
+  expected_versions?: Record<string, number>; expires_at?: string;
 };
-
 export type ScenarioCommandDriverContext = {
-  driverRef: CanonicalRef;
-  contractHash: string;
-  capabilityKey: string;
-  entrypointKey: string;
-  claimToken: string;
-  expectedStepVersion: number;
+  driverRef: CanonicalRef; contractHash: string; capabilityKey: string;
+  entrypointKey: string; claimToken: string; expectedStepVersion: number;
 };
-
-export type WorkflowHandoffLifecycleStatusV1 =
-  | "requested"
-  | "completed"
-  | "stopped"
-  | "failed";
-
+export type WorkflowHandoffLifecycleStatusV1 = "requested" | "completed" | "stopped" | "failed";
 export type MaterializedHandoff = {
   draft_key: string;
   handoff_ref: CanonicalRef & { namespace: "my_chat"; object_type: "workflow_handoff" };
   disposition: "created" | "existing";
 };
-
-export type DashboardCardListInput = {
-  workspace_id: string;
-  actor_id?: string;
-  status?: string;
-  limit?: number;
-};
-
-export type RunSummaryInput = {
-  workspace_id: string;
-  actor_id?: string;
-  run_id: string;
-};
-
+export type DashboardCardListInput = { workspace_id: string; actor_id?: string; status?: string; limit?: number };
+export type RunSummaryInput = { workspace_id: string; actor_id?: string; run_id: string };
 export type WorkflowControlView = {
-  recommendations: ChatWorkflowRecommendation[];
-  action_availability: WorkflowActionAvailability[];
+  recommendations: ChatWorkflowRecommendation[]; action_availability: WorkflowActionAvailability[];
 };
-
 export type WorkflowDashboardSummary = ChatDashboardSummary;
-
 export type WorkflowCitationPackage = {
   source_refs: CanonicalRef[];
-  safe_citations: Array<{
-    source_ref: CanonicalRef;
-    safe_title: string;
-    trust_label?: string;
-  }>;
+  safe_citations: Array<{ source_ref: CanonicalRef; safe_title: string; trust_label?: string }>;
 };
-
 export type WorkflowDomainWorkbench = {
-  context_refs: CanonicalRef[];
-  action_availability: WorkflowActionAvailability[];
+  context_refs: CanonicalRef[]; action_availability: WorkflowActionAvailability[];
 };
-
 export type WorkflowRunWorkbench = {
-  run: WorkflowRunRef;
-  artifacts: WorkflowArtifactPreview[];
-  action_availability: WorkflowActionAvailability[];
+  run: WorkflowRunRef; artifacts: WorkflowArtifactPreview[]; action_availability: WorkflowActionAvailability[];
 };
-
 export type WorkflowDashboardCard = {
-  run_id: string;
-  scenario_key: string;
-  capability_key: string;
-  entrypoint_key: string;
-  title: string;
-  status: string;
-  requires_attention: boolean;
-  action_availability: WorkflowActionAvailability[];
-  aggregate_version: number;
+  run_id: string; scenario_key: string; capability_key: string; entrypoint_key: string;
+  title: string; status: string; requires_attention: boolean;
+  action_availability: WorkflowActionAvailability[]; aggregate_version: number;
 };
-
 export type WorkflowMobileSummary = {
-  run: WorkflowRunRef;
-  cards: WorkflowDashboardCard[];
-  action_availability: WorkflowActionAvailability[];
+  run: WorkflowRunRef; cards: WorkflowDashboardCard[]; action_availability: WorkflowActionAvailability[];
 };
-
 export type WorkflowAdminSummary = {
-  scenario_key?: string;
-  capability_key?: string;
-  status: string;
+  scenario_key?: string; capability_key?: string; status: string;
   findings?: WorkflowModuleValidationReport["findings"];
 };
-
-export type ModuleValidationInput = {
-  scenario_key: string;
-  activation_target: "dev" | "pilot" | "ga" | "disabled";
-};
-
+export type ModuleValidationInput = { scenario_key: string; activation_target: "dev" | "pilot" | "ga" | "disabled" };
 export type PublishVersionInput = {
-  scenario_key: string;
-  capability_key?: string;
-  manifest_version: number;
-  contract_hash: string;
-  dry_run: boolean;
-  change_summary: string;
+  scenario_key: string; capability_key?: string; manifest_version: number;
+  contract_hash: string; dry_run: boolean; change_summary: string;
 };
-
-export type DisableCapabilityInput = {
-  scenario_key: string;
-  capability_key: string;
-  reason_code: string;
-};
-
-export type EvidenceReadInput = {
-  workspace_id: string;
-  actor_id?: string;
-  target_ref: CanonicalRef;
-};
-
-export type WorkflowEvidenceView = {
-  evidence_refs: CanonicalRef[];
-  safe_summary: string;
-};
-
+export type DisableCapabilityInput = { scenario_key: string; capability_key: string; reason_code: string };
+export type EvidenceReadInput = { workspace_id: string; actor_id?: string; target_ref: CanonicalRef };
+export type WorkflowEvidenceView = { evidence_refs: CanonicalRef[]; safe_summary: string };
 export type WorkflowSurfaceAdapters = {
   chat_workflow_control: ChatWorkflowAdapter;
   web_run_workbench: WorkflowRunWorkbenchAdapter;
@@ -827,156 +493,69 @@ export type WorkflowSurfaceAdapters = {
   admin_operator: WorkflowAdminAdapter;
   worker_runtime: WorkflowRuntimePort;
 };
-
 export type WorkflowRunWorkbenchAdapter = {
   get_run_detail(input: RunDetailInput): Promise<WorkflowRunWorkbench>;
   execute_action(input: WorkflowActionCommand): Promise<WorkflowActionResult>;
   get_artifact_preview(input: ArtifactPreviewInput): Promise<WorkflowArtifactPreview>;
   create_handoff(input: HandoffRequestInput): Promise<WorkflowHandoffResult>;
 };
-
 export type WorkflowDashboardAdapter = {
   list_cards(input: DashboardCardListInput): Promise<WorkflowDashboardCard[]>;
   get_run_summary(input: RunSummaryInput): Promise<WorkflowMobileSummary>;
   execute_action(input: WorkflowActionCommand): Promise<WorkflowActionResult>;
 };
-
 export type WorkflowAdminAdapter = {
   validate_module(input: ModuleValidationInput): Promise<WorkflowModuleValidationReport>;
   publish_version(input: PublishVersionInput): Promise<WorkflowAdminSummary>;
   disable_capability(input: DisableCapabilityInput): Promise<WorkflowAdminSummary>;
   get_evidence(input: EvidenceReadInput): Promise<WorkflowEvidenceView>;
 };
-```
-
-These vNext types do not replace `HandoffRequestInput` or
-`WorkflowHandoffResult`. In particular, the versioned lifecycle is separate
-from the legacy status union, and `created/existing` describes materialization
-disposition rather than business lifecycle. `claimToken` is transient trusted
-call evidence: it is forbidden from snapshots, drafts, materialized results,
-contract hashes, logs, and presenter/output DTOs.
-
-```ts
 export type ChatWorkflowAdapter = {
   recommend(input: ChatRecommendInput): Promise<ChatWorkflowRecommendation[]>;
-  submit_start_requirements(
-    input: ChatStartRequirementsInput,
-  ): Promise<WorkflowRunPreview>;
+  submit_start_requirements(input: ChatStartRequirementsInput): Promise<WorkflowRunPreview>;
   start_run(input: ChatStartRunInput): Promise<WorkflowRunRef>;
   confirm_action(input: StrongConfirmActionInput): Promise<WorkflowActionResult>;
-  get_dashboard_summary(
-    input: ChatDashboardSummaryInput,
-  ): Promise<ChatDashboardSummary>;
+  get_dashboard_summary(input: ChatDashboardSummaryInput): Promise<ChatDashboardSummary>;
   get_citation_package(input: CitationInput): Promise<WorkflowCitationPackage>;
 };
-```
-
-Chat adapter conflict payloads must use `ChatConflictSummary` only. Detailed
-workflow conflicts are mapped to chat-safe statuses before leaving the concrete
-workflow:
-
-```ts
 export type ChatConflictSummary = {
   conflict_id: string;
   status: "blocked" | "unavailable" | "needs_review";
   severity: "info" | "warning" | "blocking";
-  safe_title: string;
-  safe_message: string;
-  reason_code: string;
-  target_link?: string;
+  safe_title: string; safe_message: string; reason_code: string; target_link?: string;
 };
-
 export type ChatDashboardSummary = {
-  counts: {
-    running: number;
-    completed: number;
-    blocked: number;
-    needs_review: number;
-    unavailable: number;
-  };
+  counts: { running: number; completed: number; blocked: number; needs_review: number; unavailable: number };
   conflicts: ChatConflictSummary[];
-  links: Array<{
-    label: string;
-    target_link: string;
-  }>;
+  links: Array<{ label: string; target_link: string }>;
 };
-```
-
-Chat must not receive domain context refs, expected/actual versions, resolver
-errors, allowed resolution actions, raw artifact/domain payloads, or evidence
-details.
-
-Resolution actions are declared by standard name and implemented by the concrete
-workflow. They are exposed only to Web/Admin operation surfaces, except ordinary
-lightweight workflow commands such as `cancel_run` where a mobile surface is
-explicitly allowed.
-
-```ts
 export type ResolutionAction =
-  | "confirm_continue_snapshot"
-  | "reselect_context"
-  | "refresh_context"
-  | "edit_domain_object"
-  | "rerun_step"
-  | "cancel_run"
-  | "suppress_artifact"
-  | "admin_repair";
-
+  | "confirm_continue_snapshot" | "reselect_context" | "refresh_context" | "edit_domain_object"
+  | "rerun_step" | "cancel_run" | "suppress_artifact" | "admin_repair";
 export type ResolutionActionRequest = {
   action: ResolutionAction;
   target_type: "run" | "step" | "artifact" | "approval" | "handoff" | "context";
-  target_id: string;
-  conflict_id: string;
-  expected_version: number;
-  reason_code: string;
-  actor_id: string;
-  workspace_id: string;
-  idempotency_key: string;
-  correlation_id: string;
+  target_id: string; conflict_id: string; expected_version: number; reason_code: string;
+  actor_id: string; workspace_id: string; idempotency_key: string; correlation_id: string;
   client_surface: "web_run_workbench" | "web_domain_workbench" | "admin_operator" | "mobile_dashboard";
 };
-```
-
-Chat must not submit `ResolutionActionRequest`; it may only expose the
-`target_link` supplied in `ChatConflictSummary`.
-
-Concrete workflows must append minimal evidence records for high-risk
-resolution actions, denied attempts, handoff transitions, and domain context
-mutations that can affect more than one workflow. This is an implementation
-obligation for the concrete workflow, not a full audit product requirement.
-
-```ts
 export type EvidenceRecord = {
-  evidence_id: string;
-  event_type: string;
-  actor_id?: string;
-  workspace_id: string;
-  target_type: string;
-  target_id: string;
-  action: string;
+  evidence_id: string; event_type: string; actor_id?: string; workspace_id: string;
+  target_type: string; target_id: string; action: string;
   result: "succeeded" | "failed" | "denied";
-  reason_code?: string;
-  before_version?: number;
-  after_version?: number;
-  policy_version?: number;
-  resolver_key?: string;
-  correlation_id: string;
-  trace_id?: string;
-  created_at: string;
+  reason_code?: string; before_version?: number; after_version?: number;
+  policy_version?: number; resolver_key?: string;
+  correlation_id: string; trace_id?: string; created_at: string;
 };
 ```
 
-Evidence records store ids, versions, reason codes, policy/resolver keys, and
-trace metadata only. They must not store private bodies, prompt/provider
-payloads, object keys, vectors, secrets, or full before/after snapshots.
-
-Presenter rules:
-- Projection presenters may return L0-L2 only.
-- Web workbench and admin exception presenters may return L3 only after
-  authorization.
-- Presenters must include reason codes for unavailable actions.
-- Presenters must not expose raw provider payloads, object keys, prompt bodies,
-  vectors, secrets, or tokens.
+Invariants:
+- vNext types do not replace `HandoffRequestInput` or `WorkflowHandoffResult`; `WorkflowHandoffLifecycleStatusV1` is distinct from legacy status, and `created`/`existing` is materialization disposition only.
+- `claimToken` is transient call evidence — forbidden from snapshots, drafts, materialized results, contract hashes, logs, and presenter/output DTOs.
+- Chat depends on `ChatWorkflowAdapter` only; conflicts use `ChatConflictSummary` only (no context refs, versions, resolver errors, resolution actions, raw payloads, or evidence details). Chat must not submit `ResolutionActionRequest` (expose `target_link` only).
+- Resolution actions are Web/Admin-only (except lightweight commands like `cancel_run` where mobile is allowed).
+- Minimal append-only `EvidenceRecord` required for high-risk resolution actions, denied attempts, handoff transitions, and multi-workflow domain context mutations. IDs/versions/reason codes/keys/trace only — no private bodies, prompts, provider payloads, object keys, vectors, secrets, or full snapshots.
+- Projection presenters: L0-L2 only. Web workbench / admin exception presenters: L3 only after authz. Always include reason codes for unavailable actions; never expose raw provider payloads, object keys, prompts, vectors, secrets, or tokens.
 
 ## Policy contract
 
@@ -987,259 +566,99 @@ export type WorkflowPolicies = {
   can_create_handoff(input: HandoffPolicyInput): Promise<PolicyDecision>;
   can_admin_govern(input: AdminPolicyInput): Promise<PolicyDecision>;
 };
-
 export type PolicyDecision = {
-  allowed: boolean;
-  reason_code: string;
-  policy: string;
-  evidence_hints?: Record<string, unknown>;
+  allowed: boolean; reason_code: string; policy: string; evidence_hints?: Record<string, unknown>;
 };
-
 export type HandoffPolicyInput = ArtifactPolicyInput & {
-  handoff_type: string;
-  requested_purpose: string;
-  source_refs: CanonicalRef[];
+  handoff_type: string; requested_purpose: string; source_refs: CanonicalRef[];
 };
 ```
 
-Unknown policy, missing purpose, stale lifecycle, or unsupported surface defaults
-to deny.
+Unknown policy, missing purpose, stale lifecycle, or unsupported surface defaults to deny.
 
 ## Event contract
 
-Scenario modules may emit only registered event names. Event payloads are
-bodyless and contain ids, versions, reason codes, trace metadata, and
-actor/workspace ids. Canonical statuses stay in the canonical aggregate and are
-read after reread.
+Emit only registered names. Payloads are bodyless, refs-only, no PII, no canonical status fields; consumers reread canonical state.
 
-Event registry has three layers.
-
-Layer 1: platform events. These belong to host product owners outside workflow,
-for example content, public draft, publication, forum, knowledge, notification,
-personalization, projection invalidation, and evidence/audit owners. Concrete
-workflow modules may trigger them only through the appropriate owner API or
-handoff receipt path.
-
-Layer 2: standard workflow events. These are the only workflow events that
-shared product consumers may depend on:
-
-```txt
-workflow.run.created
-workflow.run.updated
-
-workflow.step.started
-workflow.step.completed
-workflow.step.failed
-workflow.step.retry_requested
-workflow.step.manual_review_required
-
-workflow.approval.requested
-workflow.approval.resolved
-
-workflow.artifact.created
-workflow.artifact.updated
-workflow.artifact.deleted
-workflow.artifact.expired
-
-workflow.handoff.requested
-workflow.handoff.receipt_recorded
-workflow.handoff.invalidated
-
-workflow.context.bound
-workflow.context.rebind_required
-workflow.context.rebound
-
-workflow.evidence.recorded
-```
-
-Run terminal states are carried by `workflow.run.updated` plus canonical
-`run.status`; the registry intentionally avoids separate
-`workflow.run.completed` and `workflow.run.failed` events.
-
-Standard workflow event payloads use one refs-only shape:
+Three layers:
+1. **Platform events**: owned outside workflow (content, public draft, publication, forum, knowledge, notification, personalization, projection invalidation, evidence/audit). Triggered only via owner API or handoff receipt.
+2. **Standard workflow events** (sole workflow events shared consumers may depend on):
+   `workflow.run.created`, `workflow.run.updated` (terminal state lives in canonical `run.status`; no `workflow.run.completed` or `workflow.run.failed`),
+   `workflow.step.started`, `workflow.step.completed`, `workflow.step.failed`, `workflow.step.retry_requested`, `workflow.step.manual_review_required`,
+   `workflow.approval.requested`, `workflow.approval.resolved`,
+   `workflow.artifact.created`, `workflow.artifact.updated`, `workflow.artifact.deleted`, `workflow.artifact.expired`,
+   `workflow.handoff.requested`, `workflow.handoff.receipt_recorded`, `workflow.handoff.invalidated`,
+   `workflow.context.bound`, `workflow.context.rebind_required`, `workflow.context.rebound`,
+   `workflow.evidence.recorded`.
+3. **Scenario internal events**: `{scenario_key}.{capability_key}.{aggregate}.{verb}` (e.g. `example.authoring.artifact.generated`). Forbidden for shared chat, mobile, forum, RAG, notification, PPR, and search consumers.
 
 ```ts
 export type WorkflowSignalPayload = {
-  body: "no_body";
-  pii: "no_pii";
-  signal_version: 1;
-  run_id?: string;
-  step_id?: string;
-  artifact_id?: string;
-  approval_id?: string;
-  handoff_id?: string;
-  context_binding_id?: string;
-  evidence_id?: string;
-  scenario_key?: string;
-  capability_key?: string;
-  entrypoint_key?: string;
-  workflow_version_id?: string;
-  target_type?: string;
-  target_id?: string;
-  source_refs?: CanonicalRef[];
+  body: "no_body"; pii: "no_pii"; signal_version: 1;
+  run_id?: string; step_id?: string; artifact_id?: string; approval_id?: string;
+  handoff_id?: string; context_binding_id?: string; evidence_id?: string;
+  scenario_key?: string; capability_key?: string; entrypoint_key?: string; workflow_version_id?: string;
+  target_type?: string; target_id?: string; source_refs?: CanonicalRef[];
   expected_versions?: Record<string, number>;
-  handoff_type?: string;
-  requested_purpose?: string;
-  reason_code?: string;
-  invalidation_reason?: string;
-  client_surface?: string;
+  handoff_type?: string; requested_purpose?: string;
+  reason_code?: string; invalidation_reason?: string; client_surface?: string;
 };
 ```
 
-Payload minimums:
+| Event family | Aggregate | Producer owner | Required payload refs | Allowed shared consumers |
+|---|---|---|---|---|
+| Platform events | — | Platform owner | — | Owner downstreams, declared readers |
+| `workflow.run.created` | `workflow_run` | Workflow ledger | `scenario_key`, `capability_key`, `entrypoint_key`, `workflow_version_id` | Projection, notification reader, admin replay |
+| `workflow.run.updated` | `workflow_run` | Workflow ledger | `reason_code?` | Projection, notification reader, admin replay |
+| `workflow.step.*` | `workflow_step` | Worker/ledger write path | `run_id`, `step_id`, `reason_code?` | Projection, admin replay |
+| `workflow.approval.*` | `workflow_approval` | Approval command/service | `approval_id`, `target_type`, `target_id`, `expected_versions?` | Projection, notification reader, admin replay |
+| `workflow.artifact.*` | `workflow_artifact` | Artifact repo/service | `artifact_id`, `run_id?`, `source_refs?`, `invalidation_reason?` | Projection, notification reader, handoff policy evaluator, admin replay |
+| `workflow.handoff.*` | `workflow_handoff` | Handoff ledger service | `handoff_id`, `handoff_type`, `source_refs`, `expected_versions`, `requested_purpose` | Public draft/forum, RAG/knowledge, notification, admin replay |
+| `workflow.context.*` | `workflow_context_binding` | Context binding/resolver owner | `context_binding_id`, `target_type`, `target_id`, `source_refs` | Workflow replay, admin, downstream invalidation evaluator |
+| `workflow.evidence.recorded` | `workflow_evidence` | Evidence log writer | `evidence_id`, `target_type`, `target_id` | Admin/replay/compliance tooling |
+| Scenario internal events | — | Scenario module | — | None (no shared consumers) |
 
-| Event family | Aggregate | Required payload refs |
-|---|---|---|
-| `workflow.run.created` | `workflow_run` | scenario/capability/entrypoint/version refs |
-| `workflow.run.updated` | `workflow_run` | `reason_code?` |
-| `workflow.step.*` | `workflow_step` | `run_id`, `step_id`, `reason_code?` |
-| `workflow.approval.*` | `workflow_approval` | `approval_id`, `target_type`, `target_id`, `expected_versions?` |
-| `workflow.artifact.*` | `workflow_artifact` | `artifact_id`, `run_id?`, `source_refs?`, `invalidation_reason?` |
-| `workflow.handoff.*` | `workflow_handoff` | `handoff_id`, `handoff_type`, `source_refs`, `expected_versions`, `requested_purpose` |
-| `workflow.context.*` | `workflow_context_binding` | `context_binding_id`, `target_type`, `target_id`, `source_refs` |
-| `workflow.evidence.recorded` | `workflow_evidence` | `evidence_id`, `target_type`, `target_id` |
-
-Payloads must not include canonical status fields. Consumers reread canonical
-state and derive behavior through presenters.
-
-Default standard idempotency key:
-
-```txt
-{event_type}:{aggregate_id}:{aggregate_version}
-```
-
-Use a deterministic suffix only when one aggregate version emits multiple
-same-type events. Random UUID idempotency keys are not replay-safe.
-
-Layer 3: scenario internal events. These may exist for concrete implementation
-internals, deterministic tests, or migration bridges, but shared chat, mobile,
-forum, RAG, notification, PPR, and search consumers must not require them.
-
-Scenario internal event name format:
-
-```txt
-{scenario_key}.{capability_key}.{aggregate}.{verb}
-```
-
-Examples:
-
-```txt
-example.authoring.artifact.generated
-example.review.input.received
-example.evaluation.result.generated
-second_scenario.delivery.plan.generated
-```
-
-Event payloads must be sufficient for routing and idempotency, not for downstream
-business execution. Downstream systems reread canonical state from the workflow
-ledger, handoff ledger, content/public-draft owner, knowledge owner,
-notification owner, or personalization owner.
-
-Minimum downstream signal fields:
-- `body: "no_body"` and `pii: "no_pii"`
-- `source_refs` or `target_type` / `target_id`
-- `expected_versions` when downstream reread must guard staleness
-- `handoff_id`, `handoff_type`, and `requested_purpose` for handoffs
-- `reason_code` or `invalidation_reason` for unavailable or cleanup paths
-- `correlation_id`, `causation_id`, `trace_id`, actor/workspace ids, and
-  idempotency key from the standard event envelope
-
-Forbidden event payloads:
-- raw input or artifact body
-- private feedback, protected subject data, prompt bodies, provider payloads, or
-  memory text
-- object storage keys, signed URLs, tokens, secrets, vectors, or embedding text
-- permission/PBR internals, billing details, or full before/after snapshots
-
-Scenario-specific event names may exist for implementation internals, but shared
-product consumers must rely on standard workflow events and platform events.
-
-Event ownership follows the canonical aggregate owner:
-
-| Event family | Producer owner | Allowed shared consumers |
-|---|---|---|
-| Platform events | Corresponding platform owner | Owner downstreams and declared integration readers |
-| `workflow.run.*` | Workflow ledger command/service | Projection, notification source reader, admin replay |
-| `workflow.step.*` | Workflow worker/ledger write path | Projection, admin replay |
-| `workflow.approval.*` | Workflow approval command/service | Projection, notification source reader, admin replay |
-| `workflow.artifact.*` | Workflow artifact repository/service | Projection, notification source reader, handoff policy evaluator, admin replay |
-| `workflow.handoff.*` | Handoff ledger service | Public draft/forum, RAG/knowledge, notification, admin replay |
-| `workflow.context.*` | Context binding/resolver owner | Workflow replay, admin, downstream invalidation evaluator |
-| `workflow.evidence.recorded` | Evidence log writer | Admin/replay/compliance tooling |
-| Scenario internal events | Scenario module | No shared consumers |
-
-Manifests must declare `event_registry.producers` and
-`event_registry.consumers` so validation can reject shared consumers that depend
-on scenario internal events or direct workflow writes into downstream systems.
+- Envelope metadata: `correlation_id`, `causation_id`, `trace_id`, actor/workspace IDs, and deterministic idempotency key `{event_type}:{aggregate_id}:{aggregate_version}` (optional deterministic suffix when one version emits multiple same-type events; random UUIDs forbidden).
+- Forbidden payload data: raw input/artifact bodies, private feedback, protected subject data, prompts, provider payloads, memory text, object keys, signed URLs, tokens, secrets, vectors, embedding text, PBR internals, billing details, full before/after snapshots.
+- Manifest must declare `event_registry.producers` and `event_registry.consumers`.
 
 ## Standard API closure
-Concrete workflow modules must provide the standard API or adapter closure used
-by product surfaces:
 
 | Adapter/API group | Required capability | Shared consumers |
 |---|---|---|
 | Discovery | scenario/capability list and detail | Chat, web, mobile, admin |
 | Start requirements | pre-run requirement read, preview, start run | Chat workflow control, web workbenches |
 | Run lifecycle | start/detail/timeline | Chat, web run workbench, mobile, admin, worker runtime |
-| Action command | approve/reject/retry/cancel/suppress/confirm/create handoff with expected version | Chat after strong confirmation, web run workbench, mobile, admin |
+| Action command | approve/reject/retry/cancel/suppress/confirm/create handoff with expected version | Chat (strong confirm), web run workbench, mobile, admin |
 | Artifact preview | list and preview by exposure level | Chat citation, web, mobile, admin |
 | Handoff | request and receipt ledger operations | Web, mobile, downstream owners, admin replay |
 | Dashboard | display cards, safe summaries, target links | Chat dashboard summary, mobile dashboard, web list views |
 | Admin governance | validate, publish, enable/disable, rebuild, evidence | Admin/operator |
-| Worker runtime | claim/complete/fail step through canonical identity | Worker runtime only |
+| Worker runtime | claim/complete/fail step via canonical identity | Worker runtime only |
 
-Scenario-specific APIs may extend only Web/Admin operation surfaces. They cannot
-replace the standard closure for chat, mobile, forum, RAG, notification, public
-links, external clients, or worker dispatch.
+Scenario-specific APIs extend Web/Admin only and cannot replace the standard closure.
 
 ## Validation contract
-The base defines validator rules. The host product implements the validator in
-CI, module registration, or an admin dry-run command. Validation does not make
-the base a runtime service.
 
-Validator inputs:
-- scenario manifest or equivalent TypeScript contract
-- TypeScript registries for handlers, actions, adapters, presenters, policies,
-  internal APIs, and tests
-- host registry snapshots for scenarios, domain resolvers, downstream owners,
-  standard workflow events, platform events, and allowed surfaces
-- projection review records when a module adds or changes projected fields
-
-Validator output:
+Host runs validator in CI, module registration, or admin dry-run over: manifest/TS contract, TS registries, host registry snapshots (scenarios, resolvers, downstream owners, events, allowed surfaces), and projection review records.
 
 ```ts
 export type WorkflowModuleValidationReport = {
-  scenario_key: string;
-  manifest_version: number;
-  contract_hash?: string;
+  scenario_key: string; manifest_version: number; contract_hash?: string;
   activation_target: "dev" | "pilot" | "ga" | "disabled";
   status: "pass" | "warn" | "fail";
   findings: Array<{
-    rule_id: string;
-    severity: "fatal" | "warning" | "info";
-    path: string;
-    message: string;
-    owner: "scenario" | "host" | "downstream";
-    remediation: string;
+    rule_id: string; severity: "fatal" | "warning" | "info";
+    path: string; message: string; owner: "scenario" | "host" | "downstream"; remediation: string;
   }>;
 };
-
-export const workflowHostCapabilities = [
-  "workflow_handoff_materialization_v1",
-] as const;
-
+export const workflowHostCapabilities = ["workflow_handoff_materialization_v1"] as const;
 export type WorkflowHostValidationSnapshot = {
-  // Existing host evidence fields are omitted from this focused excerpt.
   host_capabilities?: Array<(typeof workflowHostCapabilities)[number]>;
 };
 ```
 
-Fatal findings block pilot/GA activation. Warnings may be allowed only for
-explicitly timeboxed migration bridges.
-An absent or empty `host_capabilities` list means the vNext materialization
-capability is disabled.
-
-Implemented validation rules:
+Fatal findings block pilot/GA. Absent/empty `host_capabilities` disables vNext materialization.
 
 <!-- VALIDATOR-RULE-INVENTORY:START -->
 | Rule id | Severity | Check |
@@ -1306,46 +725,25 @@ Implemented validation rules:
 | `WF-MAN-125` | Fatal | Every dedicated trusted invocation handler is declared by one canonical operation. |
 <!-- VALIDATOR-RULE-INVENTORY:END -->
 
-The capability check emits one host-level `WF-MAN-046` finding even when a
-manifest contains multiple handoffs. An omitted materialization mode fails
-closed through `WF-MAN-043`; an unknown or null one through `WF-MAN-048`.
-
-Activation phases:
+`WF-MAN-046` emits once per host snapshot even across multiple handoffs. Omitted `materialization_mode` fails via `WF-MAN-043`; unknown/null via `WF-MAN-048`.
 
 | Phase | Gate |
 |---|---|
-| `dev` | Manifest parses; handler/action/adapter/presenter/policy registries can be incomplete only inside local development fixtures. |
-| `pilot` | All fatal rules pass; migration bridges are documented and timeboxed. |
-| `ga` | All fatal rules pass; no shared consumer depends on migration bridge events; rollback path and replay path are proven. |
-| `disabled` | Module remains registered only for historical replay, migration, or controlled rollback. |
+| `dev` | Manifest parses; registries may be incomplete in local dev fixtures only. |
+| `pilot` | All fatal rules pass; migration bridges documented and timeboxed. |
+| `ga` | All fatal rules pass; no shared consumer depends on bridge events; rollback & replay proven. |
+| `disabled` | Registered only for historical replay, migration, or controlled rollback. |
 
 ## Registry loader contract
-The base defines the loader contract shape. The host product owns the actual
-registry loader, dependency injection, routing, worker dispatch, and CI/admin
-commands.
 
-Loader rules:
-- load approved scenario modules at deploy or application boot, not from user
-  input or per-request dynamic code
-- run validation before registration and fail fast on fatal findings
-- never execute YAML as code; YAML or TS contracts declare keys, while
-  TypeScript registries provide executable bindings
-- make the registered registry read-only after boot; activation changes happen
-  through scenario/version records and deployment, not mutable in-memory edits
-- route all product surfaces through standard adapters/APIs and presenters
-- mount internal APIs only for declared Web/Admin owner surfaces
-- dispatch verified private operations only through the dedicated trusted
-  invocation registry and exact manifest binding
-- keep disabled modules available only for historical replay, rollback, or
-  controlled migration
-
-Registered descriptor:
+- Load approved modules at boot only (never from user input / per-request dynamic code); validate before registration; fail fast on fatal findings.
+- Registry is read-only/deep-frozen after boot; activation changes go through scenario/version records and deploy.
+- Route product surfaces through standard adapters/presenters; mount internal APIs for declared Web/Admin surfaces only; dispatch private ops via `trusted_invocation_handlers` only.
+- Throws on failed validator report, duplicate `scenario_key`, duplicate canonical handler-binding key, or failed exact binding lookup (no separate rule ID family).
 
 ```ts
 export type RegisteredWorkflowScenario = {
-  scenario_key: string;
-  manifest_version: number;
-  contract_hash: string;
+  scenario_key: string; manifest_version: number; contract_hash: string;
   launch_phase: "dev" | "pilot" | "ga" | "disabled";
   capabilities: CapabilityManifest[];
   scenario_record: ScenarioRecordBinding;
@@ -1362,51 +760,23 @@ export type RegisteredWorkflowScenario = {
 };
 ```
 
-Runtime resolution must use canonical workflow identity, not ad hoc module
-names:
-
-```txt
-scenario_key
-capability_key
-entrypoint_key
-workflow_version_id
-step_key
-handler_key
-contract_hash
-```
-
-Worker dispatch resolves `handler_key` from the validated registry and verifies
-that the run's stored `contract_hash` and workflow version are compatible before
-executing a step. Surface routing resolves presenters/adapters from the same
-registered descriptor and still rereads canonical state before durable writes.
-
-The implemented loader does not emit a second family of stable finding ids.
-It throws on a failed validator report, duplicate `scenario_key`, duplicate
-canonical handler-binding key, or a later failed exact binding lookup. It
-returns read-only scenario and handler maps, and descriptors are deep-frozen.
-Additional loader gates remain targets until executable checks and tests land;
-documentation must not allocate phantom rule ids for them.
+Runtime resolution identity: `scenario_key`, `capability_key`, `entrypoint_key`, `workflow_version_id`, `step_key`, `handler_key`, `contract_hash`. Workers verify stored `contract_hash` and workflow version before executing; surface routing rereads canonical state before durable writes.
 
 ## Activation gates
-A module is not plug-and-play until these gates pass:
 
-1. Canonical `Scenario` record exists and matches manifest `scenario_key`.
-2. Manifest validates and has a published version/hash.
+1. Canonical `Scenario` exists and matches `scenario_key`.
+2. Manifest validates with published version/hash.
 3. Repository interfaces exist.
 4. API commands use standard envelopes.
-5. Step handlers are registered for every step.
-6. Action handlers are registered for every declared scenario action.
+5. Step handlers registered for every step.
+6. Action handlers registered for every declared scenario action.
 7. Presenters exist for all declared surfaces.
 8. Policies default-deny unsupported paths.
-9. Internal APIs, if any, are contract-declared and Web/Admin-only.
-10. Handoff types are registered and receipts are required where declared.
-11. Outbox events are registered, bodyless, and classified as platform,
-    standard workflow, or scenario internal.
-12. Event producers and consumers are declared, and no shared consumer depends
-    on scenario internal events.
-13. Registry loader can register the module and resolve handlers, actions,
-    presenters, policies, and internal APIs from canonical workflow identity.
-14. Projection fields are reviewed.
+9. Internal APIs (if any) are contract-declared and Web/Admin-only.
+10. Handoff types registered; receipts required where declared.
+11. Outbox events registered, bodyless, classified as platform / standard workflow / scenario internal.
+12. Event producers/consumers declared; no shared consumer depends on scenario internal events.
+13. Registry loader registers module and resolves all bindings by canonical workflow identity.
+14. Projection fields reviewed.
 15. Deterministic tests pass.
-16. At least one journey harness proves start -> step -> artifact -> surface
-    consumption.
+16. Journey harness proves `start -> step -> artifact -> surface consumption`.

@@ -1,12 +1,3 @@
-/**
- * Insight paradigm · card presentation (domain-agnostic).
- *
- * Renders an `InsightModel` (a scenario maps its own object → the model via an
- * adapter). Three bands separated by one hairline + whitespace: narrative
- * (eyebrow + headline + summary) → breakdown (Meters) → overview figures
- * (StatStrip). Tone is a signal, not decoration: figures default to ink, only
- * flagged metrics color (via the shared `wb-emph--*` token).
- */
 import type { InsightModel } from "../contracts/insight-model.js";
 import { Link } from "./nav.js";
 import { Meter, Stat, StatStrip } from "./primitives.js";

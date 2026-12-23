@@ -1,17 +1,4 @@
-/**
- * Select — a custom listbox dropdown that opens *below* the trigger (unlike a
- * native <select>, whose OS popup centres over the control). Reuses the
- * `.mt-select` field look for the trigger. Accessible: the trigger is a listbox
- * button driving an aria-activedescendant option; arrow/Enter/Escape/Home/End
- * navigate, click-outside and Escape close.
- *
- * The popup renders through a portal to <body>, fixed-positioned from the
- * trigger's rect: an in-flow popup is clipped by any `overflow` ancestor (the
- * kit's own Drawer body is one), and near the viewport edge it flips above the
- * trigger instead of running off-screen. Inside a native modal <dialog> (the
- * kit's Dialog) it portals into that dialog instead: `showModal()` makes
- * everything outside the dialog inert, so a popup on <body> could not be picked.
- */
+/** Custom listbox portaled to body (or enclosing `<dialog>`/`[popover]`). */
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -38,7 +25,6 @@ interface PopPlacement {
 
 const POP_GAP = 4;
 const POP_MAX_HEIGHT = 248;
-/** Below this, the popup shows too few options to be worth opening downward. */
 const POP_MIN_SPACE = 160;
 
 export function Select({
@@ -80,7 +66,7 @@ export function Select({
     if (!open) return;
     const onDown = (e: MouseEvent): void => {
       const target = e.target as Node;
-      // The list lives in a portal, so it is outside rootRef — check both.
+      // Check both rootRef and portaled listRef.
       if (rootRef.current?.contains(target) || listRef.current?.contains(target)) return;
       setOpen(false);
     };
@@ -88,8 +74,7 @@ export function Select({
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  // Place the popup from the trigger's viewport rect, clamp horizontally so right-aligned
-  // narrow-viewport triggers never clip off-screen, and follow ancestor scroll or resize.
+  // Viewport-fixed placement with horizontal clamping; tracks scroll/resize.
   useLayoutEffect(() => {
     if (!open) {
       setPlacement(null);
@@ -157,13 +142,11 @@ export function Select({
   function openMenu(): void {
     if (disabled) return;
     setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-    // Portal inside enclosing top-layer <dialog> or [popover] so the listbox
-    // stays interactive above modal dialogs and never light-dismisses parent popovers.
+    // Portal into enclosing dialog/popover so it stays interactive and avoids light-dismiss.
     const topLayerHost = triggerRef.current?.closest<HTMLElement>("dialog, [popover]");
     setHost(topLayerHost ?? document.body);
     setOpen(true);
-    // Safari and Firefox on macOS do not focus a <button> on click; without
-    // this the arrow keys go to the document and the listbox never moves.
+    // Explicit focus needed for arrow keys on macOS Safari/Firefox.
     triggerRef.current?.focus();
   }
 
@@ -207,8 +190,7 @@ export function Select({
         break;
       case "Escape":
         e.preventDefault();
-        // Escape closes the top transient surface only — a host Drawer (on
-        // document) or Dialog (on itself) must not close together with the popup.
+        // Stop propagation so enclosing Drawer/Dialog does not also close.
         e.stopPropagation();
         setOpen(false);
         break;

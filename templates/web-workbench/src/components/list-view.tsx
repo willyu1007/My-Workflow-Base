@@ -1,12 +1,3 @@
-/**
- * ListView — the List paradigm's shared container. It owns the cross-cutting
- * concerns every list needs regardless of presentation: scene chrome (nav /
- * filters / actions / stats), status filtering (a scene-toolbar dropdown, same
- * control the Hub uses), optional load-more, and the empty state. The per-item
- * presentation (card grid, table, row list) is supplied via `present`, so any
- * List gets a consistent filter / empty / load-more no matter how its items are
- * drawn.
- */
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";

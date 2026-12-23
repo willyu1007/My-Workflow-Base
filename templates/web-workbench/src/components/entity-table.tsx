@@ -1,9 +1,3 @@
-/**
- * EntityTable — the table presentation of the List paradigm. Domain-agnostic:
- * it lays out columns × rows, handles header-click sorting, row hover and an
- * optional whole-row link, and nothing else. Scenarios supply columns + rows
- * via a {@link TableModel}. Parallels EntityCard.
- */
 "use client";
 
 import { useState } from "react";

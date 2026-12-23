@@ -1,10 +1,3 @@
-/**
- * CardModel — the scenario-agnostic data contract for the List paradigm's card
- * presentation. A scenario maps its own object to this shape (an adapter such as
- * `assignmentToCard`); the presentational `EntityCard` renders the shape and
- * carries no domain vocabulary. Keep this file types-only.
- */
-
 /** Shared semantic palette for dots and toned meta text. */
 export type CardTone = "accent" | "success" | "warning" | "danger" | "muted" | "info";
 

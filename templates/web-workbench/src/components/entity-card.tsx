@@ -1,9 +1,3 @@
-/**
- * EntityCard — the card presentation of the List paradigm. Domain-agnostic: it
- * renders a {@link CardModel} and owns layout, spacing, status-dot, tone and
- * hover only. Scenarios supply data via an adapter; this component never knows
- * about assignments, students, or any domain object.
- */
 import { Link } from "./nav.js";
 import { Fragment } from "react";
 import type { CardModel } from "../contracts/card-model.js";
@@ -13,9 +7,7 @@ export function EntityCard({ model }: { readonly model: CardModel }): React.Reac
   const { href, title, status, aside, primary, metrics, meta, entryLabel = "详情", emphasis } = model;
   const emphasisClass = emphasis ? ` wb-card--emphasis wb-emph--${emphasis}` : "";
 
-  // Progress renders as a bottom-edge "baseline" bar (a foundation that grounds
-  // the card) plus its fraction folded into the metrics line — so the only
-  // graphic element sits at the foot, not as a band under the title.
+  // Bottom-edge baseline progress bar; fraction folds into metrics row.
   const progress = primary?.kind === "progress" ? primary : null;
   const pct = progress ? Math.max(0, Math.min(100, (progress.value / (progress.max || 1)) * 100)) : 0;
   const showStatsRow = Boolean(progress) || (metrics != null && metrics.length > 0);

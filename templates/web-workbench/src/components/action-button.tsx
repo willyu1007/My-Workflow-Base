@@ -1,9 +1,3 @@
-/**
- * ActionButton — the canonical tactile micro-bevel action used in Scene toolbars,
- * rows, and dialogs. Supports `ghost` (default secondary bevel), `primary` (cobalt),
- * `danger` (solid crimson), and `danger-soft` (light crimson row action).
- * Renders a `Link` when `href` is set, else a `button`.
- */
 "use client";
 
 import type { ReactNode } from "react";

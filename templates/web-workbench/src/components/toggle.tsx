@@ -1,8 +1,3 @@
-/**
- * Toggle — accessible binary switch primitive over `.wb-toggle` (`.wb-toggle--sm`
- * for compact inline toolbars). Shared by SettingsFrame, FormFrame, and host
- * panels so every switch shares one carved trough + porcelain dome knob.
- */
 "use client";
 
 import { forwardRef } from "react";

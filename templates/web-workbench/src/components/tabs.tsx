@@ -89,8 +89,7 @@ export function Tabs({
           const itemDisabled = disabled || indivDisabled;
           const selected = item.key === active;
           const controlsId = item.content !== undefined ? `${prefix}-panel-${item.key}` : externalPanelId;
-          // Whole-widget busy lock uses aria-disabled (not native HTML disabled) so the focused selected
-          // tab never blurs to document.body while in-flight work settles; individual unavailable tabs keep native disabled.
+          // Use aria-disabled on busy tabs so focused tab does not blur to body.
           return (
             <button
               key={item.key}

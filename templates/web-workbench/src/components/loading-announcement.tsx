@@ -2,10 +2,7 @@
 
 import { useEffect, useState, type ReactElement } from "react";
 
-/**
- * Establishes an empty polite live region on initial mount and populates the
- * loading status after commit so screen readers reliably announce it (ARIA22).
- */
+/** Mounts empty polite live region before populating status (ARIA22). */
 export function LoadingAnnouncement({ text }: { readonly text: string }): ReactElement {
   const [announced, setAnnounced] = useState(false);
   useEffect(() => {

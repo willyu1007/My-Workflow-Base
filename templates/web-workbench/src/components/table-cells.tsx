@@ -1,9 +1,3 @@
-/**
- * Cell kit — reusable cell renderers for EntityTable columns. They cover the
- * common 80% (identity, status, metric, progress) so scenarios compose columns
- * instead of re-hand-rolling cells, keeping cell look consistent. The column
- * `render` escape hatch stays open for the bespoke 20%.
- */
 import type { ReactNode } from "react";
 import type { CardTone } from "../contracts/card-model.js";
 import { StatusBadge } from "./badge.js";
@@ -82,11 +76,6 @@ export function CellProgress({
   );
 }
 
-/**
- * Status cell: the canonical status badge. Takes a pre-resolved tone + label —
- * the scenario maps its own status → tone/label upstream (single tone source),
- * so the cell stays domain-agnostic.
- */
 export function CellStatus({
   tone,
   label,
