@@ -8,12 +8,12 @@ One scale, consumed — never redeclared.
 |---|---|---|---|
 | Display | 56 / 1.05 / 800 | `.mt-display` | hero wordmark |
 | H1 | 40 / 1.1 / 700 | `.mt-h1` | page title |
-| H2 | 28 / 1.2 / 700 | `.mt-h2` | section title |
-| H3 | 20 / 1.3 / 600 | `.mt-h3` | subsection |
-| H4 | 16 / 1.35 / 600 | `.mt-h4` | card / block title |
-| Body | 15 / 1.55 / 400 | `.mt-body` | running text |
+| H2 | 21 / 1.25 / 600 | `.mt-h2` | section title |
+| H3 | 16 / 1.35 / 600 | `.mt-h3` | subsection |
+| H4 | 14 / 1.4 / 600 | `.mt-h4` | card / block title |
+| Body | 14 / 1.6 / 400 | `.mt-body` | running text |
 | Small | 13 / 1.5 | `.mt-small` | secondary / meta |
-| Caption | 12 / 1.4 / 600 · uppercase | `.mt-caption` | Latin eyebrows |
+| Caption | 12 / 1.4 / 600 | `.mt-caption` | labels, eyebrows |
 | Code | 13 (mono) | `.mt-code` | inline code / timestamps |
 
 Kit defines `--font-*` stacks only (no Google Fonts `@import`). Redefining `--font-*` is the sole sanctioned host token override.
@@ -57,4 +57,4 @@ Verify rendered fonts in DevTools (`Rendered Fonts`) and check no synthetic weig
 - Host lint presets: `@willyu1007/web-workbench/stylelint` and `@willyu1007/web-workbench/eslint` (see [GOVERNANCE.md](./GOVERNANCE.md)).
 
 ## Snap cheatsheet
-`11–12px` → `.mt-caption` | `13–14px` → `.mt-small` | `15px` → `.mt-body` | `16–18px` → `.mt-h4` | `19–22px` → `.mt-h3` | `24–28px` → `.mt-h2` | weight `800` → `.mt-display` only.
+`11–12px` → `.mt-caption` | `13px` → `.mt-small` / `--label-size` | `14–15px` → `.mt-body` / `.mt-h4` | `16–18px` → `.mt-h3` | `19–28px` → `.mt-h2` | weight `800` → `.mt-display` only.

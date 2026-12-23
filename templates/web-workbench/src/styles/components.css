@@ -96,10 +96,9 @@
 .mt-field {
   display: flex; flex-direction: column; gap: 6px;
 }
-/* .mt-field-label = control label (inside .mt-field); .mt-value-label = value caption; .mt-label deprecated. */
+/* .mt-field-label = control label (inside .mt-field); .mt-value-label = value caption; use .mt-caption for secondary captions. */
 .mt-field-label,
-.mt-value-label,
-.mt-label {
+.mt-value-label {
   font-size: var(--caption-size); font-weight: 600; color: var(--fg-2);
 }
 .mt-input, .mt-textarea, .mt-select {

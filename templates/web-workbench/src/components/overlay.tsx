@@ -477,10 +477,10 @@ export function Dialog({
       if (composing.current) return;
       requestClose();
     }}
-    // Bubble phase so inner transient surfaces consume Escape first.
+    // Select handles Escape while bubbling. Menu consumes it later at document level.
     onKeyDown={event => {
       if (event.nativeEvent.isComposing || event.keyCode === 229 || composing.current) return;
-      if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); requestClose(); }
+      if (event.key === "Escape" && !event.defaultPrevented && !event.currentTarget.querySelector(".wb-menu2__pop")) { event.preventDefault(); requestClose(); }
     }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;

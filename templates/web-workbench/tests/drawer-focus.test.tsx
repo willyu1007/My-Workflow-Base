@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
+import { Menu } from "../src/components/menu.js";
 import { Dialog, Drawer } from "../src/components/overlay.js";
 
 function Example() {
@@ -51,6 +52,41 @@ it("BA-34 子 Dialog 的 Escape 不关闭父 Drawer", async () => {
     expect(parentClose).not.toHaveBeenCalled();
     expect(close).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(trigger);
+  } finally {
+    if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    if (originalClose) Object.defineProperty(HTMLDialogElement.prototype, "close", originalClose);
+    else Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
+  }
+});
+
+it("Escape closes only the innermost menu before its owning dialog", async () => {
+  const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+  const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {configurable: true, value(this: HTMLDialogElement) { this.open = true; }},
+    close: {configurable: true, value(this: HTMLDialogElement) { this.open = false; }},
+  });
+  try {
+    for (const portal of [false, true]) {
+      const user = userEvent.setup(), close = vi.fn();
+      const tree = render(<Dialog open title="匹配资料" onClose={close}>
+        <Menu label="添加照片" trigger="添加照片" portal={portal}>
+          <button role="menuitem">选择</button>
+        </Menu>
+      </Dialog>);
+      try {
+        const trigger = screen.getByRole("button", {name:"添加照片"});
+        await user.click(trigger);
+        expect(screen.getByRole("menuitem")).toBeTruthy();
+        await user.keyboard("{Escape}");
+        expect(close).not.toHaveBeenCalled();
+        expect(screen.queryByRole("menuitem")).toBeNull();
+        expect(document.activeElement).toBe(trigger);
+        await user.keyboard("{Escape}");
+        expect(close).toHaveBeenCalledTimes(1);
+      } finally { tree.unmount(); }
+    }
   } finally {
     if (originalShow) Object.defineProperty(HTMLDialogElement.prototype, "showModal", originalShow);
     else Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");

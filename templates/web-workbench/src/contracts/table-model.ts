@@ -23,4 +23,6 @@ export interface TableModel<T> {
   readonly rowKey: (row: T) => string;
   /** Whole-row link → detail (paradigm 铁律). Omit when no detail exists. */
   readonly rowHref?: (row: T) => string | undefined;
+  /** Open detail in place for rows without a link. Nested controls remain independent. */
+  readonly onRowOpen?: (row: T) => void;
 }
