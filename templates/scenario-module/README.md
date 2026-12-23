@@ -1,161 +1,62 @@
 # Scenario module template
 
-Use this template when adding a controlled concrete workflow based on the
-workflow base contracts. The base repository is not a runtime dependency.
+Starter scaffold for adding a controlled concrete workflow based on the workflow base contracts (`My-Workflow-Base` is not a runtime dependency).
 
 ## Repository governance ownership
 
-This Starter does not distribute a task bundle, project hub, Task ID, or agent skill. The consuming
-repository owns its governance installation and opens its own scenario-integration task when the
-work needs durable tracking. Generated source and verification artifacts remain product scaffolding,
-not repository identity.
+This starter distributes no task bundle, project hub, Task ID, or agent skill. The consuming repo owns its governance installation and opens its own integration task when durable tracking is needed; generated source and verification artifacts remain product scaffolding, not repository identity.
 
 ## Required contract fields
 
-The default artifact is `scenario.manifest.yaml`. A concrete workflow may use an
-equivalent TypeScript contract constant if it preserves the same fields.
-
-- `manifest_version`
-- `scenario_key`
-- `scenario_record`
-- `owner`
-- `launch_phase`
-- `allowed_user_classes`
-- `capabilities`
-- `scenario_data`
-- `artifact_policy`
-- `action_availability`
-- `handoffs`
-- `surface_mapping`
-- `internal_api`
-- `event_registry`
-- `governance`
-- `verification`
+Default artifact: `scenario.manifest.yaml` (or an equivalent TypeScript contract constant with identical fields):
+`manifest_version`, `scenario_key`, `scenario_record`, `owner`, `launch_phase`, `allowed_user_classes`, `capabilities`, `scenario_data`, `artifact_policy`, `action_availability`, `handoffs`, `surface_mapping`, `internal_api`, `event_registry`, `governance`, `verification`.
 
 ## Required checks
 
-- Domain context refs declare a resolver key. Canonical domain objects are owned
-  by the host platform/domain registry, not by workflow.
-- The canonical `Scenario` record exists before activation.
-- The published contract hash/version is stored on the `Scenario` record.
-- YAML manifest or TS contract handler/action/adapter/presenter/policy keys
-  match the TS registries.
-- Business layers do not import Prisma directly.
-- Durable writes use the concrete workflow Command API, Postgres transaction,
-  and outbox.
-- `scenario_artifact.logical_paths` covers every executable Owner path used by
-  the release. If the concrete Owner API, authorization, repository, Prisma
-  adapter, or migration lives outside the scenario package, add those external
-  package paths explicitly; hashing only the manifest/public package is not
-  qualification evidence.
-- High-risk writes append minimal evidence records, but the scenario does not
-  need an audit UI, review queue, or reporting workflow for MVP activation.
-- Outbox payloads are ref-only downstream signals; downstream owners reread
-  canonical state before projection, publication, indexing, notification,
-  search/vector, PPR, or replay side effects.
-- Shared product consumers depend on platform events and standard `workflow.*`
-  events only; scenario internal events are declared implementation details.
-- Standard workflow events use refs-only payloads with `signal_version=1`,
-  `body=no_body`, `pii=no_pii`, and deterministic idempotency keys.
-- Event producers and consumers are declared so shared consumers cannot depend
-  on scenario internal events.
-- Worker payloads contain ids, versions, trace/correlation metadata, and retry
-  hints only.
-- Artifact exposure levels are explicitly declared.
-- Handoff payloads contain canonical refs and metadata only.
-- Public/forum/RAG/indexing/notification/external delivery behavior is owned by
-  downstream modules after handoff acceptance.
-- Mobile dashboard uses display projection plus canonical reread before writes.
-- Web workbenches use Domain registry API, concrete Workflow API/adapter, and
-  API/Postgres strong reads through the proper owner.
-- Internal Web/Admin APIs, if any, are contract-declared and not consumed by
-  chat/mobile/forum/RAG/notification.
-- Trusted private operations are registered only in
-  `trusted_invocation_handlers`. A transport adapter MUST authenticate the
-  service credential and verify signature, route, clock and nonce before
-  constructing `WorkflowVerifiedScenarioInvocationV1`; the dispatcher is not a
-  signature verifier and never forwards raw authentication material.
-- Chat workflow control, dashboard summary, and citation modes are separately
-  defined.
-- Chat does not perform `step_interventions`; Web run workbench owns manual
-  in-run correction and override.
-- Admin can govern publication, policy, exceptions, and rebuilds without becoming
-  a user workflow builder.
+- Domain context refs declare a resolver key; canonical domain objects belong to the host platform/domain registry.
+- Canonical `Scenario` record exists before activation and stores the published contract hash/version.
+- Manifest/TS handler, action, adapter, presenter, and policy keys match TS registries; business layers never import Prisma directly.
+- Durable writes use the workflow Command API, Postgres transaction, and outbox.
+- `scenario_artifact.logical_paths` covers every executable Owner path in the release (including external Owner API, authorization, repository, Prisma adapter, or migration packages); hashing only the manifest/public package is insufficient qualification evidence.
+- High-risk writes append minimal evidence records (no audit UI, review queue, or reporting workflow required for MVP activation).
+- Outbox payloads are ref-only signals; downstream owners reread canonical state before projection, publication, indexing, notification, search/vector, PPR, or replay side effects.
+- Shared consumers depend only on platform and standard `workflow.*` events (scenario internal events are declared internals); standard payloads enforce `signal_version=1`, `body=no_body`, `pii=no_pii`, deterministic idempotency keys, and explicit producer/consumer declarations.
+- Worker and handoff payloads carry canonical refs, versions, trace/correlation metadata, and retry hints only; artifact exposure levels are declared explicitly; downstream modules own public/forum/RAG/indexing/notification/external delivery after handoff acceptance.
+- Mobile dashboard uses display projection + canonical reread before writes; web workbenches use Domain registry API, Workflow API/adapter, and owner strong reads; internal Web/Admin APIs are contract-declared and never called by chat/mobile/forum/RAG/notification.
+- Trusted private operations register only in `trusted_invocation_handlers`. Transport adapters MUST authenticate the service credential and verify signature, route, clock, and nonce before constructing `WorkflowVerifiedScenarioInvocationV1`; the dispatcher does not verify signatures and never forwards raw auth material.
+- Chat workflow control, dashboard summary, and citation modes are separately defined; chat never performs `step_interventions` (owned by Web run workbench); admin governs publication, policy, exceptions, and rebuilds without becoming a user DAG builder.
 - Deterministic tests and one end-to-end journey harness exist before activation.
 
 ## Validation gates
 
-The host project should run a manifest validator in CI, module registration, or
-an admin dry-run command before enabling a scenario beyond local development.
-The validator should return rule ids, severity, manifest path, owner, and
-remediation.
+Run the manifest validator in CI, registration, or admin dry-run before enabling a scenario beyond local dev; report rule id, severity, manifest path, owner, and remediation.
 
 Minimum fatal checks:
-- `scenario_key` matches a canonical `Scenario` record.
-- Contract hash/version is stored before pilot or GA activation.
-- Step handlers, action handlers, adapters, presenters, policies, trusted
-  invocation handlers, internal API handlers, and tests match the manifest
-  declarations.
-- Internal APIs are Web/Admin-only.
-- Chat does not declare or consume `step_interventions`.
+- `scenario_key` matches a canonical `Scenario` record; contract hash/version stored before pilot/GA activation.
+- Step, action, adapter, presenter, policy, trusted invocation, internal API handlers, and tests match manifest declarations.
+- Internal APIs are Web/Admin-only; chat neither declares nor consumes `step_interventions`.
 - Handoffs declare downstream owner, policy key, and receipt requirement.
-- `event_registry.producers` and `event_registry.consumers` do not route shared
-  consumers to scenario internal events.
-- Standard event payload policy is refs-only and uses deterministic idempotency.
-- P0/P1 authoritative writes have evidence record declarations.
-- Projection field changes have a projection review record.
+- `event_registry.producers` and `event_registry.consumers` never route shared consumers to scenario internal events; standard event payloads are refs-only with deterministic idempotency.
+- P0/P1 writes declare evidence records; projection field changes have a projection review record.
 
-Release qualification must also rerun the integration-lock verifier after any
-Owner authorization, execution, persistence, or migration change. A stable
-hash after such a change is a lock-coverage defect unless the changed code is
-provably outside that release's executable path.
-
-Migration bridges may warn during pilot only when they are timeboxed and not
-presented as shared product-surface contracts.
+Rerun the integration-lock verifier after any Owner authorization, execution, persistence, or migration change (an unchanged hash indicates a lock-coverage defect unless the change is provably outside the release's executable path). Timeboxed migration bridges may warn during pilot only if not exposed as shared surface contracts.
 
 ## Registry loader expectations
 
-The host product owns the registry loader. The base template defines the
-expected behavior:
-- load approved modules at deploy or application boot, not from user input or
-  per-request dynamic code
-- run validation before registration and fail fast on fatal findings
-- keep YAML or TS contracts declarative; executable bindings come from
-  TypeScript registries
-- register a descriptor containing scenario identity, contract hash,
-  capabilities, handlers, actions, adapters, presenters, policies, handoffs,
-  event registry, and validation report
-- resolve worker handlers from canonical run identity plus stored contract hash
-- expose only standard adapters/presenters to shared product surfaces
-- dispatch verified scenario-private operations through the dedicated trusted
-  invocation registry with exact manifest route/operation binding
-- mount internal APIs only for declared Web/Admin surfaces
-- keep disabled modules available only for replay, rollback, or controlled
-  migration
+Host-owned registry loader behavior:
+- Load approved modules at deploy/boot only (never from user input or per-request dynamic code) and fail fast on fatal validation findings.
+- Keep YAML/TS contracts declarative; executable bindings come from TS registries.
+- Register a descriptor with scenario identity, contract hash, capabilities, handlers, actions, adapters, presenters, policies, handoffs, event registry, and validation report.
+- Resolve worker handlers from canonical run identity + stored contract hash; expose only standard adapters/presenters to shared surfaces; dispatch verified scenario-private operations via the trusted invocation registry with exact manifest route/operation binding.
+- Mount internal APIs for declared Web/Admin surfaces only; keep disabled modules available solely for replay, rollback, or controlled migration.
 
 ## Standard API closure
 
-Each concrete scenario must fit the host product's standard workflow API or
-adapter closure:
-- discovery: scenario and capability list/detail
-- start requirements: pre-run requirement read, preview, and start run
-- run lifecycle: start, detail, and timeline
-- action command: approve, reject, retry, cancel, suppress, confirm, and create
-  declared handoff with expected versions
-- artifact preview: list and preview by exposure level
-- handoff: request and receipt ledger operations
-- dashboard: safe cards, summaries, and target links
-- chat citation: eligible citation package only
-- admin governance: validate, publish, enable/disable, rebuild, and evidence
-- worker runtime: claim, complete, and fail steps from canonical identity
+Concrete scenarios fit the host workflow API/adapter closure: discovery (scenario/capability list & detail), start requirements (read/preview/start), run lifecycle (start/detail/timeline), action commands (approve/reject/retry/cancel/suppress/confirm/create declared handoff with expected versions), artifact preview (by exposure level), handoff ledger (request/receipt), dashboard (safe cards/summaries/links), chat citation (eligible package only), admin governance (validate/publish/enable/disable/rebuild/evidence), and worker runtime (claim/complete/fail from canonical identity).
 
-Scenario-specific APIs may exist only as declared Web/Admin internal APIs. They
-cannot become new chat, mobile, forum, RAG, notification, public-link, external
-client, or worker-dispatch contracts.
+Scenario-specific APIs are restricted to declared Web/Admin internal APIs and cannot become chat, mobile, forum, RAG, notification, public-link, external-client, or worker-dispatch contracts.
 
 ## Required runtime files
-
-A concrete scenario should provide these module files in the host project:
 
 ```txt
 packages/<scenario-key>-scenario/
@@ -171,19 +72,7 @@ packages/<scenario-key>-scenario/
   tests/<scenario-key>.journey.test.ts
 ```
 
-The manifest or equivalent TS constant declares the public contract. `module.ts`
-wires repositories, handlers, presenters, adapters, and policies into the
-concrete workflow implementation.
-
-Host runtime scaffolding is described in
-`docs/context/workflow/implementation-skeleton.md`. Scenario modules should not
-copy host registry loader, route, worker, outbox, or downstream owner code into
-the scenario folder.
-
-This template now includes lightweight TypeScript stubs under `src/` and
-`tests/`. Copy them as a starting point, then rename the scenario key, package
-imports, handlers, adapters, presenters, policies, and fixtures to the concrete
-host project conventions.
+`module.ts` wires repositories, handlers, presenters, adapters, and policies into the concrete workflow. Do not copy host registry loader, route, worker, outbox, or downstream owner code into the scenario folder (see `docs/context/workflow/implementation-skeleton.md`). Copy the lightweight TS stubs under `src/` and `tests/`, then rename keys, imports, bindings, and fixtures to host conventions.
 
 ## Minimal manifest skeleton
 
@@ -281,10 +170,4 @@ verification:
   journey_harness:
 ```
 
-Every handoff declares `materialization_mode`, a stable `handoff_key` and at
-least one source type. Declaring them does not activate a handoff by itself:
-the host must also enable `workflow_handoff_materialization_v1`.
-
-The validator fails closed on an omitted mode (`WF-MAN-043`), a missing
-key/source/capability or a duplicate key (`WF-MAN-044` through `WF-MAN-047`),
-and an unknown or null mode (`WF-MAN-048`).
+Every handoff declares `materialization_mode`, a stable `handoff_key`, and at least one source type; activation also requires the host to enable `workflow_handoff_materialization_v1`. The validator fails closed on an omitted mode (`WF-MAN-043`), missing key/source/capability or duplicate key (`WF-MAN-044`–`WF-MAN-047`), and unknown or null mode (`WF-MAN-048`).
